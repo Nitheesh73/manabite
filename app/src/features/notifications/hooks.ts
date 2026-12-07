@@ -4,6 +4,7 @@ import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { notificationRoute, type AppNotification } from '@/lib/notifications';
+import { subscribeShared } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
 import { enablePush } from './push';
 import { useAuth } from '../auth/AuthProvider';
@@ -20,11 +21,8 @@ export function useNotifications() {
   const qc = useQueryClient();
   useEffect(() => {
     if (!userId) return;
-    const ch = supabase.channel(`notifs:${userId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
-        () => void qc.invalidateQueries({ queryKey: key(userId) }))
-      .subscribe();
-    return () => void supabase.removeChannel(ch);
+    return subscribeShared(`notifs:${userId}`, [{ event: '*', table: 'notifications', filter: `user_id=eq.${userId}` }],
+      () => void qc.invalidateQueries({ queryKey: key(userId) }));
   }, [userId, qc]);
   return useQuery({
     queryKey: key(userId),

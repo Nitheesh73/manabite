@@ -19,7 +19,7 @@ const LABELS: Record<ToggleKey, [string, string]> = {
   invitations: ['Group invites & requests', 'Joining and approvals'],
 };
 
-export default function NotificationSettings() {
+export default function NotificationSettingsScreen() {
   const profile = useMyProfile();
   const update = useUpdateProfile();
   const s = parseSettings(profile.data?.notification_settings);

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { supabase, type Tables } from '@/lib/supabase';
 import { useAuth } from '../auth/AuthProvider';
 import { uploadGroupImage } from '../media/upload';
+import { subscribeShared } from '@/lib/realtime';
 import { backoffMs, useOutbox, type OutgoingMessage } from './outbox';
 
 export type Message = Tables<'messages'>;
@@ -54,22 +55,20 @@ export function useMessagesRealtime(groupId: string | undefined) {
   const qc = useQueryClient();
   useEffect(() => {
     if (!groupId) return;
-    const ch = supabase
-      .channel(`messages:${groupId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `group_id=eq.${groupId}` }, (payload) => {
-        const msg = payload.new as Message;
-        if (!msg?.id) return;
-        qc.setQueryData<Pages>(['messages', groupId], (d) => upsertIntoPages(d, msg));
-        useOutbox.getState().remove(msg.client_id);
-        void qc.invalidateQueries({ queryKey: ['unread'] });
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions', filter: `group_id=eq.${groupId}` }, () => {
+    return subscribeShared(`messages:${groupId}`, [
+      { event: '*', table: 'messages', filter: `group_id=eq.${groupId}` },
+      { event: '*', table: 'message_reactions', filter: `group_id=eq.${groupId}` },
+    ], (table, payload) => {
+      if (table === 'message_reactions') {
         void qc.invalidateQueries({ queryKey: ['message-reactions', groupId] });
-      })
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(ch);
-    };
+        return;
+      }
+      const msg = (payload as { new?: Message }).new;
+      if (!msg?.id) return;
+      qc.setQueryData<Pages>(['messages', groupId], (d) => upsertIntoPages(d, msg));
+      useOutbox.getState().remove(msg.client_id);
+      void qc.invalidateQueries({ queryKey: ['unread'] });
+    });
   }, [groupId, qc]);
 }
 

@@ -6,7 +6,6 @@ import { useMemo, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { RestaurantCard } from '@/components/food/RestaurantCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
-import { Text } from '@/components/ui/Text';
 import { useActiveGroup } from '@/features/groups/hooks';
 import { useRestaurants } from '@/features/restaurants/hooks';
 import { fitCamera } from '@/lib/geo';

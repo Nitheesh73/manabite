@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
+import { subscribeShared } from '@/lib/realtime';
 import { supabase, type Tables, type Views } from '@/lib/supabase';
 import { useAuth } from '../auth/AuthProvider';
 
@@ -12,13 +13,10 @@ export function usePoll(pollId: string | undefined, opts: { live?: boolean } = {
   const live = opts.live ?? true;
   useEffect(() => {
     if (!pollId || !live) return;
-    const refresh = () => void qc.invalidateQueries({ queryKey: ['poll', pollId] });
-    const ch = supabase
-      .channel(`poll:${pollId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'poll_votes', filter: `poll_id=eq.${pollId}` }, refresh)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'polls', filter: `id=eq.${pollId}` }, refresh)
-      .subscribe();
-    return () => void supabase.removeChannel(ch);
+    return subscribeShared(`poll:${pollId}`, [
+      { event: '*', table: 'poll_votes', filter: `poll_id=eq.${pollId}` },
+      { event: 'UPDATE', table: 'polls', filter: `id=eq.${pollId}` },
+    ], () => void qc.invalidateQueries({ queryKey: ['poll', pollId] }));
   }, [pollId, live, qc]);
   return useQuery({
     queryKey: ['poll', pollId],
