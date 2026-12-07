@@ -1,4 +1,3 @@
-import '@/i18n';
 import { Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
 import { NotoSansTelugu_400Regular, NotoSansTelugu_600SemiBold } from '@expo-google-fonts/noto-sans-telugu';
 import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans';
@@ -114,6 +113,7 @@ function Navigator() {
           <Stack.Screen name="join" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Screen name="auth/callback" />
+        <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
       </Stack>
     </>
   );

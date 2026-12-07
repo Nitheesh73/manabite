@@ -47,7 +47,7 @@ export default function AddDish() {
   const e = editing.data;
   const currency = CURRENCY_BY_COUNTRY[restaurant.data?.country_code ?? 'US'] ?? 'USD';
 
-  const { control, handleSubmit, watch, setValue, formState } = useForm<DishForm>({
+  const { control, handleSubmit, watch, formState } = useForm<DishForm>({
     resolver: zodResolver(dishSchema),
     values: e ? {
       name: e.name ?? '', category_id: e.category_id, price: e.price_cents != null ? (e.price_cents / 100).toFixed(2) : '', currency: e.currency ?? currency,

@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SaveButton } from '@/components/food/HeartButton';
@@ -21,11 +21,10 @@ import { useDeleteDish, useDish } from '@/features/dishes/hooks';
 import { useActiveGroup, useGroupMembers } from '@/features/groups/hooks';
 import { useSignedUrl } from '@/features/media/useSignedUrl';
 import { useDeleteReview, useDishReviews } from '@/features/reviews/hooks';
-import { friendlyError, } from '@/lib/errors';
+import { friendlyError } from '@/lib/errors';
 import { formatMoney } from '@/lib/format';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
-import { useState } from 'react';
 
 const SPICE_FEEL = { too_mild: 'Too mild', just_right: 'Spice just right', too_spicy: 'Too spicy' } as const;
 

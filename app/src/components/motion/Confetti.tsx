@@ -9,8 +9,9 @@ const BITS = ['🍛', '🌶️', '🎉', '⭐', '🫓', '☕', '🍗', '✨'];
 function Bit({ i }: { i: number }) {
   const { width, height } = Dimensions.get('window');
   const t = useSharedValue(0);
-  const x = useMemo(() => Math.random() * width, [width]);
-  const drift = useMemo(() => (Math.random() - 0.5) * 120, []);
+  // Deterministic pseudo-random spread (render must stay pure).
+  const x = useMemo(() => (((i * 137.508) % 100) / 100) * width, [i, width]);
+  const drift = useMemo(() => ((((i * 73) % 21) - 10) / 10) * 60, [i]);
   useEffect(() => {
     t.value = withDelay(i * 40, withTiming(1, { duration: 1300, easing: Easing.out(Easing.cubic) }));
   }, [i, t]);

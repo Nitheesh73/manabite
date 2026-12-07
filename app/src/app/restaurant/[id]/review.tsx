@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -11,7 +11,8 @@ import { TextField } from '@/components/ui/TextField';
 import { ToggleRow, YesNo } from '@/components/ui/Toggle';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useRestaurant } from '@/features/restaurants/hooks';
-import { useRestaurantReviews, useUpsertRestaurantReview } from '@/features/reviews/hooks';
+import { useRestaurantReviews, useUpsertRestaurantReview, type RestaurantReview as RestaurantReviewRow } from '@/features/reviews/hooks';
+import { LoadingState } from '@/components/ui/States';
 import { friendlyError } from '@/lib/errors';
 import { todayISO } from '@/lib/format';
 import { ratingWord } from '@/lib/ratings';
@@ -25,26 +26,23 @@ const DIMS: { key: Dim; label: string }[] = [
 
 export default function RestaurantReview() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const router = useRouter();
   const { userId } = useAuth();
-  const r = useRestaurant(id);
   const reviews = useRestaurantReviews(id);
-  const save = useUpsertRestaurantReview(id);
+  if (reviews.isLoading) return <LoadingState />;
   const existing = reviews.data?.find((x) => x.user_id === userId);
-  const [overall, setOverall] = useState<number | null>(null);
-  const [dims, setDims] = useState<Record<Dim, number | null>>({ food: null, service: null, ambience: null, cleanliness: null, value: null });
-  const [body, setBody] = useState('');
-  const [again, setAgain] = useState<boolean | null>(null);
-  const [visitedToday, setVisitedToday] = useState(true);
+  return <ReviewForm key={existing?.id ?? 'new'} id={id} existing={existing} />;
+}
 
-  useEffect(() => {
-    if (!existing) return;
-    setOverall(existing.overall);
-    setDims({ food: existing.food, service: existing.service, ambience: existing.ambience, cleanliness: existing.cleanliness, value: existing.value });
-    setBody(existing.body ?? '');
-    setAgain(existing.would_visit_again);
-    setVisitedToday(false);
-  }, [existing]);
+function ReviewForm({ id, existing }: { id: string; existing?: RestaurantReviewRow }) {
+  const router = useRouter();
+  const r = useRestaurant(id);
+  const save = useUpsertRestaurantReview(id);
+  const [overall, setOverall] = useState<number | null>(existing?.overall ?? null);
+  const [dims, setDims] = useState<Record<Dim, number | null>>({ food: existing?.food ?? null, service: existing?.service ?? null,
+    ambience: existing?.ambience ?? null, cleanliness: existing?.cleanliness ?? null, value: existing?.value ?? null });
+  const [body, setBody] = useState(existing?.body ?? '');
+  const [again, setAgain] = useState<boolean | null>(existing?.would_visit_again ?? null);
+  const [visitedToday, setVisitedToday] = useState(!existing);
 
   const submit = async () => {
     if (!overall) return;

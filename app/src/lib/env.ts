@@ -4,6 +4,6 @@ const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 export const env = {
   supabaseUrl: url ?? '',
   supabaseAnonKey: anonKey ?? '',
-  supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL || 'support@manabite.app',
+  supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? '',
   isConfigured: Boolean(url && anonKey),
 };

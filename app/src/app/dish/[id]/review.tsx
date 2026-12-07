@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -12,7 +12,8 @@ import { TextField } from '@/components/ui/TextField';
 import { ToggleRow, YesNo } from '@/components/ui/Toggle';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useDish } from '@/features/dishes/hooks';
-import { useDishReviews, useUpsertDishReview } from '@/features/reviews/hooks';
+import { useDishReviews, useUpsertDishReview, type DishReview } from '@/features/reviews/hooks';
+import { LoadingState } from '@/components/ui/States';
 import { friendlyError } from '@/lib/errors';
 import { todayISO } from '@/lib/format';
 import { ratingWord } from '@/lib/ratings';
@@ -21,26 +22,25 @@ import { spacing } from '@/theme/tokens';
 
 export default function DishReviewScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const router = useRouter();
   const { userId } = useAuth();
-  const dish = useDish(id);
   const reviews = useDishReviews(id);
-  const save = useUpsertDishReview(id);
+  if (reviews.isLoading) return <LoadingState />;
   const existing = reviews.data?.find((r) => r.user_id === userId);
-  const [taste, setTaste] = useState<number | null>(null);
-  const [authenticity, setAuth] = useState<number | null>(null);
-  const [portion, setPortion] = useState<number | null>(null);
-  const [value, setValue] = useState<number | null>(null);
-  const [spice, setSpice] = useState<Enums<'spice_feel'> | null>(null);
-  const [again, setAgain] = useState<boolean | null>(null);
-  const [body, setBody] = useState('');
-  const [today, setToday] = useState(true);
+  return <DishReviewForm key={existing?.id ?? 'new'} id={id} existing={existing} />;
+}
 
-  useEffect(() => {
-    if (!existing) return;
-    setTaste(existing.taste); setAuth(existing.authenticity); setPortion(existing.portion); setValue(existing.value);
-    setSpice(existing.spice_feel); setAgain(existing.would_order_again); setBody(existing.body ?? ''); setToday(false);
-  }, [existing]);
+function DishReviewForm({ id, existing }: { id: string; existing?: DishReview }) {
+  const router = useRouter();
+  const dish = useDish(id);
+  const save = useUpsertDishReview(id);
+  const [taste, setTaste] = useState<number | null>(existing?.taste ?? null);
+  const [authenticity, setAuth] = useState<number | null>(existing?.authenticity ?? null);
+  const [portion, setPortion] = useState<number | null>(existing?.portion ?? null);
+  const [value, setValue] = useState<number | null>(existing?.value ?? null);
+  const [spice, setSpice] = useState<Enums<'spice_feel'> | null>(existing?.spice_feel ?? null);
+  const [again, setAgain] = useState<boolean | null>(existing?.would_order_again ?? null);
+  const [body, setBody] = useState(existing?.body ?? '');
+  const [today, setToday] = useState(!existing);
 
   const submit = async () => {
     if (!taste) return;

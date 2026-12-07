@@ -88,31 +88,36 @@ async function deliver(m: OutgoingMessage) {
   return data;
 }
 
+type Timers = Map<string, ReturnType<typeof setTimeout>>;
+
+/** One delivery attempt; schedules its own retry with exponential backoff. */
+async function attemptDelivery(m: OutgoingMessage, qc: ReturnType<typeof useQueryClient>, timers: Timers): Promise<void> {
+  const ob = useOutbox.getState();
+  ob.update(m.clientId, { status: 'sending', attempts: m.attempts + 1 });
+  try {
+    const msg = await deliver(m);
+    qc.setQueryData<Pages>(['messages', m.groupId], (d) => upsertIntoPages(d, msg));
+    ob.remove(m.clientId);
+  } catch (e) {
+    const fatal = /Not a member|Invalid|not found|too large/i.test((e as Error).message ?? '');
+    ob.update(m.clientId, { status: 'failed' });
+    if (!fatal && m.attempts < 5) {
+      const t = setTimeout(() => {
+        const cur = useOutbox.getState().items.find((x) => x.clientId === m.clientId);
+        if (cur) void attemptDelivery(cur, qc, timers);
+      }, backoffMs(m.attempts));
+      timers.set(m.clientId, t);
+    }
+  }
+}
+
 /** Send with optimistic outbox entry, exponential-backoff retry, and flush on reconnect. */
 export function useSendMessage(groupId: string | undefined) {
   const qc = useQueryClient();
   const { userId } = useAuth();
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
-  const attempt = useCallback(async (m: OutgoingMessage) => {
-    const ob = useOutbox.getState();
-    ob.update(m.clientId, { status: 'sending', attempts: m.attempts + 1 });
-    try {
-      const msg = await deliver(m);
-      qc.setQueryData<Pages>(['messages', m.groupId], (d) => upsertIntoPages(d, msg));
-      ob.remove(m.clientId);
-    } catch (e) {
-      const fatal = /Not a member|Invalid|not found|too large/i.test((e as Error).message ?? '');
-      ob.update(m.clientId, { status: 'failed' });
-      if (!fatal && m.attempts < 5) {
-        const t = setTimeout(() => {
-          const cur = useOutbox.getState().items.find((x) => x.clientId === m.clientId);
-          if (cur) void attempt(cur);
-        }, backoffMs(m.attempts));
-        timers.current.set(m.clientId, t);
-      }
-    }
-  }, [qc]);
+  const attempt = useCallback((m: OutgoingMessage) => attemptDelivery(m, qc, timers.current), [qc]);
 
   useEffect(() => {
     const unsub = NetInfo.addEventListener((s) => {

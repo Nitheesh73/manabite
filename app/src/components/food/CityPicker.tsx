@@ -14,6 +14,18 @@ import { usePreferences, type SelectedCity } from '@/lib/preferences';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { radii, spacing, touchTarget } from '@/theme/tokens';
 
+function Row({ label, sub, onPress }: { label: string; sub?: string; onPress: () => void }) {
+  const { colors } = useAppTheme();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={sub ? `${label}, ${sub}` : label}
+      style={({ pressed }) => [styles.row, { borderColor: colors.border, backgroundColor: pressed ? colors.surfaceAlt : 'transparent' }]}>
+      <Text style={{ flex: 1 }}>{label}</Text>
+      {sub ? <Text variant="caption" color="muted">{sub}</Text> : null}
+      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+    </Pressable>
+  );
+}
+
 export function CityPicker({ visible, onClose, onSelect, onSelectRegion, allowAll }: {
   visible: boolean; onClose: () => void; onSelect: (c: SelectedCity | null) => void; allowAll?: boolean;
   onSelectRegion?: (r: { id: string; code: string; name: string; countryCode: string }) => void;
@@ -67,14 +79,6 @@ export function CityPicker({ visible, onClose, onSelect, onSelectRegion, allowAl
     }
   };
 
-  const Row = ({ label, sub, onPress }: { label: string; sub?: string; onPress: () => void }) => (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={sub ? `${label}, ${sub}` : label}
-      style={({ pressed }) => [styles.row, { borderColor: colors.border, backgroundColor: pressed ? colors.surfaceAlt : 'transparent' }]}>
-      <Text style={{ flex: 1 }}>{label}</Text>
-      {sub ? <Text variant="caption" color="muted">{sub}</Text> : null}
-      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-    </Pressable>
-  );
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>

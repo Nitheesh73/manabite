@@ -24,7 +24,7 @@ export function StarRating({ value, onChange, size = 28, label = 'Rating', testI
   const bounce = useSharedValue(1);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: bounce.value }] }));
   useEffect(() => {
-    if (value === 5 && onChange && !reduceMotion) bounce.value = withSequence(withSpring(1.18, motion.bouncy), withSpring(1, motion.spring));
+    if (value === 5 && onChange && !reduceMotion) bounce.set(withSequence(withSpring(1.18, motion.bouncy), withSpring(1, motion.spring)));
   }, [value, onChange, reduceMotion, bounce]);
 
   const set = (v: number) => {
