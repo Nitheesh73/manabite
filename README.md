@@ -21,7 +21,10 @@ Private, invite-only food memory app for a friends group (iOS and Android). Expo
 - No analytics SDK is included. Private chat and review content must never be sent to analytics.
 
 ## Deployment (needs owner approval at every step)
-1. Create a Supabase project, run `npx supabase link` and `npx supabase db push`. Do not run `seed.sql` in production.
-2. Enable the Email, Apple and Google auth providers and set the redirect URL `manabite://auth/callback`.
-3. `eas init`, then `eas build --profile preview` for internal testers, and `--profile production` for the stores.
-4. Before store submission: final bundle ID, privacy policy URL, support email, App Privacy / Data Safety forms (see `docs/legal/`).
+Supabase project: `dpjrsqemkhwmwxfqhijq` (Free, us-east-2). The cloud sandbox cannot reach supabase.com, so run these on your own computer in this repo:
+1. `npx supabase login`, then `npx supabase link --project-ref dpjrsqemkhwmwxfqhijq` (asks for the database password).
+2. `npx supabase db push`. Never run `seed.sql` in production. Every table has RLS enabled in the migrations.
+3. Dashboard → Authentication → URL Configuration: add redirect `manabite://auth/callback` (and the Expo dev URL while testing); enable Email, plus Apple and Google once those accounts exist.
+4. Push: `npx supabase functions deploy push --no-verify-jwt`, `npx supabase secrets set PUSH_WEBHOOK_SECRET=<random>`, then Dashboard → Database → Webhooks: INSERT on `public.notifications` → function `push` with header `x-webhook-secret`.
+5. App env (public values only, never the service-role key): `cd app && npx eas env:create --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value <publishable key> --environment preview --environment production --visibility sensitive` (the URL is already in `eas.json`), and `EXPO_PUBLIC_SUPPORT_EMAIL` the same way.
+6. `npx eas login && npx eas init`, then `npx eas build --profile preview`.
