@@ -26,5 +26,5 @@ Supabase project: `dpjrsqemkhwmwxfqhijq` (Free, us-east-2). The cloud sandbox ca
 2. `npx supabase db push`. Never run `seed.sql` in production. Every table has RLS enabled in the migrations.
 3. Dashboard → Authentication → URL Configuration: add redirect `manabite://auth/callback` (and the Expo dev URL while testing); enable Email, plus Apple and Google once those accounts exist.
 4. Push: `npx supabase functions deploy push --no-verify-jwt`, `npx supabase secrets set PUSH_WEBHOOK_SECRET=<random>`, then Dashboard → Database → Webhooks: INSERT on `public.notifications` → function `push` with header `x-webhook-secret`.
-5. App env (public values only, never the service-role key): `cd app && npx eas env:create --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value <publishable key> --environment preview --environment production --visibility sensitive` (the URL is already in `eas.json`), and `EXPO_PUBLIC_SUPPORT_EMAIL` the same way.
+5. App env: the project URL and publishable key (public by design, safe in the app bundle) are already in `app/eas.json` for preview and production. Never add the secret / service-role key. Set `EXPO_PUBLIC_SUPPORT_EMAIL` the same way once chosen.
 6. `npx eas login && npx eas init`, then `npx eas build --profile preview`.
