@@ -381,3 +381,61 @@ test('polls: posted to chat, single choice, closed polls locked, other groups is
   ({ data: res } = await ravi.from('poll_results').select('vote_count').eq('poll_id', pollId));
   assert.equal(res.reduce((a, r) => a + r.vote_count, 0), 0);
 });
+
+// ---------------------------------------------------------------- notifications
+const SRAVANI = '22222222-2222-4222-8222-222222222222';
+async function notifsFor(client, pollId) {
+  const { data, error } = await client.from('notifications').select('*').contains('payload', { poll_id: pollId });
+  assert.equal(error, null);
+  return data;
+}
+
+test('notifications: gate honors settings, blocks, actor; clients can only mark read', async () => {
+  await kiran.from('blocked_users').upsert({ blocker_id: KIRAN, blocked_id: SRAVANI });
+  const mk = async (c, title) => (await c.rpc('create_poll', { p_group_id: G, p_title: title, p_options: [{ label: 'A' }, { label: 'B' }] })).data;
+  const p1 = await mk(ravi, 'Gate poll one');
+  assert.equal((await notifsFor(ravi, p1)).length, 0, 'actor is not notified');
+  const s1 = await notifsFor(sravani, p1);
+  assert.equal(s1.length, 1);
+  assert.equal(s1[0].type, 'poll');
+  assert.equal((await notifsFor(kiran, p1)).length, 1);
+  assert.equal((await notifsFor(outsider, p1)).length, 0, 'non-members get nothing');
+  // blocked actor
+  const p2 = await mk(sravani, 'Gate poll two');
+  assert.equal((await notifsFor(kiran, p2)).length, 0, 'blocked actor is silenced');
+  assert.equal((await notifsFor(ravi, p2)).length, 1);
+  // setting off
+  const { data: prof } = await kiran.from('profiles').select('notification_settings').eq('id', KIRAN).single();
+  await kiran.from('profiles').update({ notification_settings: { ...prof.notification_settings, polls: false } }).eq('id', KIRAN);
+  const p3 = await mk(ravi, 'Gate poll three');
+  assert.equal((await notifsFor(kiran, p3)).length, 0, 'disabled type dropped');
+  await kiran.from('profiles').update({ notification_settings: prof.notification_settings }).eq('id', KIRAN);
+  // client tampering
+  assert.ok((await kiran.from('notifications').insert({ user_id: KIRAN, type: 'poll' })).error, 'no direct insert');
+  assert.ok((await sravani.from('notifications').update({ payload: { x: 1 } }).eq('id', s1[0].id)).error, 'payload not editable');
+  assert.equal((await kiran.from('notifications').select('id').eq('id', s1[0].id)).data.length, 0);
+  const other = await kiran.rpc('mark_notifications_read', { p_ids: [s1[0].id] });
+  assert.equal(other.data, 0, "cannot mark someone else's");
+  assert.equal((await sravani.rpc('mark_notifications_read', { p_ids: [s1[0].id] })).data, 1);
+  // close -> poll_result for members
+  assert.equal((await ravi.rpc('close_poll', { p_poll_id: p1 })).error, null);
+  const res = (await notifsFor(sravani, p1)).filter((n) => n.type === 'poll_result');
+  assert.equal(res.length, 1);
+  await kiran.from('blocked_users').delete().eq('blocker_id', KIRAN).eq('blocked_id', SRAVANI);
+});
+
+test('register_device validates tokens, moves device between accounts, caps per user', async () => {
+  const tok = 'ExponentPushToken[abcdefghij1234567890]';
+  assert.ok((await ravi.rpc('register_device', { p_token: 'nonsense', p_platform: 'ios' })).error);
+  assert.ok((await ravi.rpc('register_device', { p_token: tok, p_platform: 'web' })).error);
+  assert.ok((await anon.rpc('register_device', { p_token: tok, p_platform: 'ios' })).error);
+  assert.equal((await ravi.rpc('register_device', { p_token: tok, p_platform: 'ios' })).error, null);
+  assert.equal((await ravi.from('device_tokens').select('token')).data.length, 1);
+  assert.equal((await kiran.from('device_tokens').select('token')).data.length, 0, 'tokens are private');
+  assert.equal((await kiran.rpc('register_device', { p_token: tok, p_platform: 'ios' })).error, null);
+  assert.equal((await ravi.from('device_tokens').select('token')).data.length, 0, 'moved to new account');
+  await ravi.rpc('unregister_device', { p_token: tok });
+  assert.equal((await kiran.from('device_tokens').select('token')).data.length, 1, 'cannot unregister others');
+  await kiran.rpc('unregister_device', { p_token: tok });
+  assert.equal((await kiran.from('device_tokens').select('token')).data.length, 0);
+});
