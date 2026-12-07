@@ -60,7 +60,7 @@ export const te = {
   },
   menu: {
     editProfile: 'ప్రొఫైల్ మార్చండి', group: 'గ్రూప్, ఆహ్వానాలు & సభ్యులు', journey: 'ఫుడ్ జర్నీ', collections: 'కలెక్షన్లు',
-    notifications: 'నోటిఫికేషన్లు', appearance: 'రూపం & భాష', privacy: 'ప్రైవసీ, డేటా & ఖాతా',
+    wrapped: 'ఫుడ్ ర్యాప్డ్', notifications: 'నోటిఫికేషన్లు', appearance: 'రూపం & భాష', privacy: 'ప్రైవసీ, డేటా & ఖాతా',
     guidelines: 'కమ్యూనిటీ నియమాలు & సహాయం', switchGroup: 'గ్రూప్ మార్చండి', signOut: 'సైన్ అవుట్',
   },
   notif: {

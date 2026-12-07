@@ -70,7 +70,7 @@ export const en = {
   },
   menu: {
     editProfile: 'Edit profile', group: 'Group, invites & members', journey: 'Food journey', collections: 'Collections',
-    notifications: 'Notifications', appearance: 'Appearance & language', privacy: 'Privacy, data & account',
+    wrapped: 'Food Wrapped', notifications: 'Notifications', appearance: 'Appearance & language', privacy: 'Privacy, data & account',
     guidelines: 'Community guidelines & support', switchGroup: 'Switch group', signOut: 'Sign out',
   },
   notif: {

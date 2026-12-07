@@ -70,6 +70,7 @@ export default function Explore() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={styles.header}>
         <Text variant="title" accessibilityRole="header" style={{ flex: 1 }}>Explore</Text>
+        <IconButton icon="map-outline" label="Map" onPress={() => router.push('/map')} />
         <IconButton icon="search" label="Search" onPress={() => router.push('/search')} />
       </View>
       <View style={{ gap: spacing.sm }}>

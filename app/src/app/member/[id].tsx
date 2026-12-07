@@ -1,3 +1,5 @@
+import { useAuth } from '@/features/auth/AuthProvider';
+import { useCompatibility } from '@/features/profile/insights';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -30,6 +32,8 @@ export default function MemberProfile() {
   const vis = (p.data?.stats_visibility ?? {}) as Record<string, boolean>;
   const stats = useProfileStats(vis.visits ? id : undefined, group?.id);
   const all = useRestaurants(group?.id, { sort: 'rating' });
+  const { userId: me } = useAuth();
+  const compat = useCompatibility(me, id, p.data?.visibility !== 'private' && vis.reviews !== false);
   const block = useBlockUser();
   const [report, setReport] = useState(false);
   const theirs = useMemo(() => (all.data ?? []).filter((r) => r.added_by === id).slice(0, 10), [all.data, id]);
@@ -51,6 +55,14 @@ export default function MemberProfile() {
               <Card style={{ gap: spacing.xs }}>
                 {p.data.favorite_cuisines?.length ? <Text>❤️ Loves: {p.data.favorite_cuisines.join(', ')}</Text> : null}
                 {p.data.spice_tolerance != null ? <Text>🌶️ Spice tolerance: {p.data.spice_tolerance}/5</Text> : null}
+              </Card>
+            ) : null}
+            {compat.data ? (
+              <Card style={{ gap: spacing.xs }}>
+                <Text variant="subheading">🤝 Taste match: {compat.data.score}%</Text>
+                <Text variant="caption" color="muted">Based on {compat.data.shared} dishes you both rated.</Text>
+                {compat.data.agree.length ? <Text>You both love: {compat.data.agree.join(', ')}</Text> : null}
+                {compat.data.differ.length ? <Text>You disagree on: {compat.data.differ.join(', ')}</Text> : null}
               </Card>
             ) : null}
             {s && vis.visits ? (

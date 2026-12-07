@@ -55,6 +55,7 @@ const config: ExpoConfig = {
     'expo-font',
     'expo-sharing',
     'expo-notifications',
+    ['expo-build-properties', { ios: { deploymentTarget: '18.0' } }], // expo-maps needs iOS 18+
     'expo-apple-authentication',
     [
       'expo-splash-screen',

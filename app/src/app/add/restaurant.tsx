@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as Clipboard from 'expo-clipboard';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert, Switch, View } from 'react-native';
 import { CityPicker } from '@/components/food/CityPicker';
@@ -42,10 +42,10 @@ export default function AddRestaurant() {
   const selectedCats = watch('category_ids') ?? [];
   const price = watch('price_level');
 
-  const pasteLink = async () => {
-    const text = await Clipboard.getStringAsync();
+  const applyLink = (text: string | null | undefined, announce: boolean) => {
     const parsed = parseMapsLink(text ?? '');
     if (!parsed) {
+      if (!announce) return;
       Alert.alert('No maps link found', 'Copy a Google Maps or Apple Maps link first, then tap Paste.');
       return;
     }
@@ -55,8 +55,18 @@ export default function AddRestaurant() {
       setValue('lat', parsed.lat);
       setValue('lng', parsed.lng ?? null);
     }
-    if (!parsed.name) Alert.alert('Link saved', "We couldn't read the place name from this link, so please type it in.");
+    if (!parsed.name && announce) Alert.alert('Link saved', "We couldn't read the place name from this link, so please type it in.");
   };
+
+  const pasteLink = async () => applyLink(await Clipboard.getStringAsync(), true);
+
+  // Deep link / share hand-off: manabite://add/restaurant?url=<maps link> prefills the form once.
+  const { url: sharedUrl } = useLocalSearchParams<{ url?: string }>();
+  const handled = useRef(false);
+  useEffect(() => {
+    if (sharedUrl && !handled.current) { handled.current = true; applyLink(sharedUrl, false); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sharedUrl]);
 
   const save = async (form: RestaurantForm, allowDuplicate = false) => {
     try {

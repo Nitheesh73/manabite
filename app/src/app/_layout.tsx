@@ -119,6 +119,8 @@ function Navigator() {
           <Stack.Screen name="collections" options={{ headerShown: true, title: i18n.t('coll.title'), headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
           <Stack.Screen name="collection/[id]" options={{ headerShown: true, title: '', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
           <Stack.Screen name="timeline" options={{ headerShown: true, title: i18n.t('timeline.title'), headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
+          <Stack.Screen name="map" options={{ headerShown: true, title: 'Map', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
+          <Stack.Screen name="wrapped" options={{ headerShown: true, title: 'Food Wrapped', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
           <Stack.Screen name="notifications" options={{ headerShown: true, title: i18n.t('notif.title'), headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
         </Stack.Protected>
         <Stack.Protected guard={signedIn}>

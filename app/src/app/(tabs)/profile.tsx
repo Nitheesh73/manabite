@@ -67,6 +67,7 @@ export default function ProfileTab() {
         <View style={{ gap: spacing.sm }}>
           <Button label={t('menu.group')} icon="people-outline" variant="secondary" onPress={() => router.push('/settings/group')} />
           <Button label={t('menu.journey')} icon="time-outline" variant="secondary" onPress={() => router.push('/timeline')} />
+          <Button label={t('menu.wrapped')} icon="gift-outline" variant="secondary" onPress={() => router.push('/wrapped')} />
           <Button label={t('menu.collections')} icon="albums-outline" variant="secondary" onPress={() => router.push('/collections')} />
           <Button label={t('menu.notifications')} icon="notifications-outline" variant="secondary" onPress={() => router.push('/settings/notifications')} />
           <Button label={t('menu.appearance')} icon="contrast-outline" variant="secondary" onPress={() => router.push('/settings/appearance')} />

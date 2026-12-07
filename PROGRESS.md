@@ -6,6 +6,7 @@
 - P1: Offline review queue (features/reviews/queue.ts, sync.ts); queued reviews show a notice; cleared on sign-out.
 - P1: Telugu te.ts complete for all en keys with coverage test; many screens still use hardcoded English.
 - P1: Taste of Home Home section.
+- P1: Telugu for newer screens, Map (/map, unverified), deep-link share prefill. P2: Food Wrapped, taste compatibility.
 - P1: Em Tindam? polls (create from places or ideas, posted to chat, live voting in chat + full screen, close, winner with directions) and Food Roulette (filters, weighted fair pick, reduced-motion aware, hand-off to poll).
 ## In progress
 - Notifications: migration `20261207000007_notifications.sql` on branch `wip/notifications`, NOT yet applied or tested (local Docker daemon stopped). No app code yet.
@@ -17,4 +18,4 @@
 ## Blockers (Alpha)
 - Supabase project, Apple/Google credentials, EAS project ID, support email, final bundle ID.
 ## Exact next task
-P1.7 Map view (expo-maps needs native dev build; check Expo SDK 58 docs) and share-into-app. Deploying push needs Alpha's Supabase project + EAS project ID.
+Waiting on Alpha: run `supabase link`/`db push` (README Deployment), paste anon key, support email, EAS init. Then: device test pass, achievements, Android map key. Supabase project ref dpjrsqemkhwmwxfqhijq (sandbox can't reach supabase.com).

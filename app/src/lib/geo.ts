@@ -68,3 +68,13 @@ export function parseMapsLink(raw: string): { name?: string; lat?: number; lng?:
   if (name && !/^-?\d+\.\d+,/.test(name)) out.name = name.split(',')[0]?.trim();
   return out;
 }
+
+/** Camera that fits a set of points: center of the bounding box plus a zoom that roughly contains it. */
+export function fitCamera(points: LatLng[]): { latitude: number; longitude: number; zoom: number } | null {
+  if (!points.length) return null;
+  const lats = points.map((p) => p.latitude), lngs = points.map((p) => p.longitude);
+  const [minLat, maxLat, minLng, maxLng] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
+  const span = Math.max(maxLat - minLat, (maxLng - minLng) * Math.cos(((minLat + maxLat) / 2) * Math.PI / 180), 0.005);
+  const zoom = Math.max(3, Math.min(15, Math.floor(Math.log2(360 / (span * 1.4)))));
+  return { latitude: (minLat + maxLat) / 2, longitude: (minLng + maxLng) / 2, zoom };
+}
