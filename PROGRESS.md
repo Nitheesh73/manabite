@@ -2,6 +2,7 @@
 ## Done
 - P0 complete (see PLAN.md).
 - P1: Collections UI (/collections, /collection/[id], picker from restaurant/dish).
+- P1: Visit timeline (/timeline, Profile → Food journey).
 - P1: Em Tindam? polls (create from places or ideas, posted to chat, live voting in chat + full screen, close, winner with directions) and Food Roulette (filters, weighted fair pick, reduced-motion aware, hand-off to poll).
 ## In progress
 - Notifications: migration `20261207000007_notifications.sql` on branch `wip/notifications`, NOT yet applied or tested (local Docker daemon stopped). No app code yet.
@@ -13,4 +14,4 @@
 ## Blockers (Alpha)
 - Supabase project, Apple/Google credentials, EAS project ID, support email, final bundle ID.
 ## Exact next task
-P1.3 Visit history timeline (PLAN.md). Deploying push needs Alpha's Supabase project + EAS project ID.
+P1.4 Offline write queue for reviews (PLAN.md). Deploying push needs Alpha's Supabase project + EAS project ID.

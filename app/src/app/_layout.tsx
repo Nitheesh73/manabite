@@ -115,6 +115,7 @@ function Navigator() {
           <Stack.Screen name="roulette" />
           <Stack.Screen name="collections" options={{ headerShown: true, title: 'Collections', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
           <Stack.Screen name="collection/[id]" options={{ headerShown: true, title: '', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
+          <Stack.Screen name="timeline" options={{ headerShown: true, title: 'Food journey', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
           <Stack.Screen name="notifications" options={{ headerShown: true, title: 'Notifications', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
         </Stack.Protected>
         <Stack.Protected guard={signedIn}>
