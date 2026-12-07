@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { notificationRoute, type AppNotification } from '@/lib/notifications';
 import { subscribeShared } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
-import { enablePush } from './push';
+import { enablePush, ensureAndroidChannel } from './push';
 import { useAuth } from '../auth/AuthProvider';
 
 Notifications.setNotificationHandler({
@@ -63,6 +63,7 @@ export function useMarkNotificationsRead() {
 export function usePushLifecycle() {
   const { userId } = useAuth();
   const router = useRouter();
+  useEffect(() => { void ensureAndroidChannel().catch(() => {}); }, []);
   useEffect(() => {
     if (!userId || !Device.isDevice) return;
     void Notifications.getPermissionsAsync().then(({ status }) => { if (status === 'granted') void enablePush().catch(() => {}); });

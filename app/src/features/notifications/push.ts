@@ -5,14 +5,17 @@ import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { supabase } from '@/lib/supabase';
 
+/** Android needs the channel to exist before any push arrives (pushes name channelId 'default'). */
+export async function ensureAndroidChannel() {
+  if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('default', { name: 'ManaBite', importance: AndroidImportance.DEFAULT });
+}
+
 let registeredToken: string | null = null;
 
 /** Ask for permission (only when called from a user action) and register this device. Returns whether push is on. */
 export async function enablePush(): Promise<'granted' | 'denied' | 'unavailable'> {
   if (!Device.isDevice) return 'unavailable';
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('default', { name: 'ManaBite', importance: AndroidImportance.DEFAULT });
-  }
+  await ensureAndroidChannel();
   let { status } = await Notifications.getPermissionsAsync();
   if (status !== 'granted') ({ status } = await Notifications.requestPermissionsAsync());
   if (status !== 'granted') return 'denied';
