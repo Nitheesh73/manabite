@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { Alert, View } from 'react-native';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
@@ -17,6 +18,7 @@ import { useMyProfile, useProfileStats } from '@/features/profile/hooks';
 import { spacing } from '@/theme/tokens';
 
 export default function ProfileTab() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { userId, signOut } = useAuth();
   const { group, groups } = useActiveGroup();
@@ -30,7 +32,7 @@ export default function ProfileTab() {
     <Screen padded={false}>
       <ProfileHeader p={profile.data} subtitle={group?.name} />
       <View style={{ padding: spacing.lg, gap: spacing.xl }}>
-        <Button label="Edit profile" icon="color-palette-outline" variant="secondary" onPress={() => router.push('/settings/profile')} />
+        <Button label={t('menu.editProfile')} icon="color-palette-outline" variant="secondary" onPress={() => router.push('/settings/profile')} />
         {s ? (
           <StatsGrid stats={[
             { emoji: '📍', label: 'Restaurants visited', value: s.restaurantsVisited },
@@ -63,15 +65,15 @@ export default function ProfileTab() {
 
         <SectionHeader title="Settings" />
         <View style={{ gap: spacing.sm }}>
-          <Button label="Group, invites & members" icon="people-outline" variant="secondary" onPress={() => router.push('/settings/group')} />
-          <Button label="Food journey" icon="time-outline" variant="secondary" onPress={() => router.push('/timeline')} />
-          <Button label="Collections" icon="albums-outline" variant="secondary" onPress={() => router.push('/collections')} />
-          <Button label="Notifications" icon="notifications-outline" variant="secondary" onPress={() => router.push('/settings/notifications')} />
-          <Button label="Appearance & language" icon="contrast-outline" variant="secondary" onPress={() => router.push('/settings/appearance')} />
-          <Button label="Privacy, data & account" icon="shield-checkmark-outline" variant="secondary" onPress={() => router.push('/settings/account')} />
-          <Button label="Community guidelines & support" icon="help-buoy-outline" variant="secondary" onPress={() => router.push('/legal/guidelines')} />
-          {groups.length > 1 ? <Button label="Switch group" icon="swap-horizontal" variant="secondary" onPress={() => router.push('/settings/group')} /> : null}
-          <Button label="Sign out" icon="log-out-outline" variant="ghost" onPress={() => Alert.alert('Sign out?', 'Cached group data will be removed from this device.', [
+          <Button label={t('menu.group')} icon="people-outline" variant="secondary" onPress={() => router.push('/settings/group')} />
+          <Button label={t('menu.journey')} icon="time-outline" variant="secondary" onPress={() => router.push('/timeline')} />
+          <Button label={t('menu.collections')} icon="albums-outline" variant="secondary" onPress={() => router.push('/collections')} />
+          <Button label={t('menu.notifications')} icon="notifications-outline" variant="secondary" onPress={() => router.push('/settings/notifications')} />
+          <Button label={t('menu.appearance')} icon="contrast-outline" variant="secondary" onPress={() => router.push('/settings/appearance')} />
+          <Button label={t('menu.privacy')} icon="shield-checkmark-outline" variant="secondary" onPress={() => router.push('/settings/account')} />
+          <Button label={t('menu.guidelines')} icon="help-buoy-outline" variant="secondary" onPress={() => router.push('/legal/guidelines')} />
+          {groups.length > 1 ? <Button label={t('menu.switchGroup')} icon="swap-horizontal" variant="secondary" onPress={() => router.push('/settings/group')} /> : null}
+          <Button label={t('menu.signOut')} icon="log-out-outline" variant="ghost" onPress={() => Alert.alert('Sign out?', 'Cached group data will be removed from this device.', [
             { text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: () => void signOut() }])} />
         </View>
       </View>

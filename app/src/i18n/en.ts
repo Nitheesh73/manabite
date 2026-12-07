@@ -68,6 +68,27 @@ export const en = {
     skip: 'Maybe skip', lastTime: 'Last time we were here…', groupAverage: 'Group average', yourRating: 'Your rating',
     rateRestaurant: 'Rate this restaurant', addDish: 'Add a dish',
   },
+  menu: {
+    editProfile: 'Edit profile', group: 'Group, invites & members', journey: 'Food journey', collections: 'Collections',
+    notifications: 'Notifications', appearance: 'Appearance & language', privacy: 'Privacy, data & account',
+    guidelines: 'Community guidelines & support', switchGroup: 'Switch group', signOut: 'Sign out',
+  },
+  notif: {
+    title: 'Notifications', markAll: 'Mark all read ({{count}})', emptyTitle: 'All caught up',
+    emptyBody: 'Polls, mentions and new places from your group show up here.', unread: 'unread',
+  },
+  coll: {
+    title: 'Collections', pick: 'Choose a collection to add this to.', new: 'New collection', name: 'Name',
+    shareGroup: 'Share with the group', shareHint: 'Everyone can see it and add places.', create: 'Create',
+    emptyTitle: 'No collections yet', emptyBody: 'Make lists like “Best biryani” or “Date night”.',
+    items_one: '{{count}} item', items_other: '{{count}} items', shared: 'Shared with group', onlyMe: 'Only me',
+    nothingHere: 'Nothing here yet', nothingBody: 'Open a restaurant or dish, tap ••• and choose Add to collection.',
+    remove: 'Remove', deleteIt: 'Delete collection',
+  },
+  timeline: {
+    title: 'Food journey', mine: 'My visits', group: 'Whole group', emptyTitle: 'No visits yet',
+    emptyBody: 'Tap “I went here today” on a restaurant, or add a review with its visit date.',
+  },
   playful: {
     emTindam: 'Em Tindam?', biryaniTime: 'Biryani Time!', tryThis: 'Ee place try cheyyali!', chalaBagundi: 'Chala Bagundi!',
     paisaVasool: 'Full Paisa Vasool!', malliVeldama: 'Malli veldama?', chaiBreak: 'Chai break?', aakali: 'Aakali vesthunda?',

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
@@ -14,6 +15,7 @@ import { useAppTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
 
 export default function Notifications() {
+  const { t: tr } = useTranslation();
   const router = useRouter();
   const { colors, accent } = useAppTheme();
   const { group } = useActiveGroup();
@@ -39,13 +41,13 @@ export default function Notifications() {
           contentContainerStyle={styles.list}
           onRefresh={() => void q.refetch()}
           refreshing={q.isRefetching}
-          ListHeaderComponent={unread > 0 ? <Button label={`Mark all read (${unread})`} variant="secondary" icon="checkmark-done" onPress={() => mark.mutate(undefined)} /> : undefined}
-          ListEmptyComponent={<EmptyState emoji="🔔" title="All caught up" body="Polls, mentions and new places from your group show up here." />}
+          ListHeaderComponent={unread > 0 ? <Button label={tr('notif.markAll', { count: unread })} variant="secondary" icon="checkmark-done" onPress={() => mark.mutate(undefined)} /> : undefined}
+          ListEmptyComponent={<EmptyState emoji="🔔" title={tr('notif.emptyTitle')} body={tr('notif.emptyBody')} />}
           renderItem={({ item: n }) => {
             const actor = notificationActorId(n);
             const t = notificationText(n, actor ? names.get(actor) : null);
             return (
-              <ScalePressable onPress={() => open(n)} accessibilityLabel={`${t.title}${n.read_at ? '' : ', unread'}`} scaleTo={0.99}>
+              <ScalePressable onPress={() => open(n)} accessibilityLabel={`${t.title}${n.read_at ? '' : `, ${tr('notif.unread')}`}`} scaleTo={0.99}>
                 <Card style={styles.row}>
                   <Text style={{ fontSize: 24 }}>{t.emoji}</Text>
                   <View style={{ flex: 1 }}>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, SectionList, StyleSheet, View } from 'react-native';
@@ -16,6 +17,7 @@ import { useAppTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
 
 export default function Timeline() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { colors, accent } = useAppTheme();
   const { userId } = useAuth();
@@ -34,8 +36,8 @@ export default function Timeline() {
   return (
     <Screen scroll={false} edges={[]} padded={false}>
       <View style={styles.chips}>
-        <Chip label="My visits" selected={scope === 'mine'} onPress={() => setScope('mine')} />
-        <Chip label="Whole group" selected={scope === 'group'} onPress={() => setScope('group')} />
+        <Chip label={t('timeline.mine')} selected={scope === 'mine'} onPress={() => setScope('mine')} />
+        <Chip label={t('timeline.group')} selected={scope === 'group'} onPress={() => setScope('group')} />
       </View>
       {q.isLoading ? <LoadingState /> : q.error ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : (
         <SectionList
@@ -45,7 +47,7 @@ export default function Timeline() {
           contentContainerStyle={styles.list}
           onRefresh={() => void q.refetch()}
           refreshing={q.isRefetching}
-          ListEmptyComponent={<EmptyState emoji="👣" title="No visits yet" body="Tap “I went here today” on a restaurant, or add a review with its visit date." />}
+          ListEmptyComponent={<EmptyState emoji="👣" title={t('timeline.emptyTitle')} body={t('timeline.emptyBody')} />}
           renderSectionHeader={({ section }) => <Text variant="subheading" style={{ marginTop: spacing.md }}>{section.title}</Text>}
           renderItem={({ item: v }) => (
             <ScalePressable onPress={() => router.push(`/restaurant/${v.group_restaurant_id}`)} onLongPress={v.user_id === userId ? () => confirmDelete(v) : undefined}

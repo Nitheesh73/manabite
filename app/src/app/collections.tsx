@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -19,6 +20,7 @@ const EMOJIS = ['🍛', '🔥', '🌶️', '🥘', '☕', '🍰', '🎉', '🌮'
 
 /** Lists my + shared collections. With ?restaurant= or ?dish= it acts as a picker ("Add to collection"). */
 export default function Collections() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { restaurant, dish } = useLocalSearchParams<{ restaurant?: string; dish?: string }>();
   const target = restaurant ? { group_restaurant_id: restaurant } : dish ? { dish_id: dish } : null;
@@ -42,35 +44,35 @@ export default function Collections() {
 
   return (
     <Screen edges={[]}>
-      {target ? <Text variant="caption" color="muted">Choose a collection to add this to.</Text> : null}
+      {target ? <Text variant="caption" color="muted">{t('coll.pick')}</Text> : null}
       {list.isLoading ? <LoadingState /> : list.error ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : (
         <>
           {(list.data ?? []).map((c) => (
-            <ScalePressable key={c.id} onPress={() => pick(c.id)} accessibilityLabel={`${c.name}, ${c.count} items`} scaleTo={0.99}>
+            <ScalePressable key={c.id} onPress={() => pick(c.id)} accessibilityLabel={`${c.name}, ${t('coll.items', { count: c.count })}`} scaleTo={0.99}>
               <Card style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
                 <Text style={{ fontSize: 28 }}>{c.emoji ?? '📁'}</Text>
                 <View style={{ flex: 1 }}>
                   <Text variant="subheading">{c.name}</Text>
-                  <Text variant="caption" color="muted">{c.count} {c.count === 1 ? 'item' : 'items'} · {c.visibility === 'group' ? 'Shared with group' : 'Only me'}</Text>
+                  <Text variant="caption" color="muted">{t('coll.items', { count: c.count })} · {c.visibility === 'group' ? t('coll.shared') : t('coll.onlyMe')}</Text>
                 </View>
               </Card>
             </ScalePressable>
           ))}
-          {list.data?.length === 0 ? <EmptyState emoji="📚" title="No collections yet" body="Make lists like “Best biryani” or “Date night”." /> : null}
+          {list.data?.length === 0 ? <EmptyState emoji="📚" title={t('coll.emptyTitle')} body={t('coll.emptyBody')} /> : null}
         </>
       )}
       {creating ? (
         <Card style={{ gap: spacing.md }}>
-          <Text variant="subheading">New collection</Text>
-          <TextField label="Name" value={name} onChangeText={setName} maxLength={60} placeholder="Best biryani in DFW" autoFocus />
+          <Text variant="subheading">{t('coll.new')}</Text>
+          <TextField label={t('coll.name')} value={name} onChangeText={setName} maxLength={60} placeholder="Best biryani in DFW" autoFocus />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
             {EMOJIS.map((e) => <Chip key={e} label={e} selected={emoji === e} onPress={() => setEmoji(e)} />)}
           </View>
-          <ToggleRow label="Share with the group" hint="Everyone can see it and add places." value={shared} onChange={setShared} />
-          <Button label="Create" onPress={submit} disabled={!name.trim()} loading={create.isPending} />
-          <Button label="Cancel" variant="secondary" onPress={() => setCreating(false)} />
+          <ToggleRow label={t('coll.shareGroup')} hint={t('coll.shareHint')} value={shared} onChange={setShared} />
+          <Button label={t('coll.create')} onPress={submit} disabled={!name.trim()} loading={create.isPending} />
+          <Button label={t('common.cancel')} variant="secondary" onPress={() => setCreating(false)} />
         </Card>
-      ) : <Button label="New collection" icon="add" variant="secondary" onPress={() => setCreating(true)} />}
+      ) : <Button label={t('coll.new')} icon="add" variant="secondary" onPress={() => setCreating(true)} />}
     </Screen>
   );
 }
