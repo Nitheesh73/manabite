@@ -418,9 +418,12 @@ test('notifications: gate honors settings, blocks, actor; clients can only mark 
   assert.equal(other.data, 0, "cannot mark someone else's");
   assert.equal((await sravani.rpc('mark_notifications_read', { p_ids: [s1[0].id] })).data, 1);
   // close -> poll_result for members
+  const { data: opt } = await kiran.from('poll_results').select('option_id, label').eq('poll_id', p1).order('sort_order');
+  assert.equal((await kiran.rpc('vote_poll', { p_option_id: opt[1].option_id })).error, null);
   assert.equal((await ravi.rpc('close_poll', { p_poll_id: p1 })).error, null);
   const res = (await notifsFor(sravani, p1)).filter((n) => n.type === 'poll_result');
   assert.equal(res.length, 1);
+  assert.equal(res[0].payload.winner, 'B', 'winner label is included in the result notification');
   await kiran.from('blocked_users').delete().eq('blocker_id', KIRAN).eq('blocked_id', SRAVANI);
 });
 

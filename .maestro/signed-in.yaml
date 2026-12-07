@@ -1,0 +1,28 @@
+appId: app.manabite.mobile.preview
+---
+# Assumes a signed-in user who is already in a group.
+- launchApp
+- assertVisible:
+    id: home-search
+- tapOn:
+    id: home-roulette
+- assertVisible:
+    id: roulette-spin
+- back
+- tapOn:
+    id: home-poll
+- tapOn:
+    id: poll-title
+- inputText: "Em Tindam tonight?"
+- assertVisible:
+    id: poll-submit
+- back
+- tapOn:
+    id: tab-add
+- assertVisible:
+    id: restaurant-name
+- tapOn:
+    id: restaurant-name
+- inputText: "Maestro Test Cafe"
+- assertVisible:
+    id: restaurant-save
