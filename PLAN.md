@@ -11,6 +11,6 @@ Backend + RLS, auth, groups/invites, US state/city filters, restaurants & dishes
 6. Taste of Home ✅ (Home section from is_taste_of_home categories; Explore accepts ?category=). (categories already flagged `is_taste_of_home`).
 7. Map view ✅ UNVERIFIED (iOS Apple Maps via expo-maps, iOS 18+; Android shows a list until a Google Maps key exists, needs Alpha's GCP billing). Share-into-app: `manabite://add/restaurant?url=` prefills; a true OS share target needs a native module + dev build (not done).
 ## P2
-Food Wrapped ✅ (/wrapped), taste compatibility ✅ (member profile). Still open: achievements, AI features, Android map, native share target, hardcoded-English extraction (auth, settings, add flows).
+Food Wrapped ✅ (/wrapped), taste compatibility ✅ (member profile). Achievements ✅ (badges on profiles). Telugu now also covers auth, onboarding, appearance. Still open: AI features (paid, skipped), Android map, native share target, hardcoded-English extraction (settings group/account/profile, add flows, reviews).
 ## Release prerequisites (need Alpha)
 Supabase project, Apple/Google sign-in credentials, EAS project, final bundle ID, support email, privacy-policy URL, device testing, Maestro E2E.

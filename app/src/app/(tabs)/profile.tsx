@@ -1,3 +1,4 @@
+import { AchievementsCard } from '@/components/profile/Achievements';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { Alert, View } from 'react-native';
@@ -43,6 +44,7 @@ export default function ProfileTab() {
             { emoji: '🏆', label: s.topDish ? `Top dish: ${s.topDish.name}` : 'Top dish', value: s.topDish ? `${s.topDish.rating}★` : '–' },
           ]} />
         ) : null}
+        {s ? <AchievementsCard stats={s} /> : null}
         <Card style={{ gap: spacing.md, alignItems: 'center' }}>
           <Text variant="subheading" style={{ alignSelf: 'flex-start' }}>🇺🇸 Your US food map</Text>
           <UsTileMap visited={s?.statesExplored ?? []} />

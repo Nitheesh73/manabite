@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
@@ -9,6 +10,7 @@ import { sendEmailCode, verifyEmailCode } from '@/features/auth/signIn';
 import { friendlyError } from '@/lib/errors';
 
 export default function Verify() {
+  const { t } = useTranslation();
   const { email = '' } = useLocalSearchParams<{ email: string }>();
   const router = useRouter();
   const [code, setCode] = useState('');
@@ -33,17 +35,17 @@ export default function Verify() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <Button label="Back" icon="chevron-back" variant="ghost" size="sm" onPress={() => router.back()} style={{ alignSelf: 'flex-start' }} />
-      <Text variant="title">Check your email</Text>
+      <Button label={t('auth.back')} icon="chevron-back" variant="ghost" size="sm" onPress={() => router.back()} style={{ alignSelf: 'flex-start' }} />
+      <Text variant="title">{t('auth.checkEmail')}</Text>
       <Text color="muted">We sent a 6-digit code to {email}.</Text>
-      <TextField label="Sign-in code" value={code} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode"
+      <TextField label={t('auth.code')} value={code} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode"
         maxLength={6} autoFocus testID="otp-input"
         onChangeText={(v) => {
           const d = v.replace(/\D/g, '');
           setCode(d);
           if (d.length === 6) void verify(d);
         }} />
-      <Button label="Verify" onPress={() => verify()} loading={busy} disabled={code.length !== 6} testID="otp-submit" />
+      <Button label={t('auth.verify')} onPress={() => verify()} loading={busy} disabled={code.length !== 6} testID="otp-submit" />
       <Button label={cooldown ? `Resend code in ${cooldown}s` : 'Resend code'} variant="ghost" disabled={cooldown > 0}
         onPress={async () => {
           try {

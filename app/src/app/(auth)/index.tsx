@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useRouter } from 'expo-router';
@@ -19,6 +20,7 @@ import { spacing } from '@/theme/tokens';
 const schema = z.object({ email: z.string().trim().email('Enter a valid email address') });
 
 export default function Welcome() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { colors, scheme } = useAppTheme();
   const [busy, setBusy] = useState<null | 'email' | 'google' | 'apple'>(null);
@@ -52,15 +54,15 @@ export default function Welcome() {
       <Animated.View entering={FadeInDown.duration(400)} style={styles.hero}>
         <Logo size={88} />
         <Text variant="hero" center>ManaBite</Text>
-        <Text variant="subheading" color="muted" center>Good food. Great friends. Never forget a bite.</Text>
+        <Text variant="subheading" color="muted" center>{t('auth.tagline')}</Text>
       </Animated.View>
       <View style={{ gap: spacing.md }}>
         <Controller control={control} name="email" render={({ field }) => (
-          <TextField label="Email" placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email"
+          <TextField label={t('auth.email')} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email"
             textContentType="emailAddress" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur}
             error={formState.errors.email?.message} returnKeyType="send" onSubmitEditing={() => onEmail()} testID="email-input" />
         )} />
-        <Button label="Email me a sign-in code" icon="mail" onPress={() => onEmail()} loading={busy === 'email'} testID="email-submit" />
+        <Button label={t('auth.emailMe')} icon="mail" onPress={() => onEmail()} loading={busy === 'email'} testID="email-submit" />
         <View style={styles.divider}><View style={[styles.line, { backgroundColor: colors.border }]} /><Text variant="caption" color="muted">or</Text><View style={[styles.line, { backgroundColor: colors.border }]} /></View>
         {Platform.OS === 'ios' ? (
           <AppleAuthentication.AppleAuthenticationButton
@@ -68,16 +70,16 @@ export default function Welcome() {
             buttonStyle={scheme === 'dark' ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
             cornerRadius={999} style={{ height: 50 }} onPress={() => run('apple', signInWithAppleNative)} />
         ) : (
-          <Button label="Continue with Apple" icon="logo-apple" variant="secondary" loading={busy === 'apple'} onPress={() => run('apple', () => signInWithOAuthBrowser('apple'))} />
+          <Button label={t('auth.apple')} icon="logo-apple" variant="secondary" loading={busy === 'apple'} onPress={() => run('apple', () => signInWithOAuthBrowser('apple'))} />
         )}
-        <Button label="Continue with Google" icon="logo-google" variant="secondary" loading={busy === 'google'} onPress={() => run('google', () => signInWithOAuthBrowser('google'))} />
+        <Button label={t('auth.google')} icon="logo-google" variant="secondary" loading={busy === 'google'} onPress={() => run('google', () => signInWithOAuthBrowser('google'))} />
       </View>
       <Text variant="caption" color="muted" center>
         ManaBite is invite-only. Signing in doesn't give access to any group until a friend invites you.
       </Text>
       <View style={styles.links}>
-        <Button label="Privacy" variant="ghost" size="sm" onPress={() => router.push('/legal/privacy')} />
-        <Button label="Terms" variant="ghost" size="sm" onPress={() => router.push('/legal/terms')} />
+        <Button label={t('auth.privacy')} variant="ghost" size="sm" onPress={() => router.push('/legal/privacy')} />
+        <Button label={t('auth.terms')} variant="ghost" size="sm" onPress={() => router.push('/legal/terms')} />
       </View>
     </Screen>
   );

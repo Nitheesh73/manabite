@@ -1,3 +1,4 @@
+import { AchievementsCard } from '@/components/profile/Achievements';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useCompatibility } from '@/features/profile/insights';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -65,6 +66,7 @@ export default function MemberProfile() {
                 {compat.data.differ.length ? <Text>You disagree on: {compat.data.differ.join(', ')}</Text> : null}
               </Card>
             ) : null}
+            {s && vis.visits && vis.achievements !== false ? <AchievementsCard stats={s} /> : null}
             {s && vis.visits ? (
               <StatsGrid stats={[
                 { emoji: '📍', label: 'Restaurants visited', value: s.restaurantsVisited },

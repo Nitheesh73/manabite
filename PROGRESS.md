@@ -7,6 +7,7 @@
 - P1: Telugu te.ts complete for all en keys with coverage test; many screens still use hardcoded English.
 - P1: Taste of Home Home section.
 - P1: Telugu for newer screens, Map (/map, unverified), deep-link share prefill. P2: Food Wrapped, taste compatibility.
+- P2: Achievements badges; Telugu for auth/onboarding/appearance.
 - P1: Em Tindam? polls (create from places or ideas, posted to chat, live voting in chat + full screen, close, winner with directions) and Food Roulette (filters, weighted fair pick, reduced-motion aware, hand-off to poll).
 ## In progress
 - Notifications: migration `20261207000007_notifications.sql` on branch `wip/notifications`, NOT yet applied or tested (local Docker daemon stopped). No app code yet.
