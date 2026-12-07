@@ -23,7 +23,7 @@ Private, invite-only food memory app for a friends group (iOS and Android). Expo
 ## Deployment (needs owner approval at every step)
 Supabase project: `dpjrsqemkhwmwxfqhijq` (Free, us-east-2). The cloud sandbox cannot reach supabase.com, so run these on your own computer in this repo:
 1. `npx supabase login`, then `npx supabase link --project-ref dpjrsqemkhwmwxfqhijq` (asks for the database password).
-2. `npx supabase db push`. Never run `seed.sql` in production. Every table has RLS enabled in the migrations.
+2. `npx supabase db push --remote` (done 2026-12-07, all 7 migrations applied). Never run `seed.sql` in production. Every table has RLS enabled in the migrations.
 3. Dashboard → Authentication → URL Configuration: add redirect `manabite://auth/callback` (and the Expo dev URL while testing); enable Email, plus Apple and Google once those accounts exist.
 4. Push: `npx supabase functions deploy push --no-verify-jwt`, `npx supabase secrets set PUSH_WEBHOOK_SECRET=<random>`, then Dashboard → Database → Webhooks: INSERT on `public.notifications` → function `push` with header `x-webhook-secret`.
 5. App env: the project URL and publishable key (public by design, safe in the app bundle) are already in `app/eas.json` for preview and production. Never add the secret / service-role key. Set `EXPO_PUBLIC_SUPPORT_EMAIL` the same way once chosen.
