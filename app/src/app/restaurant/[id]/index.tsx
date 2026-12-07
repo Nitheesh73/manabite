@@ -97,9 +97,10 @@ export default function RestaurantDetail() {
 
   const more = () => {
     const canDelete = d.added_by === userId || isAdmin;
-    const opts = ['Change cover photo', 'Share outside ManaBite', ...(canDelete ? ['Remove from group'] : []), 'Cancel'];
+    const opts = ['Add to collection', 'Change cover photo', 'Share outside ManaBite', ...(canDelete ? ['Remove from group'] : []), 'Cancel'];
     const handle = (i: number) => {
       const o = opts[i];
+      if (o === 'Add to collection') router.push({ pathname: '/collections', params: { restaurant: id } });
       if (o === 'Change cover photo') void setCover();
       if (o === 'Share outside ManaBite') void Share.share({ message: `${title} — ${place}\nShared from ManaBite` });
       if (o === 'Remove from group') Alert.alert('Remove this place?', 'Its dishes, reviews and photos in this group will be deleted.', [

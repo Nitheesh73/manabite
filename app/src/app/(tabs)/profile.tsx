@@ -64,6 +64,7 @@ export default function ProfileTab() {
         <SectionHeader title="Settings" />
         <View style={{ gap: spacing.sm }}>
           <Button label="Group, invites & members" icon="people-outline" variant="secondary" onPress={() => router.push('/settings/group')} />
+          <Button label="Collections" icon="albums-outline" variant="secondary" onPress={() => router.push('/collections')} />
           <Button label="Notifications" icon="notifications-outline" variant="secondary" onPress={() => router.push('/settings/notifications')} />
           <Button label="Appearance & language" icon="contrast-outline" variant="secondary" onPress={() => router.push('/settings/appearance')} />
           <Button label="Privacy, data & account" icon="shield-checkmark-outline" variant="secondary" onPress={() => router.push('/settings/account')} />

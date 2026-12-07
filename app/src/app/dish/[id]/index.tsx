@@ -63,6 +63,7 @@ export default function DishDetail() {
           <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} filled />
           <View style={{ flex: 1 }} />
           <View style={{ backgroundColor: colors.surface, borderRadius: 999 }}><SaveButton groupId={gid} target={{ dish_id: id }} /></View>
+          <IconButton icon="albums-outline" label="Add to collection" onPress={() => router.push({ pathname: '/collections', params: { dish: id } })} filled />
           <IconButton icon="share-outline" label="Create a share card" onPress={() => setShareOpen(true)} filled />
         </SafeAreaView>
       </View>
