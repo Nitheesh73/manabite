@@ -8,7 +8,7 @@ Backend + RLS, auth, groups/invites, US state/city filters, restaurants & dishes
 3. Visit history timeline ✅ (/timeline: mine/group, grouped by month; logging already on restaurant page).
 4. Offline write queue for reviews ✅ (persisted latest-wins upserts, flush on launch/reconnect/foreground). (chat outbox already exists).
 5. Telugu UI completion ← NEXT (te.ts / tenglish.ts are partial; falls back to English).
-6. Taste of Home section (categories already flagged `is_taste_of_home`).
+6. Taste of Home section ← NEXT (categories already flagged `is_taste_of_home`).
 7. Map view (expo-maps), share-into-app from Maps.
 ## P2
 Food Wrapped, taste compatibility, achievements, AI features.
