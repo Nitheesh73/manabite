@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { usePreferences } from '@/lib/preferences';
+import { disablePush } from '../notifications/push';
 import { supabase } from '@/lib/supabase';
 import { clearOfflineCache } from '@/lib/offlineCache';
 
@@ -43,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [qc]);
 
   const signOut = async () => {
+    await disablePush().catch(() => {});
     await supabase.auth.signOut({ scope: 'local' });
   };
 

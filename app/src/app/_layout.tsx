@@ -16,6 +16,7 @@ import { LoadingState } from '@/components/ui/States';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { useOutbox } from '@/features/chat/outbox';
 import { useActiveGroup } from '@/features/groups/hooks';
+import { usePushLifecycle } from '@/features/notifications/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
 import { env } from '@/lib/env';
 import { usePreferences } from '@/lib/preferences';
@@ -61,6 +62,7 @@ function Navigator() {
   const { group, isLoading: groupsLoading } = useActiveGroup();
   const { colors, scheme } = useAppTheme();
   const language = usePreferences((s) => s.language);
+  usePushLifecycle();
 
   useEffect(() => {
     void i18n.changeLanguage(language);
@@ -111,6 +113,7 @@ function Navigator() {
           <Stack.Screen name="poll/new" options={{ presentation: 'modal' }} />
           <Stack.Screen name="poll/[id]" />
           <Stack.Screen name="roulette" />
+          <Stack.Screen name="notifications" options={{ headerShown: true, title: 'Notifications', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
         </Stack.Protected>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="join" options={{ presentation: 'modal' }} />

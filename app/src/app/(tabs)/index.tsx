@@ -11,6 +11,8 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Chip } from '@/components/ui/Chip';
 import { ScalePressable } from '@/components/ui/Pressable';
 import { Screen } from '@/components/ui/Screen';
+import { IconButton } from '@/components/ui/IconButton';
+import { useUnreadNotificationCount } from '@/features/notifications/hooks';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/States';
@@ -61,6 +63,7 @@ export default function Home() {
   const name = profile.data?.display_name?.split(' ')[0] ?? '';
 
   const quick = (categories.data ?? []).filter((c) => c.group_id === null && QUICK.includes(c.slug));
+  const unreadNotifs = useUnreadNotificationCount();
   const refreshing = recent.isRefetching || top.isRefetching;
 
   return (
@@ -71,6 +74,10 @@ export default function Home() {
           <View style={{ flex: 1 }}>
             <Text variant="caption" color="muted">{t(`greeting.${greetingKey(new Date().getHours())}`, { name })}</Text>
             <Text variant="title" accessibilityRole="header">{tagline}</Text>
+          </View>
+          <View>
+            <IconButton icon="notifications-outline" label={unreadNotifs > 0 ? `Notifications, ${unreadNotifs} unread` : 'Notifications'} onPress={() => router.push('/notifications')} />
+            {unreadNotifs > 0 ? <View pointerEvents="none" style={[styles.bellDot, { backgroundColor: accent }]} /> : null}
           </View>
           <ScalePressable accessibilityLabel="Open your profile" onPress={() => router.push('/(tabs)/profile')}>
             <Avatar name={profile.data?.display_name ?? ''} path={profile.data?.avatar_path} preset={profile.data?.avatar_preset} accent={profile.data?.accent_color} size={44} />
@@ -167,6 +174,7 @@ export default function Home() {
 }
 const styles = StyleSheet.create({
   pad: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.md },
+  bellDot: { position: 'absolute', top: 8, right: 8, width: 10, height: 10, borderRadius: 5 },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 50, borderRadius: radii.pill, borderWidth: 1, paddingHorizontal: spacing.lg },
   cityRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start', minHeight: 36 },

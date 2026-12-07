@@ -10,6 +10,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="profile" options={{ title: 'Edit profile' }} />
       <Stack.Screen name="group" options={{ title: 'Group' }} />
       <Stack.Screen name="appearance" options={{ title: 'Appearance & language' }} />
+      <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
       <Stack.Screen name="account" options={{ title: 'Privacy & account' }} />
     </Stack>
   );

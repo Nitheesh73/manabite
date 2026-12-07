@@ -1254,6 +1254,9 @@ isOneToOne: false
 "mark_conversation_read":
 { Args: { "p_conversation_id": string }; Returns: undefined
                            },
+"mark_notifications_read":
+{ Args: { "p_ids"?: (string)[] }; Returns: number
+                           },
 "normalize_text":
 { Args: { "t": string }; Returns: string
                            },
@@ -1268,6 +1271,9 @@ isOneToOne: false
                            },
 "redeem_invitation":
 { Args: { "p_code": string }; Returns: Json
+                           },
+"register_device":
+{ Args: { "p_platform": string,"p_token": string }; Returns: undefined
                            },
 "remove_member":
 { Args: { "p_group_id": string,"p_user_id": string }; Returns: undefined
@@ -1326,6 +1332,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "conversation_id": string,"group_id": string,"unread": number
             }[]
+                           },
+"unregister_device":
+{ Args: { "p_token": string }; Returns: undefined
                            },
 "unvote_poll":
 { Args: { "p_option_id": string }; Returns: undefined

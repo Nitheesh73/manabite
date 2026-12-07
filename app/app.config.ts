@@ -54,6 +54,7 @@ const config: ExpoConfig = {
     'expo-web-browser',
     'expo-font',
     'expo-sharing',
+    'expo-notifications',
     'expo-apple-authentication',
     [
       'expo-splash-screen',
