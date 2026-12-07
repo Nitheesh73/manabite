@@ -14,9 +14,11 @@ Private friends-group food memory app. Expo SDK 58 (RN 0.88, React 19.3, Expo Ro
 - Multi-row or privileged operations go through RPCs in `supabase/migrations/*_rpcs.sql`.
 - Never ship the service-role key in the app. App uses only EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_ANON_KEY.
 - Authorization/data-leak failures are release blockers. Add a test in `supabase/tests/` for every new policy/RPC.
-- No push / PR / paid service / store release without Alpha's approval.
+- Git: private repo `Nitheesh73/manabite`. Pushing to it is approved; keep `main` green, put untested work on `wip/*`. Ask Alpha before PRs elsewhere, paid services, store releases, or new accounts.
+- Never commit secrets or real personal data. Seed data is fictional (`@example.com`).
+- Token budget: read only what the task needs; single agent; targeted tests while building, full suite at milestones; milestone reports < 100 words (Completed / Tests / Remaining / Blockers / Next).
 
 ## Commands
-- Local backend: `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io npx supabase start -x studio,imgproxy,vector,logflare,supavisor,edge-runtime,postgres-meta,mailpit` (needs `dockerd` running)
+- Local backend: `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io npx supabase start -x studio,imgproxy,vector,logflare,supavisor,edge-runtime,postgres-meta,mailpit` (needs `dockerd`; if it died: `sudo rm -f /var/run/docker.pid` then start `dockerd` in the background; retry `supabase start` once if the DB health check times out)
 - Backend tests: `npx supabase db reset && node --test supabase/tests/rls.test.mjs`
 - App: `cd app && npx tsc --noEmit && npx expo lint && npx jest`

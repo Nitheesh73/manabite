@@ -1,16 +1,16 @@
 # Plan
-## P0 (in order; → = depends on)
-1. Backend schema, RLS, RPCs, storage, reference data, tests ✅
-2. App foundation: theme tokens, fonts, i18n, Supabase client (SecureStore session), Query client, router shell (5 tabs) → 1
-3. Auth: email OTP, Google, Apple; onboarding; create/join group with invite code → 2
-4. Restaurants: add (manual + maps link paste), duplicate warning, list/filter by country→state→city, detail with "What should I order here?" → 3
-5. Dishes + restaurant/dish ratings (half stars, dimensions), comments, food reactions, photos (compress + upload) → 4
-6. Search screen (RPC), recent searches; favorites/wishlist → 4
-7. Profiles (customization, avatars, titles, stats) → 3
-8. Group chat (realtime, pagination, retries, replies, reactions, share restaurant, edit/delete/pin) → 3
-9. Moderation (report, block, admin delete), group admin (invites, approvals, roles, transfer, leave), account delete/export → 3
-10. App unit tests, CI (lint, types, jest, backend tests), EAS profiles, store docs
-## P1
-Em Tindam? polls + roulette ✅, collections UI, visit timeline, offline cache/queue (expo-sqlite), Telugu UI, push notifications (edge function), Taste of Home.
+Full product brief: Alpha's first project-chat message (2026-12-07). All its requirements still apply.
+## P0 ✅ (done)
+Backend + RLS, auth, groups/invites, US state/city filters, restaurants & dishes, search, ratings/comments, photos, favorites, profiles, group chat, design system, animations, moderation, account delete/export, unit + backend tests, CI, EAS profiles.
+## P1 (in priority order)
+1. Notifications ← NEXT. Branch `wip/notifications` has the migration (untested). Remaining: backend tests, `supabase/functions/push` (Expo Push API, quiet hours, previews off by default, drop DeviceNotRegistered tokens), app inbox + bell badge, tap-to-open routing, settings screen, contextual push opt-in, unregister on sign-out.
+2. Collections UI (shared lists beyond favorites/wishlist).
+3. Visit history timeline.
+4. Offline write queue for reviews (chat outbox already exists).
+5. Telugu UI completion (te.ts / tenglish.ts are partial; falls back to English).
+6. Taste of Home section (categories already flagged `is_taste_of_home`).
+7. Map view (expo-maps), share-into-app from Maps.
 ## P2
-Food Wrapped, compatibility, achievements, AI features.
+Food Wrapped, taste compatibility, achievements, AI features.
+## Release prerequisites (need Alpha)
+Supabase project, Apple/Google sign-in credentials, EAS project, final bundle ID, support email, privacy-policy URL, device testing, Maestro E2E.

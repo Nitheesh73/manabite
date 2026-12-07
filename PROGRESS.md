@@ -1,16 +1,15 @@
-# Progress (updated 2026-12-07)
-## Done (P0)
-- Backend: schema, forced RLS, RPCs (groups, invites, restaurants, chat, polls, search, export/delete), storage, US/India reference data, dev seed.
-- App: theme + UI kit, auth (email OTP, Google, Apple), onboarding, create/join group, home, explore with country→state→city filters, add place (maps link paste, duplicate warning), add dish, place detail with "What should I order here?", dish detail, half-star reviews, comments, reactions, photos, favorites, search, profile + US tile map, member profiles, realtime group chat (outbox retries, replies, reactions, edit/delete/pin), report/block, group admin, account export/delete, legal screens, share card.
-- Tooling: CI workflow, EAS profiles, offline query cache.
-## Done (P1)
-- Em Tindam? polls: create from saved places or own ideas, time presets, auto-close, posted into chat, live voting in chat and full screen, close + decided screen with directions.
-- Food Roulette: city/cuisine/source filters, skip recent visits, weighted fair pick, slowing reel (instant with reduced motion), hand-off to a poll.
-## Verified
-- Backend tests 25/25, Jest 29/29, tsc clean, lint 0 errors, iOS + Android bundles export.
-## Not yet verified / gaps
-- Never run on a simulator or device. No E2E (Maestro) tests.
-- No map view, no share-into-app intent. Stats visibility is display-only.
-- P1 remaining: notifications, collections UI, visit timeline, Telugu UI polish, Taste of Home.
-## Blocked on Alpha
-- GitHub repo, Supabase project, Apple/Google credentials, support email, final bundle ID.
+# Progress (checkpoint 2026-12-07)
+## Done
+- P0 complete (see PLAN.md).
+- P1: Em Tindam? polls (create from places or ideas, posted to chat, live voting in chat + full screen, close, winner with directions) and Food Roulette (filters, weighted fair pick, reduced-motion aware, hand-off to poll).
+## In progress
+- Notifications: migration `20261207000007_notifications.sql` on branch `wip/notifications`, NOT yet applied or tested (local Docker daemon stopped). No app code yet.
+## Test results (main @ last CI run)
+- Backend 25/25, Jest 29/29, tsc clean, lint 0 errors (3 known warnings), iOS + Android bundles export. GitHub CI green.
+- Never run on a simulator or device. No E2E tests.
+## Known gaps
+- No map view or share-into-app. Stats visibility is display-only. Polls past `closes_at` send no "result" notification (only explicit close does).
+## Blockers (Alpha)
+- Supabase project, Apple/Google credentials, EAS project ID, support email, final bundle ID.
+## Exact next task
+`git switch wip/notifications`, start Docker + Supabase (CLAUDE.md), `npx supabase db reset`, add backend tests for the notification gate, triggers and register_device, then build the push Edge Function and app inbox (PLAN.md P1.1). Merge to main only when CI passes.

@@ -12,3 +12,5 @@
 11. **Account deletion** = `delete_my_account` RPC (owner must transfer groups with other members first); message text erased, personal content cascades.
 12. Local dev pulls Supabase images from Docker Hub (`SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`) because ECR is blocked in this sandbox.
 13. Poll votes are visible to the whole group (it is a group decision). Votes only go through vote_poll/unvote_poll RPCs so single-choice is enforced server-side; create_poll posts the poll into chat atomically.
+14. **Notifications.** In-app rows are created by DB triggers/RPCs; one BEFORE INSERT gate drops them if the recipient disabled the type, blocked the actor, or left the group. Push is sent by an Edge Function (Expo Push API, free) from a DB webhook. Previews are off by default; review text is never in a push. Clients may only update `read_at`.
+15. **Repo & CI.** Private GitHub `Nitheesh73/manabite`, `main` must stay green (CI: tsc, lint, jest, backend tests). Untested work goes on `wip/*` branches.
