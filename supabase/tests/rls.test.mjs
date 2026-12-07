@@ -442,3 +442,75 @@ test('register_device validates tokens, moves device between accounts, caps per 
   await kiran.rpc('unregister_device', { p_token: tok });
   assert.equal((await kiran.from('device_tokens').select('token')).data.length, 0);
 });
+
+// ---------------------------------------------------------------- hardening (QA pass)
+test('invalid, tampered and missing tokens are rejected', async () => {
+  const bad = createClient(URL_, ANON, { ...opts, global: { headers: { Authorization: 'Bearer not.a.jwt' } } });
+  const r = await bad.from('groups').select('id');
+  assert.ok(r.error || r.data.length === 0, 'garbage JWT must not read data');
+  const { data: s } = await ravi.auth.getSession();
+  const tampered = s.session.access_token.slice(0, -4) + 'AAAA';
+  const t = createClient(URL_, ANON, { ...opts, global: { headers: { Authorization: `Bearer ${tampered}` } } });
+  const tr = await t.from('dishes').select('id');
+  assert.ok(tr.error || tr.data.length === 0, 'tampered JWT must not read data');
+});
+
+test('expired invitations cannot be redeemed', async () => {
+  const { data: inv } = await ravi.rpc('create_invitation', { p_group_id: G, p_requires_approval: false });
+  const { error: upd } = await admin.from('group_invitations').update({ created_at: new Date(Date.now() - 3 * 86400_000).toISOString(), expires_at: new Date(Date.now() - 86400_000).toISOString() }).eq('id', inv.id);
+  assert.equal(upd, null);
+  const r = await outsider.rpc('redeem_invitation', { p_code: inv.code });
+  assert.match(r.error?.message ?? '', /invalid or has expired/);
+});
+
+test('oversized uploads are rejected by storage limits', async () => {
+  const big = new Uint8Array(30 * 1024 * 1024);
+  big.set([137, 80, 78, 71]);
+  const r = await ravi.storage.from('media').upload(`${G}/11111111-1111-4111-8111-111111111111/${randomUUID()}.png`, big, { contentType: 'image/png' });
+  assert.ok(r.error, 'a 30 MB image must be refused');
+});
+
+test('hostile and unusual text is stored literally or refused, never executed', async () => {
+  const gr = await grId(ravi, 'Charminar Chai House');
+  for (const q of ["'; drop table dishes; --", '%', '\\', '" or 1=1 --', '<script>alert(1)</script>']) {
+    const r = await ravi.rpc('search_group', { p_group_id: G, p_query: q });
+    assert.equal(r.error, null, `search survived ${q}`);
+  }
+  assert.ok((await ravi.from('dishes').select('id').limit(1)).data.length === 1, 'tables intact');
+  const long = await ravi.rpc('send_message', { p_group_id: G, p_client_id: randomUUID(), p_body: 'x'.repeat(20000) });
+  assert.ok(long.error, 'oversized message refused');
+  const tooLongName = await ravi.rpc('create_group_restaurant', { p_group_id: G, p: { name: 'N'.repeat(400), city_id: (await ravi.from('cities').select('id').eq('name', 'Irving').single()).data.id } });
+  assert.ok(tooLongName.error, 'oversized restaurant name refused');
+  const fun = `Gongura 🌶️ గోంగూర ${randomUUID().slice(0, 6)}`;
+  const ok = await ravi.rpc('send_message', { p_group_id: G, p_client_id: randomUUID(), p_body: `<b>hi</b> ${fun}` });
+  assert.equal(ok.error, null);
+  const { data: back } = await ravi.from('messages').select('body').eq('group_id', G).ilike('body', `%${fun}%`);
+  assert.equal(back[0].body, `<b>hi</b> ${fun}`, 'emoji, Telugu and markup round-trip unchanged');
+  assert.ok(gr);
+});
+
+test('concurrency: duplicate submits and parallel votes stay consistent', async () => {
+  const cid = randomUUID();
+  const sends = await Promise.all(Array.from({ length: 8 }, () => kiran.rpc('send_message', { p_group_id: G, p_client_id: cid, p_body: 'double tap' })));
+  assert.ok(sends.every((s) => !s.error), 'retries are idempotent');
+  const { data: rows } = await kiran.from('messages').select('id').eq('client_id', cid);
+  assert.equal(rows.length, 1, 'one message despite 8 rapid sends');
+  const { data: pollId } = await ravi.rpc('create_poll', { p_group_id: G, p_title: 'Race poll', p_options: [{ label: 'A' }, { label: 'B' }] });
+  const { data: opt } = await ravi.from('poll_results').select('option_id').eq('poll_id', pollId).order('sort_order');
+  await Promise.all([0, 1, 0, 1, 0, 1].map((i) => sravani.rpc('vote_poll', { p_option_id: opt[i].option_id })));
+  const { data: res } = await ravi.from('poll_results').select('vote_count').eq('poll_id', pollId);
+  assert.equal(res.reduce((a, r) => a + r.vote_count, 0), 1, 'a single-choice voter never holds two votes');
+});
+
+test('removed members lose chat and storage access immediately', async () => {
+  const { data: inv } = await ravi.rpc('create_invitation', { p_group_id: G, p_requires_approval: false });
+  assert.equal((await outsider.rpc('redeem_invitation', { p_code: inv.code })).error, null);
+  const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+  const up = await ravi.storage.from('media').upload(`${G}/11111111-1111-4111-8111-111111111111/${randomUUID()}.png`, png, { contentType: 'image/png' });
+  assert.ok((await outsider.storage.from('media').download(up.data.path)).error === null, 'member can read group media');
+  assert.ok((await outsider.from('messages').select('id').eq('group_id', G).limit(1)).data.length === 1);
+  assert.equal((await ravi.rpc('remove_member', { p_group_id: G, p_user_id: OUTSIDER })).error, null);
+  assert.ok((await outsider.storage.from('media').download(up.data.path)).error, 'media closed after removal');
+  assert.equal((await outsider.from('messages').select('id').eq('group_id', G)).data.length, 0, 'chat closed after removal');
+  assert.ok((await outsider.rpc('send_message', { p_group_id: G, p_client_id: randomUUID(), p_body: 'still here?' })).error);
+});

@@ -1,4 +1,5 @@
 import { AppleMaps } from 'expo-maps';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -17,6 +18,7 @@ import { spacing } from '@/theme/tokens';
 /** Map of the group's saved places. UNVERIFIED on device: iOS uses Apple Maps (iOS 18+); Android uses free OpenStreetMap/Leaflet in a WebView. */
 export default function MapScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { colors, accent } = useAppTheme();
   const { group } = useActiveGroup();
   const city = usePreferences((s) => s.city);
@@ -43,7 +45,7 @@ export default function MapScreen() {
           javaScriptEnabled domStorageEnabled setSupportMultipleWindows={false}
           accessibilityLabel="Map of saved places"
         />
-        {chosen ? <View style={[styles.sheet, { backgroundColor: colors.background }]}><RestaurantCard item={chosen} /></View> : null}
+        {chosen ? <View style={[styles.sheet, { backgroundColor: colors.background, bottom: spacing.md + insets.bottom }]}><RestaurantCard item={chosen} /></View> : null}
       </View>
     );
   }
@@ -55,7 +57,7 @@ export default function MapScreen() {
         markers={places.map((r) => ({ id: r.id!, title: r.name ?? '', coordinates: { latitude: r.lat!, longitude: r.lng! } }))}
         onMarkerClick={(m) => setSelected(m.id ?? null)}
       />
-      {chosen ? <View style={[styles.sheet, { backgroundColor: colors.background }]}><RestaurantCard item={chosen} /></View> : null}
+      {chosen ? <View style={[styles.sheet, { backgroundColor: colors.background, bottom: spacing.md + insets.bottom }]}><RestaurantCard item={chosen} /></View> : null}
     </View>
   );
 }
