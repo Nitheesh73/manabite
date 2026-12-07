@@ -36,15 +36,25 @@ export function validateUpload(bytes: number, limit = MAX_UPLOAD_BYTES) {
   if (bytes > limit) throw new UploadError(`That image is too large (max ${Math.round(limit / 1024 / 1024)} MB).`);
 }
 
-/** Uploads a photo to media/{group}/{user}/{uuid}.jpg and returns the storage path. */
-export async function uploadGroupImage(groupId: string, userId: string, localUri: string): Promise<string> {
+export type MediaEntity = 'group_restaurant' | 'dish' | 'restaurant_review' | 'dish_review' | 'message';
+
+/** Uploads a photo to media/{group}/{user}/{uuid}.jpg and returns the storage path.
+ *  When `entity` is given, an attachments row is recorded for moderation and cleanup. */
+export async function uploadGroupImage(groupId: string, userId: string, localUri: string, entity?: { type: MediaEntity; id: string }): Promise<string> {
   const img = await compressImage(localUri);
   const body = await (await fetch(img.uri)).arrayBuffer();
   validateUpload(body.byteLength);
   const path = `${groupId}/${userId}/${Crypto.randomUUID()}.jpg`;
   const { error } = await supabase.storage.from('media').upload(path, body, { contentType: 'image/jpeg', upsert: false });
   if (error) throw error;
+  if (entity) await recordAttachment(groupId, path, body.byteLength, img.width, img.height, entity);
   return path;
+}
+
+export async function recordAttachment(groupId: string, path: string, bytes: number, width: number, height: number, entity: { type: MediaEntity; id: string }) {
+  const { error } = await supabase.from('attachments').insert({ group_id: groupId, storage_path: path, mime_type: 'image/jpeg', byte_size: bytes,
+    width, height, entity_type: entity.type, entity_id: entity.id } as never);
+  if (error) throw error;
 }
 
 export async function uploadAvatar(userId: string, localUri: string): Promise<string> {

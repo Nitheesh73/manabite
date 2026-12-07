@@ -543,7 +543,7 @@ left join public.dish_reviews r on r.dish_id = d.id
 group by d.id;
 
 create or replace view public.restaurant_cards with (security_invoker = true) as
-select gr.id, gr.group_id, gr.restaurant_id, gr.added_by, gr.price_level, gr.notes, gr.cover_path,
+select gr.id, gr.group_id, gr.restaurant_id, gr.added_by, gr.price_level, gr.notes, gr.opening_hours, gr.cover_path,
        gr.created_at, gr.updated_at, gr.first_visited_on,
        r.name, r.branch_name, r.neighborhood, r.address_line, r.postal_code, r.lat, r.lng,
        r.phone, r.website, r.maps_url, r.city_id, r.region_id, r.country_code,

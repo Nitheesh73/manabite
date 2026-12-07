@@ -1,0 +1,163 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { CityPicker } from '@/components/food/CityPicker';
+import { DishTile } from '@/components/food/DishTile';
+import { RestaurantCard } from '@/components/food/RestaurantCard';
+import { Avatar } from '@/components/ui/Avatar';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Chip } from '@/components/ui/Chip';
+import { ScalePressable } from '@/components/ui/Pressable';
+import { Screen } from '@/components/ui/Screen';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { EmptyState, ErrorState } from '@/components/ui/States';
+import { Text } from '@/components/ui/Text';
+import { useSystemCollection } from '@/features/collections/hooks';
+import { useActiveGroup } from '@/features/groups/hooks';
+import { useMyProfile } from '@/features/profile/hooks';
+import { useCategories, useRestaurants, useTopDishes } from '@/features/restaurants/hooks';
+import { greetingKey } from '@/lib/format';
+import { usePreferences } from '@/lib/preferences';
+import { rankScore } from '@/lib/ratings';
+import { useAppTheme } from '@/theme/ThemeProvider';
+import { radii, spacing } from '@/theme/tokens';
+
+const QUICK = ['biryani', 'andhra', 'hyderabadi', 'dosa', 'irani_chai', 'chicken_starters', 'indian_street_food', 'desserts'];
+
+export default function Home() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { colors, accent } = useAppTheme();
+  const { group } = useActiveGroup();
+  const gid = group?.id;
+  const profile = useMyProfile();
+  const city = usePreferences((s) => s.city);
+  const setCity = usePreferences((s) => s.setCity);
+  const [picker, setPicker] = useState(false);
+  const [category, setCategory] = useState<string | null>(null);
+
+  const filter = { cityId: city?.cityId ?? null, categoryId: category };
+  const recent = useRestaurants(gid, { ...filter, sort: 'recent', limit: 10 });
+  const top = useTopDishes(gid, { cityId: city?.cityId ?? null, limit: 10 });
+  const categories = useCategories(gid);
+  const wishlist = useSystemCollection(gid, 'wishlist');
+
+  const mostLoved = useMemo(() => [...(recent.data ?? [])]
+    .filter((r) => (r.review_count ?? 0) > 0)
+    .sort((a, b) => rankScore(Number(b.avg_overall), b.review_count ?? 0) - rankScore(Number(a.avg_overall), a.review_count ?? 0))
+    .slice(0, 6), [recent.data]);
+  const wishlistItems = useMemo(() => {
+    const ids = new Set(wishlist.data?.items.map((i) => i.group_restaurant_id));
+    return (recent.data ?? []).filter((r) => ids.has(r.id));
+  }, [wishlist.data, recent.data]);
+  const playful = t('greeting.playful', { returnObjects: true }) as string[];
+  const tagline = useMemo(() => playful[new Date().getDate() % playful.length], [playful]);
+  const name = profile.data?.display_name?.split(' ')[0] ?? '';
+
+  const surprise = () => {
+    const pool = top.data ?? [];
+    if (!pool.length) return;
+    const d = pool[Math.floor(Math.random() * pool.length)]!;
+    router.push({ pathname: '/dish/[id]', params: { id: d.id! } });
+  };
+
+  const quick = (categories.data ?? []).filter((c) => c.group_id === null && QUICK.includes(c.slug));
+  const refreshing = recent.isRefetching || top.isRefetching;
+
+  return (
+    <Screen padded={false} refreshControl={<RefreshControl refreshing={refreshing} tintColor={accent}
+      onRefresh={() => { void recent.refetch(); void top.refetch(); }} />}>
+      <View style={styles.pad}>
+        <Animated.View entering={FadeInDown.duration(350)} style={styles.headerRow}>
+          <View style={{ flex: 1 }}>
+            <Text variant="caption" color="muted">{t(`greeting.${greetingKey(new Date().getHours())}`, { name })}</Text>
+            <Text variant="title" accessibilityRole="header">{tagline}</Text>
+          </View>
+          <ScalePressable accessibilityLabel="Open your profile" onPress={() => router.push('/(tabs)/profile')}>
+            <Avatar name={profile.data?.display_name ?? ''} path={profile.data?.avatar_path} preset={profile.data?.avatar_preset} accent={profile.data?.accent_color} size={44} />
+          </ScalePressable>
+        </Animated.View>
+
+        <ScalePressable onPress={() => router.push('/search')} accessibilityLabel={t('home.search')} accessibilityRole="search" scaleTo={0.99}
+          style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="home-search">
+          <Ionicons name="search" size={20} color={colors.textMuted} />
+          <Text color="muted" style={{ flex: 1 }} numberOfLines={1}>{t('home.search')}</Text>
+        </ScalePressable>
+
+        <ScalePressable onPress={() => setPicker(true)} accessibilityLabel={`Current city: ${city ? city.cityName : 'All cities'}. Change city`} style={styles.cityRow}>
+          <Ionicons name="location" size={16} color={accent} />
+          <Text variant="subheading">{city ? `${city.cityName}${city.regionCode ? `, ${city.regionCode}` : ''}` : 'All cities'}</Text>
+          <Ionicons name="chevron-down" size={16} color={colors.textMuted} />
+        </ScalePressable>
+      </View>
+
+      <FlatList horizontal data={quick} keyExtractor={(c) => c.id} showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg }}
+        renderItem={({ item }) => <Chip label={item.name} emoji={item.emoji} selected={category === item.id} onPress={() => setCategory(category === item.id ? null : item.id)} />} />
+
+      <View style={[styles.pad, { gap: spacing.xxl }]}>
+        {recent.error ? <ErrorState error={recent.error} onRetry={() => recent.refetch()} /> : null}
+
+        {recent.isLoading ? (
+          <View style={{ gap: spacing.md }}>{[0, 1, 2].map((i) => <Skeleton key={i} height={84} radius={radii.lg} />)}</View>
+        ) : recent.data?.length === 0 ? (
+          <EmptyState emoji="🍛" title={city ? `Nothing saved in ${city.cityName} yet` : 'Your food memories start here'}
+            body={t('empty.restaurants')} action={{ label: 'Save a place', onPress: () => router.push('/add/restaurant') }} />
+        ) : (
+          <>
+            {top.data?.length ? (
+              <Card style={[styles.surprise, { backgroundColor: accent }]} padded>
+                <View style={{ flex: 1 }}>
+                  <Text variant="heading" color="onPrimary">🎲 {t('home.surprise')}</Text>
+                  <Text variant="caption" color="onPrimary">{t('home.surpriseHint')}</Text>
+                </View>
+                <Button label="Go" variant="secondary" size="sm" onPress={surprise} />
+              </Card>
+            ) : null}
+
+            {top.data?.length ? (
+              <View style={{ gap: spacing.md }}>
+                <SectionHeader title={t('home.topDishes')} />
+                <FlatList horizontal data={top.data} keyExtractor={(d) => d.id!} showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={{ gap: spacing.md }} renderItem={({ item }) => <DishTile dish={item} layout="tile" />} />
+              </View>
+            ) : null}
+
+            {mostLoved.length ? (
+              <View style={{ gap: spacing.md }}>
+                <SectionHeader title={t('home.mostLoved')} />
+                <FlatList horizontal data={mostLoved} keyExtractor={(d) => d.id!} showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={{ gap: spacing.md }} renderItem={({ item }) => <RestaurantCard item={item} variant="tile" />} />
+              </View>
+            ) : null}
+
+            {wishlistItems.length ? (
+              <View style={{ gap: spacing.md }}>
+                <SectionHeader title={`📌 ${t('home.wishlist')}`} />
+                {wishlistItems.slice(0, 3).map((r) => <RestaurantCard key={r.id} item={r} />)}
+              </View>
+            ) : null}
+
+            <View style={{ gap: spacing.md }}>
+              <SectionHeader title={t('home.recentlyAdded')} action={{ label: t('home.seeAll'), onPress: () => router.push('/(tabs)/explore') }} />
+              {recent.data?.slice(0, 5).map((r) => <RestaurantCard key={r.id} item={r} />)}
+            </View>
+          </>
+        )}
+      </View>
+      <CityPicker visible={picker} onClose={() => setPicker(false)} onSelect={setCity} allowAll />
+    </Screen>
+  );
+}
+const styles = StyleSheet.create({
+  pad: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.md },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 50, borderRadius: radii.pill, borderWidth: 1, paddingHorizontal: spacing.lg },
+  cityRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start', minHeight: 36 },
+  surprise: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: 0 },
+});

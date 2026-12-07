@@ -14,8 +14,9 @@ import { usePreferences, type SelectedCity } from '@/lib/preferences';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { radii, spacing, touchTarget } from '@/theme/tokens';
 
-export function CityPicker({ visible, onClose, onSelect, allowAll }: {
+export function CityPicker({ visible, onClose, onSelect, onSelectRegion, allowAll }: {
   visible: boolean; onClose: () => void; onSelect: (c: SelectedCity | null) => void; allowAll?: boolean;
+  onSelectRegion?: (r: { id: string; code: string; name: string; countryCode: string }) => void;
 }) {
   const { colors, reduceMotion } = useAppTheme();
   const recent = usePreferences((s) => s.recentCities);
@@ -109,6 +110,7 @@ export function CityPicker({ visible, onClose, onSelect, allowAll }: {
         ) : (
           <Animated.View entering={reduceMotion ? FadeIn : SlideInRight.springify().damping(18)} style={{ flex: 1 }}>
             <FlatList data={cityList} keyExtractor={(c) => c.id} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled"
+              ListHeaderComponent={onSelectRegion ? <Row label={`All of ${region.name}`} onPress={() => { onSelectRegion({ ...region, countryCode: country }); setRegion(null); setFilter(''); onClose(); }} /> : undefined}
               renderItem={({ item }) => <Row label={item.name} onPress={() => choose({ cityId: item.id, cityName: item.name, regionCode: region.code, regionName: region.name, countryCode: country })} />}
               ListFooterComponent={filter.trim().length >= 2 && !cityList.some((c) => c.name.toLowerCase() === f) ? (
                 <Button label={`Add "${filter.trim()}" to ${region.name}`} icon="add" variant="secondary" onPress={addNewCity} style={{ marginTop: spacing.md }} />
