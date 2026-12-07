@@ -10,6 +10,7 @@ const BUNDLE_ID = process.env.MANABITE_BUNDLE_ID ?? 'app.manabite.mobile';
 const config: ExpoConfig = {
   name: `ManaBite${nameSuffix}`,
   slug: 'manabite',
+  owner: 'nitheesh73',
   scheme: variant === 'production' ? 'manabite' : `manabite${suffix.replace('.', '-')}`,
   version: '0.1.0',
   orientation: 'portrait',
@@ -86,7 +87,7 @@ const config: ExpoConfig = {
     ],
   ],
   experiments: { typedRoutes: true },
-  extra: { variant, eas: { projectId: process.env.EAS_PROJECT_ID } },
+  extra: { variant, eas: { projectId: process.env.EAS_PROJECT_ID ?? '80c6048d-2a7a-48bf-9871-7c4876ad4e78' } },
 };
 
 export default config;
