@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,7 +30,11 @@ export default function Explore() {
   const city = usePreferences((s) => s.city);
   const setCity = usePreferences((s) => s.setCity);
   const [region, setRegion] = useState<{ id: string; name: string; code: string; countryCode: string } | null>(null);
-  const [category, setCategory] = useState<string | null>(null);
+  const params = useLocalSearchParams<{ category?: string }>();
+  // A manual choice wins, but only until a new ?category= arrives.
+  const [picked, setPicked] = useState<{ param: string | undefined; value: string | null } | null>(null);
+  const category = picked && picked.param === params.category ? picked.value : params.category ?? null;
+  const setCategory = (value: string | null) => setPicked({ param: params.category, value });
   const [sort, setSort] = useState<SortKey>('recent');
   const [here, setHere] = useState<LatLng | null>(null);
   const [picker, setPicker] = useState(false);

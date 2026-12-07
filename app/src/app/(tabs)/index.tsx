@@ -21,7 +21,7 @@ import { useSystemCollection } from '@/features/collections/hooks';
 import { useActiveGroup } from '@/features/groups/hooks';
 import { useOpenPolls } from '@/features/polls/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
-import { useCategories, useRestaurants, useTopDishes } from '@/features/restaurants/hooks';
+import { useCategories, useRestaurants, useTasteOfHome, useTopDishes } from '@/features/restaurants/hooks';
 import { greetingKey } from '@/lib/format';
 import { pollDeadline } from '@/lib/polls';
 import { usePreferences } from '@/lib/preferences';
@@ -47,6 +47,8 @@ export default function Home() {
   const recent = useRestaurants(gid, { ...filter, sort: 'recent', limit: 10 });
   const top = useTopDishes(gid, { cityId: city?.cityId ?? null, limit: 10 });
   const categories = useCategories(gid);
+  const tasteCats = (categories.data ?? []).filter((c) => c.is_taste_of_home && c.group_id === null);
+  const taste = useTasteOfHome(gid, tasteCats.map((c) => c.id));
   const wishlist = useSystemCollection(gid, 'wishlist');
   const openPolls = useOpenPolls(gid);
 
@@ -123,6 +125,14 @@ export default function Home() {
                 <Text variant="caption" color="muted">{t('home.rouletteHint')}</Text>
               </ScalePressable>
             </View>
+
+            {taste.data?.length ? (
+              <View style={{ gap: spacing.sm }}>
+                <SectionHeader title={`🏡 ${t('home.tasteOfHome')}`} action={{ label: t('home.seeAll'), onPress: () => router.push({ pathname: '/(tabs)/explore', params: { category: tasteCats[0]?.id } }) }} />
+                <Text variant="caption" color="muted">{t('home.tasteOfHomeHint')}</Text>
+                {taste.data.slice(0, 3).map((r) => <RestaurantCard key={r.id} item={r} />)}
+              </View>
+            ) : null}
 
             {openPolls.data?.length ? (
               <View style={{ gap: spacing.sm }}>

@@ -21,6 +21,7 @@ export const en = {
     vote: 'Vote',
     activity: 'Group activity',
     seeAll: 'See all',
+    tasteOfHome: 'Taste of Home', tasteOfHomeHint: 'Andhra, Telangana, Hyderabadi and more: the flavors you grew up with.',
   },
   poll: {
     new: 'New Em Tindam? poll', defaultTitle: 'Em Tindam?', question: 'Question', options: 'Options',

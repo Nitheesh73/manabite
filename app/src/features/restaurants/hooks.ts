@@ -181,3 +181,18 @@ export function useLogVisit(groupRestaurantId: string) {
     },
   });
 }
+
+/** Places in the group tagged with any "Taste of Home" cuisine, best rated first. */
+export function useTasteOfHome(groupId: string | undefined, categoryIds: string[]) {
+  return useQuery({
+    queryKey: ['restaurants', 'taste-of-home', groupId, categoryIds],
+    enabled: !!groupId && categoryIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('restaurant_cards').select('*').eq('group_id', groupId!)
+        .overlaps('category_ids', categoryIds)
+        .order('avg_overall', { ascending: false, nullsFirst: false }).order('review_count', { ascending: false }).limit(5);
+      if (error) throw error;
+      return data;
+    },
+  });
+}

@@ -10,6 +10,7 @@ export const te = {
     friendsPicks: 'స్నేహితుల తాజా సిఫార్సులు', mostLoved: 'అందరికీ ఇష్టమైనవి', wishlist: 'మీ విష్‌లిస్ట్', emTindam: 'ఏం తిందాం?',
     emTindamHint: 'ఎక్కడ తినాలో గ్రూప్‌ని అడగండి', roulette: 'ఫుడ్ రౌలెట్', rouletteHint: 'తేల్చుకోలేకపోతున్నారా? తిప్పండి',
     openPolls: 'ఓపెన్ పోల్స్', vote: 'ఓటు', activity: 'గ్రూప్ యాక్టివిటీ', seeAll: 'అన్నీ చూడండి',
+    tasteOfHome: 'ఇంటి రుచి', tasteOfHomeHint: 'ఆంధ్ర, తెలంగాణ, హైదరాబాదీ మరియు మరిన్ని: మనం పెరిగిన రుచులు.',
   },
   poll: {
     new: 'కొత్త ఏం తిందాం? పోల్', defaultTitle: 'ఏం తిందాం?', question: 'ప్రశ్న', options: 'ఎంపికలు',
