@@ -45,8 +45,9 @@ function DishReviewForm({ id, existing }: { id: string; existing?: DishReview })
   const submit = async () => {
     if (!taste) return;
     try {
-      await save.mutateAsync({ taste, authenticity, portion, value, spice_feel: spice, would_order_again: again, body: body.trim() || null,
+      const result = await save.mutateAsync({ taste, authenticity, portion, value, spice_feel: spice, would_order_again: again, body: body.trim() || null,
         last_ordered_on: today ? todayISO() : existing?.last_ordered_on ?? null });
+      if (result === 'queued') Alert.alert('Saved on your phone', 'No connection right now. We\'ll post your rating automatically when you\'re back online.');
       router.back();
     } catch (e) {
       Alert.alert("Couldn't save your rating", friendlyError(e));

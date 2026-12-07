@@ -47,8 +47,9 @@ function ReviewForm({ id, existing }: { id: string; existing?: RestaurantReviewR
   const submit = async () => {
     if (!overall) return;
     try {
-      await save.mutateAsync({ overall, ...dims, body: body.trim() || null, would_visit_again: again,
+      const result = await save.mutateAsync({ overall, ...dims, body: body.trim() || null, would_visit_again: again,
         visited_on: visitedToday ? todayISO() : existing?.visited_on ?? null });
+      if (result === 'queued') Alert.alert('Saved on your phone', 'No connection right now. We\'ll post your review automatically when you\'re back online.');
       router.back();
     } catch (e) {
       Alert.alert("Couldn't save your review", friendlyError(e));

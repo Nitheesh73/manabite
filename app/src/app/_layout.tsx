@@ -16,6 +16,8 @@ import { LoadingState } from '@/components/ui/States';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { useOutbox } from '@/features/chat/outbox';
 import { useActiveGroup } from '@/features/groups/hooks';
+import { useReviewQueueSync } from '@/features/reviews/sync';
+import { useReviewQueue } from '@/features/reviews/queue';
 import { usePushLifecycle } from '@/features/notifications/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
 import { env } from '@/lib/env';
@@ -63,12 +65,13 @@ function Navigator() {
   const { colors, scheme } = useAppTheme();
   const language = usePreferences((s) => s.language);
   usePushLifecycle();
+  useReviewQueueSync();
 
   useEffect(() => {
     void i18n.changeLanguage(language);
   }, [language]);
   useEffect(() => {
-    if (!session) useOutbox.getState().clear();
+    if (!session) { useOutbox.getState().clear(); useReviewQueue.getState().clear(); }
   }, [session]);
 
   const ready = !initializing && (!session || !groupsLoading);

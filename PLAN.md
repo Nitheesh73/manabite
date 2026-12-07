@@ -6,8 +6,8 @@ Backend + RLS, auth, groups/invites, US state/city filters, restaurants & dishes
 1. Notifications ← NEXT. Branch `wip/notifications` has the migration (untested). Remaining: backend tests, `supabase/functions/push` (Expo Push API, quiet hours, previews off by default, drop DeviceNotRegistered tokens), app inbox + bell badge, tap-to-open routing, settings screen, contextual push opt-in, unregister on sign-out.
 2. Collections UI (shared lists beyond favorites/wishlist).
 3. Visit history timeline ✅ (/timeline: mine/group, grouped by month; logging already on restaurant page).
-4. Offline write queue for reviews ← NEXT (chat outbox already exists).
-5. Telugu UI completion (te.ts / tenglish.ts are partial; falls back to English).
+4. Offline write queue for reviews ✅ (persisted latest-wins upserts, flush on launch/reconnect/foreground). (chat outbox already exists).
+5. Telugu UI completion ← NEXT (te.ts / tenglish.ts are partial; falls back to English).
 6. Taste of Home section (categories already flagged `is_taste_of_home`).
 7. Map view (expo-maps), share-into-app from Maps.
 ## P2

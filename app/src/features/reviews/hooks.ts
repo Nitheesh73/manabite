@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase, type Enums, type Tables } from '@/lib/supabase';
+import { isNetworkError } from '@/lib/reviewQueue';
 import { useAuth } from '../auth/AuthProvider';
+import { sendReview, useReviewQueue, type QueuedReview } from './queue';
 
 export type RestaurantReview = Tables<'restaurant_reviews'>;
 export type DishReview = Tables<'dish_reviews'>;
@@ -34,20 +36,24 @@ export type RestaurantReviewInput = Pick<RestaurantReview, 'overall'> & Partial<
 export type DishReviewInput = Pick<DishReview, 'taste'> & Partial<Pick<DishReview,
   'authenticity' | 'portion' | 'value' | 'spice_feel' | 'body' | 'would_order_again' | 'last_ordered_on'>>;
 
+/** Send now; if the network is down, keep it on the device and deliver later. Resolves 'queued' in that case. */
+async function submitOrQueue(r: Pick<QueuedReview, 'kind' | 'targetId' | 'userId' | 'input'>): Promise<'sent' | 'queued'> {
+  try {
+    await sendReview(r);
+    return 'sent';
+  } catch (e) {
+    if (!isNetworkError(e)) throw e;
+    useReviewQueue.getState().enqueue(r);
+    return 'queued';
+  }
+}
+
 /** Create-or-update: one review per person; editing never adds a second rating. */
 export function useUpsertRestaurantReview(grId: string) {
   const qc = useQueryClient();
   const { userId } = useAuth();
   return useMutation({
-    mutationFn: async (input: RestaurantReviewInput) => {
-      const { error } = await supabase.from('restaurant_reviews')
-        .upsert({ ...input, group_restaurant_id: grId, user_id: userId! } as never, { onConflict: 'group_restaurant_id,user_id' });
-      if (error) throw error;
-      if (input.visited_on) {
-        await supabase.from('visits').upsert({ group_restaurant_id: grId, user_id: userId!, visited_on: input.visited_on } as never,
-          { onConflict: 'group_restaurant_id,user_id,visited_on', ignoreDuplicates: true });
-      }
-    },
+    mutationFn: (input: RestaurantReviewInput) => submitOrQueue({ kind: 'restaurant', targetId: grId, userId: userId!, input }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['reviews', 'restaurant', grId] });
       void qc.invalidateQueries({ queryKey: ['restaurant', grId] });
@@ -60,11 +66,7 @@ export function useUpsertDishReview(dishId: string) {
   const qc = useQueryClient();
   const { userId } = useAuth();
   return useMutation({
-    mutationFn: async (input: DishReviewInput) => {
-      const { error } = await supabase.from('dish_reviews')
-        .upsert({ ...input, dish_id: dishId, user_id: userId! } as never, { onConflict: 'dish_id,user_id' });
-      if (error) throw error;
-    },
+    mutationFn: (input: DishReviewInput) => submitOrQueue({ kind: 'dish', targetId: dishId, userId: userId!, input }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['reviews', 'dish', dishId] });
       void qc.invalidateQueries({ queryKey: ['dish', dishId] });
