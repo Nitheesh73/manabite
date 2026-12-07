@@ -350,3 +350,34 @@ test('group creation bootstraps owner, chat and favorites; rate limited RPCs req
   assert.ok(r.error);
   await kiran.rpc('delete_group', { p_group_id: g.id });
 });
+
+// ---------------------------------------------------------------- polls (Em Tindam?)
+test('polls: posted to chat, single choice, closed polls locked, other groups isolated', async () => {
+  const gr = await grId(ravi, 'Charminar Chai House');
+  const otherGr = (await outsider.from('restaurant_cards').select('id').limit(1).single()).data.id;
+  const bad = await ravi.rpc('create_poll', { p_group_id: G, p_title: 'Em Tindam?', p_options: [{ group_restaurant_id: otherGr }, { label: 'Dosa' }] });
+  assert.ok(bad.error, 'cannot add another group restaurant');
+  const dup = await ravi.rpc('create_poll', { p_group_id: G, p_title: 'Em Tindam?', p_options: [{ label: 'Dosa' }, { label: 'dosa' }] });
+  assert.ok(dup.error, 'duplicate options rejected');
+  const { data: pollId, error } = await ravi.rpc('create_poll', { p_group_id: G, p_title: 'Em Tindam tonight?', p_options: [{ group_restaurant_id: gr }, { label: 'Biryani run' }] });
+  assert.equal(error, null);
+  const { data: msg } = await kiran.from('messages').select('kind, sender_id').eq('ref_poll_id', pollId).single();
+  assert.equal(msg.kind, 'poll');
+  const { data: opts } = await kiran.from('poll_results').select('*').eq('poll_id', pollId).order('sort_order');
+  assert.equal(opts[0].label, 'Charminar Chai House', 'label filled from restaurant');
+  assert.equal((await kiran.rpc('vote_poll', { p_option_id: opts[0].option_id })).error, null);
+  assert.equal((await kiran.rpc('vote_poll', { p_option_id: opts[1].option_id })).error, null);
+  const direct = await kiran.from('poll_votes').insert({ poll_id: pollId, option_id: opts[0].option_id, user_id: KIRAN });
+  assert.ok(direct.error, 'direct vote insert bypassing single-choice is blocked');
+  let { data: res } = await ravi.from('poll_results').select('option_id, vote_count, voter_ids').eq('poll_id', pollId).order('sort_order');
+  assert.deepEqual(res.map((r) => r.vote_count), [0, 1], 'single choice moves the vote');
+  assert.deepEqual(res[1].voter_ids, [KIRAN]);
+  assert.equal((await outsider.from('poll_results').select('*').eq('poll_id', pollId)).data.length, 0);
+  assert.ok((await outsider.rpc('vote_poll', { p_option_id: opts[0].option_id })).error);
+  assert.ok((await kiran.rpc('close_poll', { p_poll_id: pollId })).error, 'only creator/admin closes');
+  assert.equal((await kiran.rpc('unvote_poll', { p_option_id: opts[1].option_id })).error, null);
+  assert.equal((await ravi.rpc('close_poll', { p_poll_id: pollId })).error, null);
+  assert.ok((await kiran.rpc('vote_poll', { p_option_id: opts[0].option_id })).error, 'closed poll rejects votes');
+  ({ data: res } = await ravi.from('poll_results').select('vote_count').eq('poll_id', pollId));
+  assert.equal(res.reduce((a, r) => a + r.vote_count, 0), 0);
+});

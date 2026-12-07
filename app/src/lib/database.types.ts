@@ -658,6 +658,12 @@ isOneToOne: false
       referencedRelation: "poll_options"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "poll_votes_option_id_fkey"
+      columns: ["option_id"]
+isOneToOne: false
+      referencedRelation: "poll_results"
+      referencedColumns: ["option_id"]
+    },{
       foreignKeyName: "poll_votes_poll_id_fkey"
       columns: ["poll_id"]
 isOneToOne: false
@@ -1064,6 +1070,38 @@ isOneToOne: false
                         Relationships: [
                     
                   ]
+                },"poll_results": {
+                  Row: {
+                    "group_restaurant_id": string | null,"label": string,"option_id": string,"poll_id": string,"sort_order": number,"vote_count": number | null,"voter_ids": (string)[] | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "poll_options_group_restaurant_id_fkey"
+      columns: ["group_restaurant_id"]
+isOneToOne: false
+      referencedRelation: "group_restaurant_stats"
+      referencedColumns: ["group_restaurant_id"]
+    },{
+      foreignKeyName: "poll_options_group_restaurant_id_fkey"
+      columns: ["group_restaurant_id"]
+isOneToOne: false
+      referencedRelation: "group_restaurants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_options_group_restaurant_id_fkey"
+      columns: ["group_restaurant_id"]
+isOneToOne: false
+      referencedRelation: "restaurant_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_options_poll_id_fkey"
+      columns: ["poll_id"]
+isOneToOne: false
+      referencedRelation: "polls"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"restaurant_cards": {
                   Row: {
                     "added_by": string | null,"address_line": string | null,"avg_ambience": number | null,"avg_cleanliness": number | null,"avg_food": number | null,"avg_overall": number | null,"avg_service": number | null,"avg_value": number | null,"branch_name": string | null,"category_ids": (string)[] | null,"city_id": string,"city_name": string,"country_code": string,"cover_path": string | null,"created_at": string,"dish_count": number | null,"first_visited_on": string | null,"group_id": string,"id": string,"last_visited_on": string | null,"lat": number | null,"lng": number | null,"maps_url": string | null,"name": string,"neighborhood": string | null,"notes": string | null,"opening_hours": string | null,"phone": string | null,"postal_code": string | null,"price_level": number | null,"region_code": string | null,"region_id": string | null,"region_name": string | null,"restaurant_id": string,"review_count": number | null,"updated_at": string,"visit_count": number | null,"website": string | null,"would_visit_again_count": number | null
@@ -1140,7 +1178,7 @@ isOneToOne: false
 { Args: { "p_expires_in_hours"?: number,"p_group_id": string,"p_max_uses"?: number,"p_requires_approval"?: boolean }; Returns: Json
                            },
 "create_poll":
-{ Args: { "p_allow_multiple"?: boolean,"p_city_id"?: string,"p_closes_at"?: string,"p_group_id": string,"p_options": Json,"p_scheduled_for"?: string,"p_title": string }; Returns: string
+{ Args: { "p_allow_multiple"?: boolean,"p_city_id"?: string,"p_closes_at"?: string,"p_group_id": string,"p_options": Json,"p_post_to_chat"?: boolean,"p_scheduled_for"?: string,"p_title": string }; Returns: string
                            },
 "decide_join_request":
 { Args: { "p_approve": boolean,"p_request_id": string }; Returns: undefined
@@ -1288,6 +1326,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "conversation_id": string,"group_id": string,"unread": number
             }[]
+                           },
+"unvote_poll":
+{ Args: { "p_option_id": string }; Returns: undefined
                            },
 "vote_poll":
 { Args: { "p_option_id": string }; Returns: undefined

@@ -11,3 +11,4 @@
 10. **Location.** countries → regions → cities (unique per region, so same-name cities across states stay distinct). Neighborhood/ZIP on the restaurant. US default, miles, USD.
 11. **Account deletion** = `delete_my_account` RPC (owner must transfer groups with other members first); message text erased, personal content cascades.
 12. Local dev pulls Supabase images from Docker Hub (`SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`) because ECR is blocked in this sandbox.
+13. Poll votes are visible to the whole group (it is a group decision). Votes only go through vote_poll/unvote_poll RPCs so single-choice is enforced server-side; create_poll posts the poll into chat atomically.

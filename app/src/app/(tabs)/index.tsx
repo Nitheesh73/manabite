@@ -8,8 +8,6 @@ import { CityPicker } from '@/components/food/CityPicker';
 import { DishTile } from '@/components/food/DishTile';
 import { RestaurantCard } from '@/components/food/RestaurantCard';
 import { Avatar } from '@/components/ui/Avatar';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { ScalePressable } from '@/components/ui/Pressable';
 import { Screen } from '@/components/ui/Screen';
@@ -19,9 +17,11 @@ import { EmptyState, ErrorState } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { useSystemCollection } from '@/features/collections/hooks';
 import { useActiveGroup } from '@/features/groups/hooks';
+import { useOpenPolls } from '@/features/polls/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
 import { useCategories, useRestaurants, useTopDishes } from '@/features/restaurants/hooks';
 import { greetingKey } from '@/lib/format';
+import { pollDeadline } from '@/lib/polls';
 import { usePreferences } from '@/lib/preferences';
 import { rankScore } from '@/lib/ratings';
 import { useAppTheme } from '@/theme/ThemeProvider';
@@ -46,6 +46,7 @@ export default function Home() {
   const top = useTopDishes(gid, { cityId: city?.cityId ?? null, limit: 10 });
   const categories = useCategories(gid);
   const wishlist = useSystemCollection(gid, 'wishlist');
+  const openPolls = useOpenPolls(gid);
 
   const mostLoved = useMemo(() => [...(recent.data ?? [])]
     .filter((r) => (r.review_count ?? 0) > 0)
@@ -59,19 +60,12 @@ export default function Home() {
   const tagline = useMemo(() => playful[new Date().getDate() % playful.length], [playful]);
   const name = profile.data?.display_name?.split(' ')[0] ?? '';
 
-  const surprise = () => {
-    const pool = top.data ?? [];
-    if (!pool.length) return;
-    const d = pool[Math.floor(Math.random() * pool.length)]!;
-    router.push({ pathname: '/dish/[id]', params: { id: d.id! } });
-  };
-
   const quick = (categories.data ?? []).filter((c) => c.group_id === null && QUICK.includes(c.slug));
   const refreshing = recent.isRefetching || top.isRefetching;
 
   return (
     <Screen padded={false} refreshControl={<RefreshControl refreshing={refreshing} tintColor={accent}
-      onRefresh={() => { void recent.refetch(); void top.refetch(); }} />}>
+      onRefresh={() => { void recent.refetch(); void top.refetch(); void openPolls.refetch(); }} />}>
       <View style={styles.pad}>
         <Animated.View entering={FadeInDown.duration(350)} style={styles.headerRow}>
           <View style={{ flex: 1 }}>
@@ -110,14 +104,31 @@ export default function Home() {
             body={t('empty.restaurants')} action={{ label: 'Save a place', onPress: () => router.push('/add/restaurant') }} />
         ) : (
           <>
-            {top.data?.length ? (
-              <Card style={[styles.surprise, { backgroundColor: accent }]} padded>
-                <View style={{ flex: 1 }}>
-                  <Text variant="heading" color="onPrimary">🎲 {t('home.surprise')}</Text>
-                  <Text variant="caption" color="onPrimary">{t('home.surpriseHint')}</Text>
-                </View>
-                <Button label="Go" variant="secondary" size="sm" onPress={surprise} />
-              </Card>
+            <View style={styles.actions}>
+              <ScalePressable onPress={() => router.push('/poll/new')} accessibilityLabel={t('home.emTindam')} accessibilityHint={t('home.emTindamHint')}
+                style={[styles.action, { backgroundColor: accent }]} testID="home-poll">
+                <Text variant="heading" color="onPrimary">🗳️ {t('home.emTindam')}</Text>
+                <Text variant="caption" color="onPrimary">{t('home.emTindamHint')}</Text>
+              </ScalePressable>
+              <ScalePressable onPress={() => router.push('/roulette')} accessibilityLabel={t('home.roulette')} accessibilityHint={t('home.rouletteHint')}
+                style={[styles.action, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]} testID="home-roulette">
+                <Text variant="heading">🎲 {t('home.roulette')}</Text>
+                <Text variant="caption" color="muted">{t('home.rouletteHint')}</Text>
+              </ScalePressable>
+            </View>
+
+            {openPolls.data?.length ? (
+              <View style={{ gap: spacing.sm }}>
+                <SectionHeader title={t('home.openPolls')} />
+                {openPolls.data.map((p) => (
+                  <ScalePressable key={p.id} onPress={() => router.push({ pathname: '/poll/[id]', params: { id: p.id } })} scaleTo={0.99}
+                    accessibilityLabel={`${p.title}. ${pollDeadline(p.closes_at, p.closed_at) ?? ''}`}
+                    style={[styles.pollRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                    <Text variant="bodyStrong" style={{ flex: 1 }} numberOfLines={1}>🗳️ {p.title}</Text>
+                    <Text variant="caption" color="primary">{pollDeadline(p.closes_at, p.closed_at) ?? t('home.vote')}</Text>
+                  </ScalePressable>
+                ))}
+              </View>
             ) : null}
 
             {top.data?.length ? (
@@ -159,5 +170,7 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 50, borderRadius: radii.pill, borderWidth: 1, paddingHorizontal: spacing.lg },
   cityRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start', minHeight: 36 },
-  surprise: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: 0 },
+  actions: { flexDirection: 'row', gap: spacing.md },
+  action: { flex: 1, borderRadius: radii.lg, padding: spacing.lg, gap: spacing.xs, minHeight: 96 },
+  pollRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48, paddingHorizontal: spacing.md, borderRadius: radii.md, borderWidth: 1 },
 });

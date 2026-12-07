@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -26,6 +26,7 @@ import { useQueryClient } from '@tanstack/react-query';
 const QUICK_REACTIONS = ['❤️', '😋', '🔥', '🌶️', '💯', '😂', '👍', '🥹'];
 
 export default function Chat() {
+  const router = useRouter();
   const { colors, accent } = useAppTheme();
   const { userId } = useAuth();
   const { group } = useActiveGroup();
@@ -55,7 +56,7 @@ export default function Chat() {
     const flat = serverMessages?.flat() ?? [];
     const server = flat.map<ChatItem>((m) => ({
       key: m.id, message: m, senderId: m.sender_id, body: m.body, kind: m.kind, createdAt: m.created_at, replyToId: m.reply_to_id,
-      refGroupRestaurantId: m.ref_group_restaurant_id, refDishId: m.ref_dish_id, attachmentPath: m.attachment_path,
+      refGroupRestaurantId: m.ref_group_restaurant_id, refDishId: m.ref_dish_id, refPollId: m.ref_poll_id, attachmentPath: m.attachment_path,
     }));
     const serverClientIds = new Set(flat.map((m) => m.client_id));
     const pending = outbox.filter((o) => o.groupId === gid && !serverClientIds.has(o.clientId)).map<ChatItem>((o) => ({
@@ -160,6 +161,7 @@ export default function Chat() {
         ) : null}
         <SafeAreaView edges={['bottom']} style={[styles.composer, { borderColor: colors.border, backgroundColor: colors.surface }]}>
           <IconButton icon="image-outline" label="Send a photo" onPress={sendPhoto} />
+          <IconButton icon="stats-chart-outline" label="Start an Em Tindam poll" onPress={() => router.push('/poll/new')} />
           <TextInput value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={colors.textMuted} multiline maxLength={4000}
             accessibilityLabel="Message" style={[styles.input, { color: colors.text, backgroundColor: colors.background, fontFamily: fonts.body }]} testID="chat-input" />
           <Pressable onPress={submit} disabled={!text.trim()} accessibilityRole="button" accessibilityLabel={editing ? 'Save edit' : 'Send'}

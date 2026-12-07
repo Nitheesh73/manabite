@@ -108,6 +108,9 @@ function Navigator() {
           <Stack.Screen name="search" options={{ animation: 'fade' }} />
           <Stack.Screen name="member/[id]" />
           <Stack.Screen name="settings" />
+          <Stack.Screen name="poll/new" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="poll/[id]" />
+          <Stack.Screen name="roulette" />
         </Stack.Protected>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="join" options={{ presentation: 'modal' }} />

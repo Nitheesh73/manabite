@@ -11,6 +11,6 @@
 9. Moderation (report, block, admin delete), group admin (invites, approvals, roles, transfer, leave), account delete/export → 3
 10. App unit tests, CI (lint, types, jest, backend tests), EAS profiles, store docs
 ## P1
-Em Tindam? polls + roulette (schema ready), collections UI, visit timeline, offline cache/queue (expo-sqlite), Telugu UI, push notifications (edge function), Taste of Home.
+Em Tindam? polls + roulette ✅, collections UI, visit timeline, offline cache/queue (expo-sqlite), Telugu UI, push notifications (edge function), Taste of Home.
 ## P2
 Food Wrapped, compatibility, achievements, AI features.

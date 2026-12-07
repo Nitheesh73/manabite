@@ -11,6 +11,9 @@ import type { GroupMember } from '@/features/groups/hooks';
 import { useSignedUrl } from '@/features/media/useSignedUrl';
 import { useDish } from '@/features/dishes/hooks';
 import { useRestaurant } from '@/features/restaurants/hooks';
+import { usePoll, useVote } from '@/features/polls/hooks';
+import { isPollOpen, pollDeadline, summarizePoll } from '@/lib/polls';
+import { PollOptionBar } from '../food/PollOptionBar';
 import type { Message } from '@/features/chat/hooks';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
@@ -26,6 +29,7 @@ export interface ChatItem {
   replyToId?: string | null;
   refGroupRestaurantId?: string | null;
   refDishId?: string | null;
+  refPollId?: string | null;
   attachmentPath?: string | null;
 }
 
@@ -56,6 +60,30 @@ function SharedDish({ id }: { id: string }) {
       <Text variant="caption" color="muted">{d.data.restaurant_name} · {d.data.city_name}</Text>
       <RatingBadge avg={d.data.avg_taste} count={d.data.review_count} kind="dish" compact />
     </Pressable>
+  );
+}
+
+function SharedPoll({ id, myId }: { id: string; myId: string }) {
+  const router = useRouter();
+  const { colors } = useAppTheme();
+  const poll = usePoll(id);
+  const vote = useVote(id);
+  if (!poll.data) return <Text variant="caption" color="muted">🗳️ Poll</Text>;
+  const p = poll.data.poll;
+  const s = summarizePoll(poll.data.results, myId);
+  const open = isPollOpen(p);
+  const deadline = pollDeadline(p.closes_at, p.closed_at);
+  return (
+    <View style={[styles.share, styles.poll, { backgroundColor: colors.surface }]}>
+      <Text variant="bodyStrong">🗳️ {p.title}</Text>
+      <Text variant="micro" color="muted">{[deadline, `${s.voters} voted`].filter(Boolean).join(' · ')}</Text>
+      {s.options.slice(0, 4).map((o) => (
+        <PollOptionBar key={o.option_id} compact label={o.label ?? ''} pct={o.pct} count={o.vote_count ?? 0} mine={o.mine} leading={o.leading}
+          disabled={!open} onPress={() => vote.mutate({ optionId: o.option_id!, on: !o.mine })} />
+      ))}
+      <Button label={s.options.length > 4 ? `See all ${s.options.length} options` : 'Open poll'} size="sm" variant="ghost"
+        onPress={() => router.push({ pathname: '/poll/[id]', params: { id } })} />
+    </View>
   );
 }
 
@@ -97,7 +125,8 @@ export const MessageBubble = memo(function MessageBubble({ item, mine, member, s
               {item.kind === 'image' ? <Photo path={item.attachmentPath} local={item.pending?.localImageUri} /> : null}
               {item.refGroupRestaurantId ? <SharedRestaurant id={item.refGroupRestaurantId} /> : null}
               {item.refDishId ? <SharedDish id={item.refDishId} /> : null}
-              {item.body ? <Text style={{ color: mine ? colors.onPrimary : colors.text }}>{renderBody(item.body)}</Text> : null}
+              {item.refPollId ? <SharedPoll id={item.refPollId} myId={myId} /> : null}
+              {item.body && !item.refPollId ? <Text style={{ color: mine ? colors.onPrimary : colors.text }}>{renderBody(item.body)}</Text> : null}
             </>
           )}
           <Text variant="micro" style={{ color: mine ? colors.onPrimary : colors.textMuted, alignSelf: 'flex-end', opacity: 0.8 }}>
@@ -132,6 +161,7 @@ const styles = StyleSheet.create({
   reply: { borderLeftWidth: 3, paddingLeft: spacing.sm, opacity: 0.85 },
   photo: { width: 220, height: 220, borderRadius: radii.md, backgroundColor: 'rgba(0,0,0,0.08)' },
   share: { padding: spacing.sm, borderRadius: radii.md, gap: 2, minWidth: 200 },
+  poll: { gap: spacing.xs, minWidth: 250 },
   reactions: { flexDirection: 'row', gap: 4, flexWrap: 'wrap' },
   react: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radii.pill, borderWidth: 1, minHeight: 28, justifyContent: 'center' },
 });
