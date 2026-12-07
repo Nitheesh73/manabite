@@ -1,0 +1,58 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Alert } from 'react-native';
+import { Button } from '@/components/ui/Button';
+import { Screen } from '@/components/ui/Screen';
+import { Text } from '@/components/ui/Text';
+import { TextField } from '@/components/ui/TextField';
+import { sendEmailCode, verifyEmailCode } from '@/features/auth/signIn';
+import { friendlyError } from '@/lib/errors';
+
+export default function Verify() {
+  const { email = '' } = useLocalSearchParams<{ email: string }>();
+  const router = useRouter();
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [cooldown, setCooldown] = useState(60);
+  useEffect(() => {
+    const t = setInterval(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const verify = async (value = code) => {
+    if (!/^\d{6}$/.test(value)) return;
+    setBusy(true);
+    try {
+      await verifyEmailCode(email, value);
+    } catch (e) {
+      Alert.alert('That code didn\'t work', `${friendlyError(e)} Codes expire after one hour.`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Screen edges={['top', 'bottom']}>
+      <Button label="Back" icon="chevron-back" variant="ghost" size="sm" onPress={() => router.back()} style={{ alignSelf: 'flex-start' }} />
+      <Text variant="title">Check your email</Text>
+      <Text color="muted">We sent a 6-digit code to {email}.</Text>
+      <TextField label="Sign-in code" value={code} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode"
+        maxLength={6} autoFocus testID="otp-input"
+        onChangeText={(v) => {
+          const d = v.replace(/\D/g, '');
+          setCode(d);
+          if (d.length === 6) void verify(d);
+        }} />
+      <Button label="Verify" onPress={() => verify()} loading={busy} disabled={code.length !== 6} testID="otp-submit" />
+      <Button label={cooldown ? `Resend code in ${cooldown}s` : 'Resend code'} variant="ghost" disabled={cooldown > 0}
+        onPress={async () => {
+          try {
+            await sendEmailCode(email);
+            setCooldown(60);
+          } catch (e) {
+            Alert.alert("Couldn't resend", friendlyError(e));
+          }
+        }} />
+    </Screen>
+  );
+}

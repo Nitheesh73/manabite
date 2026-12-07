@@ -1,0 +1,120 @@
+import '@/i18n';
+import { Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
+import { NotoSansTelugu_400Regular, NotoSansTelugu_600SemiBold } from '@expo-google-fonts/noto-sans-telugu';
+import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans';
+import NetInfo from '@react-native-community/netinfo';
+import { focusManager, onlineManager, QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
+import { SplashScreen, Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { AppState, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import i18n from '@/i18n';
+import { Text } from '@/components/ui/Text';
+import { LoadingState } from '@/components/ui/States';
+import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
+import { useOutbox } from '@/features/chat/outbox';
+import { useActiveGroup } from '@/features/groups/hooks';
+import { useMyProfile } from '@/features/profile/hooks';
+import { env } from '@/lib/env';
+import { usePreferences } from '@/lib/preferences';
+import { queryClient } from '@/lib/query';
+import { AppThemeProvider, useAppTheme } from '@/theme/ThemeProvider';
+import type { AccentKey } from '@/theme/tokens';
+
+void SplashScreen.preventAutoHideAsync();
+
+onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((s) => setOnline(!!s.isConnected)));
+AppState.addEventListener('change', (s) => focusManager.setFocused(s === 'active'));
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    Fraunces_600SemiBold, Fraunces_700Bold, PlusJakartaSans_400Regular, PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, NotoSansTelugu_400Regular, NotoSansTelugu_600SemiBold,
+  });
+  if (!fontsLoaded) return null;
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <ThemedRoot />
+          </AuthProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+function ThemedRoot() {
+  const profile = useMyProfile();
+  return (
+    <AppThemeProvider accentKey={(profile.data?.accent_color as AccentKey | undefined) ?? null}>
+      <Navigator />
+    </AppThemeProvider>
+  );
+}
+
+function Navigator() {
+  const { session, initializing } = useAuth();
+  const { group, isLoading: groupsLoading } = useActiveGroup();
+  const { colors, scheme } = useAppTheme();
+  const language = usePreferences((s) => s.language);
+
+  useEffect(() => {
+    void i18n.changeLanguage(language);
+  }, [language]);
+  useEffect(() => {
+    if (!session) useOutbox.getState().clear();
+  }, [session]);
+
+  const ready = !initializing && (!session || !groupsLoading);
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!env.isConfigured) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: colors.background }}>
+        <Text variant="title">Backend not configured</Text>
+        <Text color="muted">Copy app/.env.example to app/.env and set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.</Text>
+      </View>
+    );
+  }
+  if (!ready) return <View style={{ flex: 1, backgroundColor: colors.background }}><LoadingState /></View>;
+
+  const signedIn = !!session;
+  const hasGroup = !!group;
+  return (
+    <>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, headerTintColor: colors.text,
+        headerStyle: { backgroundColor: colors.background }, headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold' }, headerShadowVisible: false }}>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && !hasGroup}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && hasGroup}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="add/restaurant" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="add/dish" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="restaurant/[id]/index" />
+          <Stack.Screen name="restaurant/[id]/review" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="dish/[id]/index" />
+          <Stack.Screen name="dish/[id]/review" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="search" options={{ animation: 'fade' }} />
+          <Stack.Screen name="member/[id]" />
+          <Stack.Screen name="settings" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="join" options={{ presentation: 'modal' }} />
+        </Stack.Protected>
+        <Stack.Screen name="auth/callback" />
+      </Stack>
+    </>
+  );
+}
