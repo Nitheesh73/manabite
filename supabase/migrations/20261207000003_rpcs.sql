@@ -526,39 +526,49 @@ language sql stable security invoker set search_path = '' as $$
   where w <> ''
 $$;
 
+-- Text match score in [0,1]: substring hit beats fuzzy word similarity.
+create or replace function public.text_match(p_needle text, p_hay text) returns real
+language sql immutable parallel safe set search_path = '' as $$
+  select case
+    when coalesce(p_needle, '') = '' or p_hay is null then 0
+    when p_hay like '%' || p_needle || '%' then 0.9
+    else extensions.word_similarity(p_needle, p_hay) end::real
+$$;
+
 create or replace function public.search_group(p_group_id uuid, p_query text, p_city_id uuid default null,
   p_limit integer default 30)
 returns table (kind text, id uuid, group_restaurant_id uuid, title text, subtitle text, city_name text,
                avg_rating numeric, rating_count integer, score real)
 language plpgsql stable security invoker set search_path = '' as $$
 declare
-  v_q text := public.expand_search_query(p_query);
-  v_stop text[] := array['best','in','near','the','at','a','of','for','food','restaurant','restaurants','me','my','place','places','good','top'];
-  v_terms text[];
-  v_core text;
+  v_stop text[] := array['best','in','near','the','at','a','of','for','food','restaurant','restaurants','me','my','place','places','good','top','show','with','and'];
+  v_raw text := public.normalize_text(p_query);
+  v_exp text := public.expand_search_query(p_query);
   v_city uuid := p_city_id;
   v_city_hit text;
+  v_core text; v_core_raw text;
 begin
   if not public.is_group_member(p_group_id) then
     raise exception 'Not a member of this group' using errcode = '42501';
   end if;
-  if coalesce(length(v_q), 0) = 0 then return; end if;
-  -- Detect "... in <city>" style queries: if a word sequence matches a city that
-  -- the group has restaurants in, use it as a city filter and drop it from terms.
+  if coalesce(length(v_raw), 0) = 0 then return; end if;
+  -- "... in <city>": a city the group has places in becomes a filter.
   if v_city is null then
     select c.id, c.name_normalized into v_city, v_city_hit
     from public.cities c
     where exists (select 1 from public.group_restaurants gr join public.restaurants r on r.id = gr.restaurant_id
                   where gr.group_id = p_group_id and r.city_id = c.id)
-      and (' ' || v_q || ' ') like ('% ' || c.name_normalized || ' %')
+      and (' ' || v_raw || ' ') like ('% ' || c.name_normalized || ' %')
     order by length(c.name_normalized) desc limit 1;
   end if;
   if v_city_hit is not null then
-    v_q := btrim(replace(' ' || v_q || ' ', ' ' || v_city_hit || ' ', ' '));
+    v_raw := btrim(replace(' ' || v_raw || ' ', ' ' || v_city_hit || ' ', ' '));
+    v_exp := btrim(replace(' ' || coalesce(v_exp, '') || ' ', ' ' || v_city_hit || ' ', ' '));
   end if;
-  select coalesce(array_agg(t), '{}') into v_terms
-  from regexp_split_to_table(v_q, '\s+') t where t <> '' and not (t = any(v_stop));
-  v_core := array_to_string(v_terms, ' ');
+  select coalesce(string_agg(t, ' '), '') into v_core from regexp_split_to_table(coalesce(v_exp, ''), '\s+') t
+    where t <> '' and not (t = any(v_stop));
+  select coalesce(string_agg(t, ' '), '') into v_core_raw from regexp_split_to_table(v_raw, '\s+') t
+    where t <> '' and not (t = any(v_stop));
   if v_core = '' and v_city is null then return; end if;
 
   return query
@@ -566,17 +576,17 @@ begin
     select 'restaurant'::text as kind, rc.id, rc.id as gr_id, rc.name as title,
            concat_ws(' · ', rc.branch_name, rc.neighborhood) as subtitle, rc.city_name,
            rc.avg_overall as avg_rating, rc.review_count as rating_count,
-           greatest(
-             case when v_core = '' then 0.5 else extensions.word_similarity(v_core, public.normalize_text(rc.name || ' ' || coalesce(rc.branch_name, ''))) end,
-             case when v_core <> '' and exists (
-               select 1 from public.restaurant_categories x join public.categories cat on cat.id = x.category_id
-               where x.group_restaurant_id = rc.id
-                 and (public.normalize_text(cat.name) like '%' || v_core || '%' or v_core like '%' || public.normalize_text(cat.name) || '%'
-                      or cat.slug = replace(v_core, ' ', '_')))
-             then 0.7 else 0 end,
-             case when v_core <> '' and public.normalize_text(coalesce(rc.notes, '') || ' ' || coalesce(rc.neighborhood, '') || ' ' || rc.region_name)
-                       like '%' || v_core || '%' then 0.5 else 0 end
-           )::real as score
+           case when v_core = '' then 0.5::real else greatest(
+             public.text_match(v_core, public.normalize_text(rc.name || ' ' || coalesce(rc.branch_name, ''))),
+             public.text_match(v_core_raw, public.normalize_text(rc.name || ' ' || coalesce(rc.branch_name, ''))),
+             (select max(greatest(public.text_match(v_core, public.normalize_text(cat.name)),
+                                  public.text_match(public.normalize_text(cat.name), v_core),
+                                  public.text_match(v_core_raw, coalesce(cat.name_te, ''))))
+                * 0.8
+              from public.restaurant_categories x join public.categories cat on cat.id = x.category_id
+              where x.group_restaurant_id = rc.id),
+             public.text_match(v_core, public.normalize_text(concat_ws(' ', rc.notes, rc.neighborhood, rc.region_name))) * 0.6
+           )::real end as score
     from public.restaurant_cards rc
     where rc.group_id = p_group_id and (v_city is null or rc.city_id = v_city)
   ),
@@ -584,20 +594,19 @@ begin
     select 'dish'::text, dc.id, dc.group_restaurant_id, dc.name,
            concat_ws(' · ', dc.restaurant_name, dc.branch_name), dc.city_name,
            dc.avg_taste, dc.review_count,
-           greatest(
-             case when v_core = '' then 0 else extensions.word_similarity(v_core, dc.name_normalized) end,
-             case when v_core <> '' and (dc.name_normalized like '%' || v_core || '%') then 0.9 else 0 end,
-             case when v_core <> '' and exists (
-               select 1 from public.categories cat where cat.id = dc.category_id
-                 and (public.normalize_text(cat.name) like '%' || v_core || '%' or cat.slug = replace(v_core, ' ', '_')))
-             then 0.7 else 0 end,
-             case when v_core <> '' and public.normalize_text(coalesce(dc.notes, '')) like '%' || v_core || '%' then 0.4 else 0 end
-           )::real
+           case when v_core = '' then 0::real else greatest(
+             public.text_match(v_core, dc.name_normalized),
+             public.text_match(v_core_raw, dc.name_normalized),
+             (select greatest(public.text_match(v_core, public.normalize_text(cat.name)),
+                              public.text_match(public.normalize_text(cat.name), v_core)) * 0.8
+              from public.categories cat where cat.id = dc.category_id),
+             public.text_match(v_core, public.normalize_text(coalesce(dc.notes, ''))) * 0.5
+           )::real end
     from public.dish_cards dc
     where dc.group_id = p_group_id and (v_city is null or dc.city_id = v_city)
   )
   select * from (select * from rest union all select * from dish) u
-  where u.score >= 0.35
+  where u.score >= 0.4
   order by u.score desc, u.avg_rating desc nulls last, u.rating_count desc
   limit least(greatest(p_limit, 1), 100);
 end $$;
