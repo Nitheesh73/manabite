@@ -1,5 +1,5 @@
 // Backend authorization & business-rule tests against a LOCAL Supabase stack.
-// Run: npx supabase db reset && node --test supabase/tests/
+// Run: npx supabase db reset && node --test supabase/tests/rls.test.mjs
 // Uses real Auth (password sign-in of dev seed users), PostgREST, RLS and Storage.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -310,6 +310,21 @@ test('account deletion removes the user and their reviews; owner must transfer f
   const { data: dish } = await tmp.from('dishes').select('id').eq('name', 'Guntur Karam Dosa').single();
   await tmp.from('dish_reviews').insert({ dish_id: dish.id, taste: 2 });
   await tmp.rpc('send_message', { p_group_id: G, p_client_id: randomUUID(), p_body: 'bye' });
+  // Client-side cleanup before deletion: user can list and remove their own files (media + avatar).
+  const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+  const uid = created.user.id;
+  assert.equal((await tmp.storage.from('media').upload(`${G}/${uid}/a.png`, png, { contentType: 'image/png' })).error, null);
+  assert.equal((await tmp.storage.from('avatars').upload(`${uid}/me.png`, png, { contentType: 'image/png' })).error, null);
+  const ravisFile = `${G}/11111111-1111-4111-8111-111111111111/${randomUUID()}.png`;
+  await ravi.storage.from('media').upload(ravisFile, png, { contentType: 'image/png' });
+  await tmp.storage.from('media').remove([ravisFile]);
+  assert.equal((await ravi.storage.from('media').download(ravisFile)).error, null, 'cannot delete another user file');
+  const { data: mine } = await tmp.storage.from('media').list(`${G}/${uid}`);
+  assert.equal(mine.length, 1);
+  await tmp.storage.from('media').remove([`${G}/${uid}/a.png`]);
+  await tmp.storage.from('avatars').remove([`${uid}/me.png`]);
+  assert.equal((await tmp.storage.from('media').list(`${G}/${uid}`)).data.length, 0);
+  assert.equal((await tmp.storage.from('avatars').list(uid)).data.length, 0);
   const { data: exported } = await tmp.rpc('export_my_data');
   assert.equal(exported.dish_reviews.length, 1);
   const del = await tmp.rpc('delete_my_account');

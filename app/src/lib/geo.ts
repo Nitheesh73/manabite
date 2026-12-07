@@ -48,7 +48,7 @@ export function parseMapsLink(raw: string): { name?: string; lat?: number; lng?:
     return null;
   }
   const host = url.hostname.replace(/^www\./, '');
-  const isGoogle = /(^|\.)google\.[a-z.]+$/.test(host) || host === 'maps.app.goo.gl' || host === 'goo.gl';
+  const isGoogle = /^(maps\.)?google\.(com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(host) || host === 'maps.app.goo.gl' || host === 'goo.gl';
   const isApple = host === 'maps.apple.com';
   if (!isGoogle && !isApple) return null;
   const out: { name?: string; lat?: number; lng?: number; url: string } = { url: url.toString() };

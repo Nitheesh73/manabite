@@ -18,5 +18,5 @@ Private friends-group food memory app. Expo SDK 58 (RN 0.88, React 19.3, Expo Ro
 
 ## Commands
 - Local backend: `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io npx supabase start -x studio,imgproxy,vector,logflare,supavisor,edge-runtime,postgres-meta,mailpit` (needs `dockerd` running)
-- Backend tests: `npx supabase db reset && node --test --test-concurrency=1 supabase/tests/`
+- Backend tests: `npx supabase db reset && node --test supabase/tests/rls.test.mjs`
 - App: `cd app && npx tsc --noEmit && npx expo lint && npx jest`
