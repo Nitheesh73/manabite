@@ -1,5 +1,7 @@
 # Plan
 Full product brief: Alpha's first project-chat message (2026-12-07). All its requirements still apply.
+## Platform focus
+Android first (Alpha, 2026-12-07; test phone Samsung Galaxy S25 Ultra). iOS builds deferred until an Apple Developer account exists. Android map needs a Google Maps SDK key (GCP billing) — ask Alpha before doing it.
 ## P0 ✅ (done)
 Backend + RLS, auth, groups/invites, US state/city filters, restaurants & dishes, search, ratings/comments, photos, favorites, profiles, group chat, design system, animations, moderation, account delete/export, unit + backend tests, CI, EAS profiles.
 ## P1 (in priority order)
