@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
 import { ScalePressable } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
 import { useAppTheme } from '@/theme/ThemeProvider';
@@ -16,20 +17,26 @@ const ACTIONS: { label: string; icon: keyof typeof Ionicons.glyphMap; href: Href
   { id: 'invite', label: 'Invite friends', icon: 'person-add', href: '/settings/group' },
 ];
 
+const COLS = 4;
+
+/** Every action visible at once: a 4-column grid instead of a sideways scroller that hid half of them. */
 export function QuickActions() {
   const router = useRouter();
   const { colors, accent } = useAppTheme();
+  const [width, setWidth] = useState(0);
+  const tile = width ? Math.floor((width - spacing.sm * (COLS - 1)) / COLS) : 0;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg }}>
-      {ACTIONS.map((a) => (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginHorizontal: spacing.lg }}>
+      {tile ? ACTIONS.map((a) => (
         <ScalePressable key={a.id} onPress={() => router.push(a.href)} accessibilityLabel={a.label} testID={`quick-${a.id}`}
-          style={{ width: 84, alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.md, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+          style={{ width: tile, alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.md, paddingHorizontal: 2, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
           <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: `${accent}26` }}>
             <Ionicons name={a.icon} size={20} color={accent} />
           </View>
           <Text variant="micro" center numberOfLines={2}>{a.label}</Text>
         </ScalePressable>
-      ))}
-    </ScrollView>
+      )) : null}
+    </View>
   );
 }

@@ -64,8 +64,12 @@ function ThemedRoot() {
 function Navigator() {
   const { session, initializing } = useAuth();
   const { group, isLoading: groupsLoading } = useActiveGroup();
-  const { colors } = useAppTheme();
+  const { colors, scheme } = useAppTheme();
   const language = usePreferences((s) => s.language);
+  // Web: browser scrollbars follow the app theme instead of staying bright white in dark mode.
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.style.colorScheme = scheme;
+  }, [scheme]);
   usePushLifecycle();
   useReviewQueueSync();
 

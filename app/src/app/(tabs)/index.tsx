@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, Platform, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { CityPicker } from '@/components/food/CityPicker';
 import { DishTile } from '@/components/food/DishTile';
@@ -35,6 +35,9 @@ import { usePreferences } from '@/lib/preferences';
 import { rankScore } from '@/lib/ratings';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
+
+// Mouse users can't swipe sideways, so on web chips wrap and carousels show a scrollbar.
+const WEB = Platform.OS === 'web';
 
 const QUICK = ['biryani', 'andhra', 'hyderabadi', 'dosa', 'irani_chai', 'chicken_starters', 'indian_street_food', 'desserts'];
 
@@ -117,9 +120,15 @@ export default function Home() {
 
       <QuickActions />
 
-      <FlatList horizontal data={quick} keyExtractor={(c) => c.id} showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg }}
-        renderItem={({ item }) => <Chip label={item.name} emoji={item.emoji} selected={category === item.id} onPress={() => setCategory(category === item.id ? null : item.id)} />} />
+      {WEB ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingHorizontal: spacing.lg }}>
+          {quick.map((item) => <Chip key={item.id} label={item.name} emoji={item.emoji} selected={category === item.id} onPress={() => setCategory(category === item.id ? null : item.id)} />)}
+        </View>
+      ) : (
+        <FlatList horizontal data={quick} keyExtractor={(c) => c.id} showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg }}
+          renderItem={({ item }) => <Chip label={item.name} emoji={item.emoji} selected={category === item.id} onPress={() => setCategory(category === item.id ? null : item.id)} />} />
+      )}
 
       <View style={[styles.pad, { gap: spacing.xxl }]}>
         {recent.error ? <ErrorState error={recent.error} onRetry={() => recent.refetch()} /> : null}
@@ -155,7 +164,7 @@ export default function Home() {
             {top.data?.length ? (
               <View style={{ gap: spacing.md }}>
                 <SectionHeader title={t('home.topDishes')} />
-                <FlatList horizontal data={top.data} keyExtractor={(d) => d.id!} showsHorizontalScrollIndicator={false}
+                <FlatList horizontal data={top.data} keyExtractor={(d) => d.id!} showsHorizontalScrollIndicator={WEB}
                   contentContainerStyle={{ gap: spacing.md }} renderItem={({ item }) => <DishTile dish={item} layout="tile" />} />
               </View>
             ) : null}
@@ -163,7 +172,7 @@ export default function Home() {
             {mostLoved.length ? (
               <View style={{ gap: spacing.md }}>
                 <SectionHeader title={t('home.mostLoved')} />
-                <FlatList horizontal data={mostLoved} keyExtractor={(d) => d.id!} showsHorizontalScrollIndicator={false}
+                <FlatList horizontal data={mostLoved} keyExtractor={(d) => d.id!} showsHorizontalScrollIndicator={WEB}
                   contentContainerStyle={{ gap: spacing.md }} renderItem={({ item }) => <RestaurantCard item={item} variant="tile" />} />
               </View>
             ) : null}
