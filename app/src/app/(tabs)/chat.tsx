@@ -1,4 +1,6 @@
 import { GroupSwitcher } from '@/components/food/GroupSwitcher';
+import { GifPicker } from '@/components/chat/GifPicker';
+import { GIF_KEY } from '@/lib/gif';
 import { callUrl } from '@/lib/call';
 import { plural } from '@/lib/plural';
 import { Ionicons } from '@expo/vector-icons';
@@ -114,6 +116,7 @@ export default function Chat() {
   const renderBody = useCallback((body: string) => body.split(/(@[\p{L}\p{N}_.]{2,30})/u).map((part, i) =>
     part.startsWith('@') ? <Text key={i} variant="bodyStrong" style={{ textDecorationLine: 'underline' }}>{part}</Text> : part), []);
 
+  const [gifOpen, setGifOpen] = useState(false);
   const chrono = useMemo(() => [...items].reverse(), [items]);
   const listRef = useRef<FlatList<ChatItem>>(null);
   const loadingOlder = useRef(false);
@@ -178,6 +181,7 @@ export default function Chat() {
         ) : null}
         <SafeAreaView edges={['bottom']} style={[styles.composer, { borderColor: colors.border, backgroundColor: colors.surface }]}>
           <IconButton icon="image-outline" label="Send a photo" onPress={sendPhoto} />
+          {GIF_KEY ? <IconButton icon="happy-outline" label="Send a GIF" onPress={() => setGifOpen(true)} /> : null}
           <IconButton icon="stats-chart-outline" label="Start an Em Tindam poll" onPress={() => router.push('/poll/new')} />
           <TextInput value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={colors.textMuted} multiline maxLength={4000}
             accessibilityLabel="Message" style={[styles.input, { color: colors.text, backgroundColor: colors.background, fontFamily: fonts.body }]} testID="chat-input" />
@@ -188,6 +192,7 @@ export default function Chat() {
         </SafeAreaView>
       </KeyboardAvoidingView>
 
+      <GifPicker visible={gifOpen} onClose={() => setGifOpen(false)} onPick={(url) => send({ kind: 'text', body: url, replyToId: null, mentions: [] })} />
       <Modal visible={!!menu} transparent animationType="fade" onRequestClose={() => setMenu(null)}>
         <Pressable style={[styles.backdrop, { backgroundColor: colors.overlay }]} onPress={() => setMenu(null)} accessibilityLabel="Close menu">
           <View style={[styles.sheet, { backgroundColor: colors.elevated }]}>

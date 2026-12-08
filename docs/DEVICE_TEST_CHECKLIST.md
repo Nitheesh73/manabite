@@ -28,6 +28,9 @@ Tick each line. Note the screen and what you saw for anything that fails.
 - [ ] Send text, photo, reply, react, edit, delete. "1 member" wording is correct.
 - [ ] Share a place to chat. Start an Em Tindam? poll, vote from a second account, roulette.
 
+- [ ] GIF button in chat: search, tap a GIF, it appears in chat for both phones (needs the Klipy key in the build).
+- [ ] Call button in chat opens a Jitsi room; "Open and tell group" posts the link.
+
 **Other**
 - [ ] Notifications screen, settings toggles, quiet hours.
 - [ ] Collections, timeline, Wrapped, achievements.

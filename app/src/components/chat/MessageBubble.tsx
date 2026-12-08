@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { isGifMessage } from '@/lib/gif';
 import { useRouter } from 'expo-router';
 import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -113,6 +114,7 @@ export const MessageBubble = memo(function MessageBubble({ item, mine, member, s
         <Pressable onLongPress={() => !deleted && onLongPress(item)} delayLongPress={250} accessibilityLabel={a11y}
           accessibilityHint={deleted ? undefined : 'Long press for reply, reactions and more'}
           style={[styles.bubble, mine ? { backgroundColor: accent, borderBottomRightRadius: 4 } : { backgroundColor: colors.elevated, borderBottomLeftRadius: 4, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth },
+            (item.kind === 'image' || isGifMessage(item.body)) && { padding: 4 },
             item.pending && { opacity: 0.75 }]}>
           {replyTo ? (
             <View style={[styles.reply, { borderColor: mine ? colors.onPrimary : accent }]}>
@@ -126,7 +128,8 @@ export const MessageBubble = memo(function MessageBubble({ item, mine, member, s
               {item.refGroupRestaurantId ? <SharedRestaurant id={item.refGroupRestaurantId} /> : null}
               {item.refDishId ? <SharedDish id={item.refDishId} /> : null}
               {item.refPollId ? <SharedPoll id={item.refPollId} myId={myId} /> : null}
-              {item.body && !item.refPollId ? <Text style={{ color: mine ? colors.onPrimary : colors.text }}>{renderBody(item.body)}</Text> : null}
+              {item.body && isGifMessage(item.body) ? <Image source={{ uri: item.body.trim() }} style={styles.photo} contentFit="cover" accessibilityLabel="GIF" /> : null}
+              {item.body && !item.refPollId && !isGifMessage(item.body) ? <Text style={{ color: mine ? colors.onPrimary : colors.text }}>{renderBody(item.body)}</Text> : null}
             </>
           )}
           <Text variant="micro" style={{ color: mine ? colors.onPrimary : colors.textMuted, alignSelf: 'flex-end', opacity: 0.8 }}>
