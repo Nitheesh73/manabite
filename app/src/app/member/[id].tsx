@@ -19,6 +19,8 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { EmptyState, LoadingState } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { useActiveGroup } from '@/features/groups/hooks';
+import { useOpenDirectChat } from '@/features/dm/hooks';
+import { friendlyError } from '@/lib/errors';
 import { useBlockUser } from '@/features/moderation/hooks';
 import { useMemberProfile, useProfileStats } from '@/features/profile/hooks';
 import { useRestaurants } from '@/features/restaurants/hooks';
@@ -37,6 +39,7 @@ export default function MemberProfile() {
   const { userId: me } = useAuth();
   const compat = useCompatibility(me, id, p.data?.visibility !== 'private' && vis.reviews !== false);
   const block = useBlockUser();
+  const openDm = useOpenDirectChat();
   const [report, setReport] = useState(false);
   const theirs = useMemo(() => (all.data ?? []).filter((r) => r.added_by === id).slice(0, 10), [all.data, id]);
 
@@ -80,6 +83,8 @@ export default function MemberProfile() {
         )}
         <SectionHeader title={`Places ${p.data.display_name} recommended`} />
         {theirs.length ? theirs.map((r) => <RestaurantCard key={r.id} item={r} />) : <Text color="muted">No places added yet.</Text>}
+        {me && id !== me ? <Button label={`Message ${p.data.display_name}`} icon="chatbubble-ellipses" loading={openDm.isPending}
+          onPress={() => openDm.mutate(id, { onSuccess: (cid) => router.push({ pathname: '/dm/[id]', params: { id: cid, name: p.data!.display_name } }), onError: (e) => Alert.alert("Couldn't open the chat", friendlyError(e)) })} /> : null}
         <View style={{ flexDirection: 'row', gap: spacing.sm, justifyContent: 'center' }}>
           <Button label="Report" variant="ghost" size="sm" onPress={() => setReport(true)} />
           <Button label="Block" variant="ghost" size="sm" onPress={() => Alert.alert(`Block ${p.data!.display_name}?`, "You won't see their messages, reviews or comments. They aren't notified.", [

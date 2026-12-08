@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useDirectUnreadTotal } from '@/features/dm/hooks';
 import { useKeyboardInset } from '@/lib/useKeyboardInset';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Alert } from '@/components/ui/Dialog';
@@ -30,7 +31,7 @@ import { useAppTheme } from '@/theme/ThemeProvider';
 import { fonts, radii, spacing } from '@/theme/tokens';
 import { useQueryClient } from '@tanstack/react-query';
 
-const QUICK_REACTIONS = ['â¤ï¸', 'ðŸ˜‹', 'ðŸ”¥', 'ðŸŒ¶ï¸', 'ðŸ’¯', 'ðŸ˜‚', 'ðŸ‘', 'ðŸ¥¹'];
+const QUICK_REACTIONS = ['❤️', '😋', '🔥', '🌶️', '💯', '😂', '👍', '🥹'];
 
 export default function Chat() {
   const router = useRouter();
@@ -100,7 +101,7 @@ export default function Chat() {
   const startCall = () => Alert.alert('Start a group call?', 'Opens a free Jitsi Meet room just for this group. We can also post the link in chat so friends can join.', [
     { text: 'Cancel', style: 'cancel' },
     { text: 'Open only', onPress: () => void Linking.openURL(callUrl(gid!)) },
-    { text: 'Open and tell group', onPress: () => { send({ kind: 'text', body: `ðŸ“ž Group call is on! Join: ${callUrl(gid!)}`, replyToId: null, mentions: [] }); void Linking.openURL(callUrl(gid!)); } },
+    { text: 'Open and tell group', onPress: () => { send({ kind: 'text', body: `📞 Group call is on! Join: ${callUrl(gid!)}`, replyToId: null, mentions: [] }); void Linking.openURL(callUrl(gid!)); } },
   ]);
 
   const sendPhoto = async () => {
@@ -121,6 +122,7 @@ export default function Chat() {
   const chrono = useMemo(() => [...items].reverse(), [items]);
   const listRef = useRef<FlatList<ChatItem>>(null);
   const loadingOlder = useRef(false);
+  const dmUnread = useDirectUnreadTotal();
   const [kbRef, kbInset] = useKeyboardInset();
   // Keep the newest message in view when the keyboard opens.
   useEffect(() => { if (kbInset > 0) requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: true })); }, [kbInset]);
@@ -143,12 +145,16 @@ export default function Chat() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={[styles.header, { borderColor: colors.border }]}>
         <View style={{ flex: 1 }}><GroupSwitcher /></View>
+        <View>
+          <IconButton icon="chatbubbles-outline" label={dmUnread > 0 ? `Private chats, ${dmUnread} unread` : 'Private chats'} onPress={() => router.push('/dm')} />
+          {dmUnread > 0 ? <View pointerEvents="none" style={{ position: 'absolute', top: 8, right: 8, width: 10, height: 10, borderRadius: 5, backgroundColor: accent }} /> : null}
+        </View>
         <IconButton icon="call-outline" label="Start group call" onPress={startCall} />
         <Text variant="caption" color="muted">{plural(members.data?.length ?? 0, 'member')}</Text>
       </View>
       {pinned ? (
         <View style={[styles.pinned, { backgroundColor: colors.surfaceAlt }]}>
-          <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>ðŸ“Œ {pinned.body ?? 'Pinned item'}</Text>
+          <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>📌 {pinned.body ?? 'Pinned item'}</Text>
           <Button label="Unpin" variant="ghost" size="sm" onPress={() => actions.pin.mutate({ id: pinned.message!.id, pinned: false })} />
         </View>
       ) : null}
@@ -166,7 +172,7 @@ export default function Chat() {
           scrollEventThrottle={100}
           onContentSizeChange={() => { if (loadingOlder.current) { loadingOlder.current = false; return; } if (!opened.current || atBottom.current) toEnd(); }}
           ListHeaderComponent={messages.isFetchingNextPage ? <ActivityIndicator style={{ margin: spacing.md }} /> : undefined}
-          ListEmptyComponent={<EmptyState emoji="ðŸ‘‹" title="Say hi to the group!" body="Share a place, ask Em Tindam?, or drop a food photo." />}
+          ListEmptyComponent={<EmptyState emoji="👋" title="Say hi to the group!" body="Share a place, ask Em Tindam?, or drop a food photo." />}
           renderItem={({ item, index }) => {
             const older = chrono[index - 1];
             return (
@@ -190,7 +196,7 @@ export default function Chat() {
         ) : null}
         {replyTo || editing ? (
           <View style={[styles.replyBar, { backgroundColor: colors.surfaceAlt }]}>
-            <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>{editing ? 'âœï¸ Editing message' : `â†©ï¸Ž Replying to: ${replyTo?.body ?? 'attachment'}`}</Text>
+            <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>{editing ? '✏️ Editing message' : `↩︎ Replying to: ${replyTo?.body ?? 'attachment'}`}</Text>
             <IconButton icon="close" label="Cancel" onPress={() => { setReplyTo(null); if (editing) { setEditing(null); setText(''); } }} />
           </View>
         ) : null}

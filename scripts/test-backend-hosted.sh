@@ -22,4 +22,9 @@ alter default privileges for role supabase_admin in schema public revoke all on 
 SQL
 # Re-apply the explicit grants exactly as the migration states them.
 psql_ < supabase/migrations/20261207000009_explicit_grants.sql
+# Migration 9's blanket grant was applied once on the hosted project, before later tables existed. Tables added later get only
+# the grants their own migration states, so restate those here (keep in sync when a migration restricts a new table).
+psql_ <<'SQL'
+revoke insert, update, delete on public.direct_messages from authenticated;
+SQL
 node --test --test-concurrency=1 supabase/tests/rls.test.mjs supabase/tests/privacy.test.mjs supabase/tests/dm.test.mjs

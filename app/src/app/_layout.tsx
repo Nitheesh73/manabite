@@ -131,6 +131,8 @@ function AppStack({ signedIn, hasGroup }: { signedIn: boolean; hasGroup: boolean
           <Stack.Screen name="poll/new" options={{ presentation: 'modal' }} />
           <Stack.Screen name="poll/[id]" />
           <Stack.Screen name="roulette" />
+          <Stack.Screen name="dm/index" />
+          <Stack.Screen name="dm/[id]" />
           <Stack.Screen name="collections" options={{ headerShown: true, title: i18n.t('coll.title'), headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
           <Stack.Screen name="collection/[id]" options={{ headerShown: true, title: '', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
           <Stack.Screen name="timeline" options={{ headerShown: true, title: i18n.t('timeline.title'), headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
