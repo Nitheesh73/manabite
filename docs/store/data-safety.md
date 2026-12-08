@@ -13,7 +13,8 @@ Source of truth: code at the commit in RELEASE_READINESS.md. Alpha must confirm 
 | Device or other IDs (push token) | Yes, only if notifications enabled | No (Expo push relay is a service provider) | App functionality | Optional | register_device RPC |
 | Location (approximate or precise) | **No** | No | n/a | n/a | See below |
 | Search history | Not stored by us. GIF search terms are sent to KLIPY to get results | See open question 1 | App functionality | Optional | lib/gif.ts |
-| Financial info, health, contacts, calendar, web browsing, audio, files | No | No | n/a | n/a | No such permissions or code |
+| Contacts (READ_CONTACTS, optional "Invite from contacts") | No | No | n/a | n/a | Read on device only to pick a friend and open the SMS app; never transmitted or stored by us |
+| Financial info, health, calendar, web browsing, audio, files | No | No | n/a | n/a | No such permissions or code |
 
 ## Location: why "not collected"
 Only `ACCESS_COARSE_LOCATION` is requested (`app/app.config.ts`; fine and background location are blocked). It is read in the foreground, only when the user taps "use my location" or sorts by nearest. The coordinates are compared with the city list on the phone (`features/locations/hooks.ts`, `app/(tabs)/explore.tsx`) and are never sent to or stored by our servers. Google treats data processed only on the device as not collected. Restaurant coordinates on map pins are place data entered by users, not the user's location.

@@ -110,6 +110,7 @@ export default function GroupSettings() {
           </View>
           <ToggleRow label="Admin approval required" hint="Recommended. You approve each person after they enter the code." value={approval} onChange={setApproval} />
           <Button label="Create invite code" icon="key-outline" onPress={createInvite} loading={admin.createInvite.isPending} />
+          <Button label="Invite from contacts" icon="people-outline" variant="secondary" onPress={() => router.push('/invite-contacts')} />
           {newCode ? (
             <Card style={{ gap: spacing.sm, alignItems: 'center' }}>
               <Text variant="caption" color="muted">Shown once. Share it privately.</Text>

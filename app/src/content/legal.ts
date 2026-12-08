@@ -17,7 +17,7 @@ export const legal = {
 - **Diagnostics:** we do not run analytics or crash-reporting tools in the app.
 
 ## What we do not collect
-We do not collect your contacts, advertising identifiers, or background location. We do not sell personal data, show ads, or send chat or review content to analytics providers.
+If you choose "Invite from contacts", the app reads your phone contacts on your device only to let you pick a friend and text them an invite code. Contacts are never uploaded or stored by us. We do not collect advertising identifiers, or background location. We do not sell personal data, show ads, or send chat or review content to analytics providers.
 
 ## Services that receive some data
 - **Supabase** stores your account and content (above).

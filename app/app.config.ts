@@ -40,7 +40,6 @@ const config: ExpoConfig = {
       'android.permission.ACCESS_BACKGROUND_LOCATION',
       'android.permission.ACCESS_FINE_LOCATION', // approximate location is enough for city suggestion and sorting
       'android.permission.RECORD_AUDIO',
-      'android.permission.READ_CONTACTS',
       'com.google.android.gms.permission.AD_ID',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
@@ -81,6 +80,7 @@ const config: ExpoConfig = {
         isIosBackgroundLocationEnabled: false,
       },
     ],
+    ['expo-contacts', { contactsPermission: 'Pick friends from your contacts to text them a ManaBite invite. Contacts stay on your phone and are never uploaded.' }],
     [
       'expo-image-picker',
       {
