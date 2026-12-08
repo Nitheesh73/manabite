@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Alert } from '@/components/ui/Dialog';
 import { IconButton } from '@/components/ui/IconButton';
+import { columnsFor, WIDE_MAX } from '@/lib/responsive';
 import { ScalePressable } from '@/components/ui/Pressable';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/States';
@@ -52,6 +53,9 @@ export default function Explore() {
   const [here, setHere] = useState<LatLng | null>(null);
   const [picker, setPicker] = useState(false);
   const [allCats, setAllCats] = useState(false);
+  const [w, setW] = useState(0);
+  const cols = w ? columnsFor(w - spacing.lg * 2) : 1;
+  const colGap = cols > 1 ? { gap: spacing.md } : undefined;
   const categories = useCategories(group?.id);
   const list = useRestaurants(group?.id, { sort: 'recent', limit: 300 });
   const dishes = useTopDishes(group?.id, { cityId: f.scope === 'city' ? city?.cityId : null, limit: 60 });
@@ -81,6 +85,8 @@ export default function Explore() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
+      {/* Centred at a comfortable width on big screens; results flow into 2-3 columns when they fit. */}
+      <View style={{ flex: 1, width: '100%', maxWidth: WIDE_MAX, alignSelf: 'center' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       <View style={styles.header}>
         <View style={[styles.searchBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Ionicons name="search" size={18} color={colors.textMuted} />
@@ -135,6 +141,9 @@ export default function Explore() {
 
       {list.error ? <ErrorState error={list.error} onRetry={() => list.refetch()} /> : view === 'places' ? (
         <FlatList
+          key={`places-${cols}`}
+          numColumns={cols}
+          columnWrapperStyle={colGap}
           data={data}
           keyExtractor={(x) => x.r.id!}
           contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: 120 }}
@@ -143,14 +152,14 @@ export default function Explore() {
             : <EmptyState emoji="🧭" title="No places match"
                 body={category ? 'Places only show under a category if they were saved with it. Try clearing it first.' : f.scope !== 'all' ? 'Nothing saved here yet. Try a wider area, or add a new place.' : 'Add the first place your friends should try.'}
                 action={category ? { label: 'Clear category', onPress: () => setCategory(null) } : f.scope !== 'all' ? { label: 'Search everywhere', onPress: () => setF({ scope: 'all' }) } : { label: 'Save a place', onPress: () => router.push('/add/restaurant') }} />}
-          renderItem={({ item, index }) => <Rise index={index}><RestaurantCard item={item.r as never} distance={item.km != null && f.sort === 'nearest' ? formatDistance(item.km, unit) : null} /></Rise>}
+          renderItem={({ item, index }) => <Rise index={index} style={cols > 1 ? { flex: 1 / cols } : undefined}><RestaurantCard item={item.r as never} distance={item.km != null && f.sort === 'nearest' ? formatDistance(item.km, unit) : null} /></Rise>}
           initialNumToRender={8}
           windowSize={7}
         />
       ) : (
-        <FlatList data={dishRows} keyExtractor={(d) => d.id!} contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: 120 }}
+        <FlatList key={`dishes-${cols}`} numColumns={cols} columnWrapperStyle={colGap} data={dishRows} keyExtractor={(d) => d.id!} contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: 120 }}
           ListEmptyComponent={dishes.isLoading ? <Skeleton height={84} radius={radii.lg} /> : <EmptyState emoji="🍛" title="No rated dishes yet" body="Rate a dish and it shows up here." />}
-          renderItem={({ item, index }) => <Rise index={index}><DishTile dish={item} /></Rise>} />
+          renderItem={({ item, index }) => <Rise index={index} style={cols > 1 ? { flex: 1 / cols } : undefined}><DishTile dish={item} /></Rise>} />
       )}
 
       <Modal visible={allCats} transparent animationType="slide" onRequestClose={() => setAllCats(false)}>
@@ -165,6 +174,7 @@ export default function Explore() {
         </Pressable>
       </Modal>
       <CityPicker visible={picker} onClose={() => setPicker(false)} allowAll onSelect={(c) => { setCity(c); if (!c) setF({ scope: 'all' }); }} />
+      </View>
     </SafeAreaView>
   );
 }

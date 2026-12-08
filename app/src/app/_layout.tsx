@@ -104,9 +104,9 @@ function Navigator() {
     <>
       {ready ? (
         Platform.OS === 'web' ? (
-          // Wide screens: keep the app phone-width and centred instead of stretching buttons across the window.
+          // Very wide monitors: cap the app and centre it. Pages size themselves inside (see Screen, Grid, the tab rail).
           <View style={{ flex: 1, backgroundColor: colors.surfaceAlt }}>
-            <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center', backgroundColor: colors.background, overflow: 'hidden' }}>
+            <View style={{ flex: 1, width: '100%', maxWidth: 1440, alignSelf: 'center', backgroundColor: colors.background, overflow: 'hidden' }}>
               <AppStack signedIn={signedIn} hasGroup={hasGroup} />
             </View>
           </View>

@@ -10,6 +10,7 @@ import { Rise } from '@/components/motion/Rise';
 import { RestaurantCard } from '@/components/food/RestaurantCard';
 import { Avatar } from '@/components/ui/Avatar';
 import { Chip } from '@/components/ui/Chip';
+import { Grid } from '@/components/ui/Grid';
 import { ScalePressable } from '@/components/ui/Pressable';
 import { Screen } from '@/components/ui/Screen';
 import { IconButton } from '@/components/ui/IconButton';
@@ -33,6 +34,7 @@ import { useDisplayName } from '@/features/profile/name';
 import { pollDeadline } from '@/lib/polls';
 import { usePreferences } from '@/lib/preferences';
 import { rankScore } from '@/lib/ratings';
+import { useResponsive } from '@/lib/responsive';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
 
@@ -81,10 +83,11 @@ export default function Home() {
 
   const quick = (categories.data ?? []).filter((c) => c.group_id === null && QUICK.includes(c.slug));
   const unreadNotifs = useUnreadNotificationCount();
+  const { compact } = useResponsive(); // phones swipe the chip row; bigger web screens wrap it
   const refreshing = recent.isRefetching || top.isRefetching;
 
   return (
-    <Screen padded={false} refreshControl={<RefreshControl refreshing={refreshing} tintColor={accent}
+    <Screen padded={false} wide refreshControl={<RefreshControl refreshing={refreshing} tintColor={accent}
       onRefresh={() => { void recent.refetch(); void top.refetch(); void openPolls.refetch(); }} />}>
       <View style={styles.pad}>
         <Animated.View entering={FadeInDown.duration(350)} style={styles.headerRow}>
@@ -120,7 +123,7 @@ export default function Home() {
 
       <QuickActions />
 
-      {WEB ? (
+      {WEB && !compact ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingHorizontal: spacing.lg }}>
           {quick.map((item) => <Chip key={item.id} label={item.name} emoji={item.emoji} selected={category === item.id} onPress={() => setCategory(category === item.id ? null : item.id)} />)}
         </View>
@@ -143,7 +146,7 @@ export default function Home() {
               <View style={{ gap: spacing.sm }}>
                 <SectionHeader title={`🏡 ${t('home.tasteOfHome')}`} action={{ label: t('home.seeAll'), onPress: () => router.push({ pathname: '/(tabs)/explore', params: { category: tasteCats[0]?.id } }) }} />
                 <Text variant="caption" color="muted">{t('home.tasteOfHomeHint')}</Text>
-                {taste.data.slice(0, 3).map((r, i) => <Rise key={r.id} index={i}><RestaurantCard item={r} /></Rise>)}
+                <Grid>{taste.data.slice(0, 3).map((r, i) => <Rise key={r.id} index={i}><RestaurantCard item={r} /></Rise>)}</Grid>
               </View>
             ) : null}
 
@@ -180,13 +183,13 @@ export default function Home() {
             {wishlistItems.length ? (
               <View style={{ gap: spacing.md }}>
                 <SectionHeader title={`📌 ${t('home.wishlist')}`} />
-                {wishlistItems.slice(0, 3).map((r) => <RestaurantCard key={r.id} item={r} />)}
+                <Grid>{wishlistItems.slice(0, 3).map((r) => <RestaurantCard key={r.id} item={r} />)}</Grid>
               </View>
             ) : null}
 
             <View style={{ gap: spacing.md }}>
               <SectionHeader title={t('home.recentlyAdded')} action={{ label: t('home.seeAll'), onPress: () => router.push('/(tabs)/explore') }} />
-              {recent.data?.slice(0, 5).map((r, i) => <Rise key={r.id} index={i}><RestaurantCard item={r} /></Rise>)}
+              <Grid>{recent.data?.slice(0, 6).map((r, i) => <Rise key={r.id} index={i}><RestaurantCard item={r} /></Rise>)}</Grid>
             </View>
           </>
         )}

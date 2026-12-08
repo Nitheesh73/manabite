@@ -13,12 +13,12 @@ const config: ExpoConfig = {
   owner: 'nitheesh73',
   scheme: variant === 'production' ? 'manabite' : `manabite${suffix.replace('.', '-')}`,
   version: '0.1.0',
-  orientation: 'portrait',
+  orientation: 'default', // rotate freely: landscape phones, folds, tablets
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
   ios: {
     bundleIdentifier: `${BUNDLE_ID}${suffix}`,
-    supportsTablet: false,
+    supportsTablet: true,
     usesAppleSignIn: true,
     config: { usesNonExemptEncryption: false },
     infoPlist: {

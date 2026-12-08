@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, type ColorValue } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { ScalePressable } from '@/components/ui/Pressable';
+import { useResponsive } from '@/lib/responsive';
 import { useUnreadCounts } from '@/features/chat/hooks';
 import { useActiveGroup } from '@/features/groups/hooks';
 import { useAppTheme } from '@/theme/ThemeProvider';
@@ -22,6 +23,8 @@ export default function TabsLayout() {
   const router = useRouter();
   const { group } = useActiveGroup();
   const unread = useUnreadCounts().data?.get(group?.id ?? '') ?? 0;
+  // Phones: bottom tabs. Folds, tablets, landscape and laptops: a side rail (labels beside icons on the widest).
+  const { rail, size } = useResponsive();
 
   return (
     <Tabs
@@ -29,7 +32,12 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: accent,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.tabBar, borderTopColor: colors.border },
+        tabBarPosition: rail ? 'left' : 'bottom',
+        tabBarVariant: rail ? 'material' : 'uikit',
+        tabBarLabelPosition: size === 'expanded' ? 'beside-icon' : 'below-icon',
+        tabBarStyle: rail
+          ? { backgroundColor: colors.tabBar, borderRightColor: colors.border, borderRightWidth: StyleSheet.hairlineWidth, minWidth: size === 'expanded' ? 200 : 88, paddingTop: 12 }
+          : { backgroundColor: colors.tabBar, borderTopColor: colors.border },
         tabBarLabelStyle: { fontFamily: fonts.bodySemi, fontSize: 11 },
         tabBarAllowFontScaling: false,
       }}
@@ -42,9 +50,9 @@ export default function TabsLayout() {
           title: t('tabs.add'),
           tabBarAccessibilityLabel: 'Add a restaurant or dish',
           tabBarButton: () => (
-            <View style={styles.addWrap}>
+            <View style={rail ? styles.addWrapRail : styles.addWrap}>
               <ScalePressable haptic="medium" accessibilityLabel="Add a restaurant or dish" onPress={() => router.push('/add/restaurant')}
-                style={[styles.add, { backgroundColor: accent }, elevation.raised]} testID="tab-add">
+                style={[styles.add, rail && styles.addRail, { backgroundColor: accent }, elevation.raised]} testID="tab-add">
                 <Ionicons name="add" size={32} color={colors.onPrimary} />
               </ScalePressable>
             </View>
@@ -60,5 +68,7 @@ export default function TabsLayout() {
 }
 const styles = StyleSheet.create({
   addWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  addWrapRail: { alignItems: 'center', justifyContent: 'center', paddingVertical: 8 },
+  addRail: { marginTop: 0, width: 52, height: 52, borderRadius: 26 },
   add: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', marginTop: -22 },
 });

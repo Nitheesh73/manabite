@@ -17,14 +17,15 @@ const ACTIONS: { label: string; icon: keyof typeof Ionicons.glyphMap; href: Href
   { id: 'invite', label: 'Invite friends', icon: 'person-add', href: '/settings/group' },
 ];
 
-const COLS = 4;
 
 /** Every action visible at once: a 4-column grid instead of a sideways scroller that hid half of them. */
 export function QuickActions() {
   const router = useRouter();
   const { colors, accent } = useAppTheme();
   const [width, setWidth] = useState(0);
-  const tile = width ? Math.floor((width - spacing.sm * (COLS - 1)) / COLS) : 0;
+  // 4 across on phones; all 7 in one row once there's room (fold, tablet, laptop).
+  const cols = width >= 560 ? ACTIONS.length : 4;
+  const tile = width ? Math.floor((width - 2 - spacing.sm * (cols - 1)) / cols) : 0;
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginHorizontal: spacing.lg }}>
