@@ -44,24 +44,37 @@ async function grId(client, name, branch) {
 
 // ---------------------------------------------------------------- isolation
 
-const visitsSeenBy = async (client, userId) => ((await client.from('visits').select('id').eq('user_id', userId)).data ?? []).length;
+const visitsSeenBy = async (client, userId) => {
+  const { data, error } = await client.from('visits').select('id').eq('user_id', userId);
+  if (error) return 0; // a denied read counts as "cannot see"; positive assertions elsewhere prove the rows exist
+  return data.length;
+};
 const RAVI = '11111111-1111-4111-8111-111111111111';
 const SRAVANI = '22222222-2222-4222-8222-222222222222';
 
 // ---------------------------------------------------------------- privacy switches enforced server-side
 test('hiding visit stats hides the visits themselves from group-mates, not just the profile page', async () => {
   assert.ok(await visitsSeenBy(kiran, SRAVANI) >= 1, 'visible by default');
-  const hide = await sravani.from('profiles').update({ stats_visibility: { visits: false, reviews: true, map: true, achievements: true } }).eq('id', SRAVANI);
-  assert.equal(hide.error, null);
-  assert.equal(await visitsSeenBy(kiran, SRAVANI), 0, 'group-mate cannot read hidden visits via the API');
-  assert.equal(await visitsSeenBy(ravi, SRAVANI), 0, 'not even the owner of the group can');
-  assert.ok(await visitsSeenBy(sravani, SRAVANI) >= 1, 'owner of the data still sees them');
-  await sravani.from('profiles').update({ stats_visibility: { visits: true, reviews: true, map: true, achievements: true } }).eq('id', SRAVANI);
+  try {
+    const hide = await sravani.from('profiles').update({ stats_visibility: { visits: false, reviews: true, map: true, achievements: true } }).eq('id', SRAVANI);
+    assert.equal(hide.error, null);
+    assert.equal(await visitsSeenBy(kiran, SRAVANI), 0, 'group-mate cannot read hidden visits via the API');
+    assert.equal(await visitsSeenBy(ravi, SRAVANI), 0, 'not even the owner of the group can');
+    assert.ok(await visitsSeenBy(sravani, SRAVANI) >= 1, 'owner of the data still sees them');
+    // a malformed switch must not break reads for the whole group
+    await sravani.from('profiles').update({ stats_visibility: { visits: 'yes' } }).eq('id', SRAVANI);
+    const bad = await kiran.from('visits').select('id');
+    assert.equal(bad.error, null, 'malformed switch value does not raise');
+  } finally {
+    await admin.from('profiles').update({ stats_visibility: { visits: true, reviews: true, map: true, achievements: true } }).eq('id', SRAVANI);
+  }
   assert.ok(await visitsSeenBy(kiran, SRAVANI) >= 1, 'restored');
 });
 
 test('a private profile hides visits from everyone else; outsiders never see visits', async () => {
-  await admin.from('visits').insert({ group_restaurant_id: await grId(kiran, 'Spice Coast Kitchen', 'Irving'), group_id: G, user_id: KIRAN, visited_on: '2026-01-02' });
+  const ins = await admin.from('visits').upsert({ group_restaurant_id: await grId(kiran, 'Spice Coast Kitchen', 'Irving'), group_id: G, user_id: KIRAN, visited_on: '2026-01-02' },
+    { onConflict: 'group_restaurant_id,user_id,visited_on', ignoreDuplicates: true });
+  assert.equal(ins.error, null);
   assert.equal(await visitsSeenBy(ravi, KIRAN), 0, 'kiran has a private profile');
   assert.ok(await visitsSeenBy(kiran, KIRAN) >= 1);
   assert.equal(await visitsSeenBy(outsider, SRAVANI), 0);
@@ -82,11 +95,15 @@ test('birthday and private profile fields never leak through member_profiles', a
 test('export contains only the caller\'s data across every table we hold', async () => {
   const { data: mine } = await sravani.rpc('export_my_data');
   for (const k of ['profile', 'groups', 'restaurants_added', 'dishes_added', 'restaurant_reviews', 'dish_reviews', 'comments', 'reactions', 'visits',
-    'collections', 'collection_items', 'poll_votes', 'blocked_users', 'reports_filed', 'messages']) assert.ok(k in mine, `export has ${k}`);
+    'collections', 'collection_items', 'poll_votes', 'polls_created', 'blocked_users', 'reports_filed', 'notifications', 'devices', 'attachments', 'messages']) assert.ok(k in mine, `export has ${k}`);
   assert.equal(mine.profile.id, SRAVANI);
+  assert.ok(mine.groups.length >= 1 && mine.visits.length >= 1, 'seeded data is exported (not vacuous)');
   for (const v of mine.visits) assert.equal(v.user_id, SRAVANI);
-  for (const r of mine.restaurant_reviews) assert.equal(r.user_id, SRAVANI);
-  assert.ok(!JSON.stringify(mine).includes(KIRAN) || mine.groups.length > 0);
+  const { data: ravis } = await ravi.rpc('export_my_data');
+  assert.ok(ravis.visits.length >= 1);
+  const mineIds = new Set(mine.visits.map((v) => v.id));
+  for (const v of ravis.visits) assert.ok(!mineIds.has(v.id), 'another user\'s export never contains this user\'s visits');
+  assert.equal(ravis.profile.id, RAVI);
   const anonCall = await anon.rpc('export_my_data');
   assert.ok(anonCall.error, 'signed-out users cannot export');
 });

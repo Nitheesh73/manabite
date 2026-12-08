@@ -3,13 +3,15 @@
 --    profile is visible to the group AND their stats_visibility.visits switch is on. Owners always see their own.
 --    The "reviews" and "achievements" switches only control what the profile page shows: a review posted to a group is group
 --    content (it feeds the restaurant's group rating), so it stays readable by group members.
--- 2) export_my_data now includes everything we hold about the caller.
+-- 2) export_my_data now includes the caller's data from every user-owned table (see keys below).
 create or replace function public.can_see_member_stat(p_owner uuid, p_key text) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select p_owner = auth.uid() or exists (
+  -- Only answers for yourself or people you share a group with (no probing of strangers), and a malformed
+  -- switch value counts as "visible" instead of raising an error for every row.
+  select p_owner = auth.uid() or (public.shares_group_with(p_owner) and exists (
     select 1 from public.profiles p
     where p.id = p_owner and p.visibility = 'group'
-      and coalesce((p.stats_visibility ->> p_key)::boolean, true));
+      and (case when jsonb_typeof(p.stats_visibility -> p_key) = 'boolean' then (p.stats_visibility ->> p_key)::boolean else true end)));
 $$;
 revoke all on function public.can_see_member_stat(uuid, text) from public, anon;
 grant execute on function public.can_see_member_stat(uuid, text) to authenticated;
@@ -38,6 +40,10 @@ begin
     'poll_votes', (select coalesce(jsonb_agg(to_jsonb(v)), '[]') from public.poll_votes v where v.user_id = v_uid),
     'blocked_users', (select coalesce(jsonb_agg(to_jsonb(b)), '[]') from public.blocked_users b where b.blocker_id = v_uid),
     'reports_filed', (select coalesce(jsonb_agg(to_jsonb(r)), '[]') from public.reports r where r.reporter_id = v_uid),
+    'polls_created', (select coalesce(jsonb_agg(to_jsonb(pl)), '[]') from public.polls pl where pl.created_by = v_uid),
+    'notifications', (select coalesce(jsonb_agg(jsonb_build_object('id', n.id, 'type', n.type, 'created_at', n.created_at, 'read_at', n.read_at)), '[]') from public.notifications n where n.user_id = v_uid),
+    'devices', (select coalesce(jsonb_agg(jsonb_build_object('platform', d.platform, 'created_at', d.created_at)), '[]') from public.device_tokens d where d.user_id = v_uid),
+    'attachments', (select coalesce(jsonb_agg(to_jsonb(a)), '[]') from public.attachments a where a.owner_id = v_uid),
     'messages', (select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'group_id', m.group_id, 'body', m.body, 'created_at', m.created_at)), '[]')
                  from public.messages m where m.sender_id = v_uid and m.deleted_at is null)
   );
