@@ -10,11 +10,11 @@ import { IconButton } from '@/components/ui/IconButton';
 import { EmptyState, LoadingState } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { friendlyError } from '@/lib/errors';
-import { fetchNearby, formatMiles, NEARBY_CUISINES, type NearbyCuisine, type NearbyPlace } from '@/lib/nearby';
-
-const DEFAULT_CUISINE = NEARBY_CUISINES[1]!;
+import { fetchNearby, formatMiles, NearbyError, NEARBY_CUISINES, type NearbyCuisine, type NearbyPlace } from '@/lib/nearby';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
+
+const DEFAULT_CUISINE = NEARBY_CUISINES[1]!;
 
 type Phase = 'ask' | 'denied' | 'loading' | 'ready' | 'error';
 
@@ -33,14 +33,15 @@ export default function Nearby() {
       if (!pos) {
         const perm = await Location.requestForegroundPermissionsAsync();
         if (!perm.granted) { setPhase('denied'); return; }
-        const p = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+        const p = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).catch(() => Location.getLastKnownPositionAsync());
+        if (!p) throw new NearbyError("Couldn't find your location. Turn on location and try again.");
         pos = { lat: p.coords.latitude, lng: p.coords.longitude };
         setHere(pos);
       }
       setPhase('loading');
       setPlaces(await fetchNearby(pos.lat, pos.lng, 5000, c));
       setPhase('ready');
-    } catch (e) { setErr(friendlyError(e)); setPhase('error'); }
+    } catch (e) { setErr(e instanceof NearbyError ? e.message : friendlyError(e)); setPhase('error'); }
   }, []);
 
   useEffect(() => { void Promise.resolve().then(() => search(DEFAULT_CUISINE, null)); }, [search]);

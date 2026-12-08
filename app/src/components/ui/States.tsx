@@ -15,7 +15,7 @@ export function EmptyState({ emoji = '🍽️', title, body, action }: { emoji?:
       {artFor(emoji) ? <Illustration name={artFor(emoji)!} /> : <Text style={styles.emoji} accessibilityElementsHidden importantForAccessibility="no">{emoji}</Text>}
       <Text variant="heading" center>{title}</Text>
       {body ? <Text color="muted" center>{body}</Text> : null}
-      <Text variant="caption" color="muted" center style={{ fontStyle: 'italic' }}>{quip}</Text>
+      <Text variant="caption" color="muted" center style={{ fontStyle: 'italic', paddingHorizontal: 4 }}>{`${quip} `}</Text>
       {action ? <Button label={action.label} onPress={action.onPress} style={{ marginTop: spacing.md }} /> : null}
     </View>
   );

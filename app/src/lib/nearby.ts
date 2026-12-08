@@ -76,6 +76,9 @@ export const ENDPOINTS = [
 ];
 const PER_SERVER_MS = 12000;
 
+/** An error whose message is already safe and friendly to show. */
+export class NearbyError extends Error {}
+
 export async function fetchNearby(lat: number, lng: number, radiusM: number, cuisine: NearbyCuisine, signal?: AbortSignal): Promise<NearbyPlace[]> {
   // Round to ~1 km so repeat taps in the same area reuse results (10 min) instead of hitting the free server.
   const key = `${lat.toFixed(2)},${lng.toFixed(2)},${clampRadius(radiusM)},${cuisine.key}`;
@@ -109,5 +112,5 @@ export async function fetchNearby(lat: number, lng: number, radiusM: number, cui
     }
   }
   if (signal?.aborted) throw new Error('Cancelled');
-  throw new Error(busy ? 'The free map servers are busy. Try again in a minute.' : 'Could not load nearby places.');
+  throw new NearbyError(busy ? 'The free map servers are busy. Try again in a minute.' : 'Could not load nearby places.');
 }
