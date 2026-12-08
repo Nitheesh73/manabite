@@ -16,9 +16,9 @@ export function AchievementsCard({ stats }: { stats: AchievementStats }) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
         {list.map((a) => (
           <View key={a.id} accessible accessibilityLabel={`${a.title}, ${a.earned ? 'earned' : `${a.progress} of ${a.goal}`}`}
-            style={{ opacity: a.earned ? 1 : 0.35, alignItems: 'center', width: 72, gap: 2 }}>
+            style={{ opacity: a.earned ? 1 : 0.35, alignItems: 'center', width: '22%', gap: 2 }}>
             <Text style={{ fontSize: 28 }}>{a.emoji}</Text>
-            <Text variant="caption" style={{ textAlign: 'center' }} numberOfLines={2}>{a.title}</Text>
+            <Text variant="caption" style={{ textAlign: 'center' }} numberOfLines={a.title.includes(' ') ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.75}>{a.title}</Text>
           </View>
         ))}
       </View>

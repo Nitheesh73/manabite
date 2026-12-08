@@ -120,6 +120,14 @@ export default function Chat() {
   const chrono = useMemo(() => [...items].reverse(), [items]);
   const listRef = useRef<FlatList<ChatItem>>(null);
   const loadingOlder = useRef(false);
+  // Follow new content only while the reader is at the bottom, and not until the first jump to the
+  // latest message has happened (otherwise onStartReached fires at offset 0 on open and the list
+  // stays parked mid-history while shared cards load in).
+  const atBottom = useRef(true);
+  const opened = useRef(false);
+  const toEnd = useCallback(() => {
+    requestAnimationFrame(() => { listRef.current?.scrollToEnd({ animated: false }); opened.current = true; });
+  }, []);
 
   const mentionQuery = text.match(/@([\p{L}\p{N}_.]*)$/u)?.[1]?.toLowerCase();
   const suggestions = mentionQuery != null ? mentionable.filter((m) => (m.username ?? m.display_name ?? '').toLowerCase().startsWith(mentionQuery)).slice(0, 5) : [];
@@ -146,10 +154,12 @@ export default function Chat() {
           data={chrono}
           keyExtractor={(i) => i.key}
           contentContainerStyle={{ paddingVertical: spacing.md }}
-          onStartReached={() => { if (messages.hasNextPage && !messages.isFetchingNextPage) { loadingOlder.current = true; void messages.fetchNextPage(); } }}
+          onStartReached={() => { if (opened.current && messages.hasNextPage && !messages.isFetchingNextPage) { loadingOlder.current = true; void messages.fetchNextPage(); } }}
           onStartReachedThreshold={0.4}
           maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
-          onContentSizeChange={() => { if (loadingOlder.current) { loadingOlder.current = false; return; } listRef.current?.scrollToEnd({ animated: false }); }}
+          onScroll={(e) => { const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent; atBottom.current = contentSize.height - contentOffset.y - layoutMeasurement.height < 120; }}
+          scrollEventThrottle={100}
+          onContentSizeChange={() => { if (loadingOlder.current) { loadingOlder.current = false; return; } if (!opened.current || atBottom.current) toEnd(); }}
           ListHeaderComponent={messages.isFetchingNextPage ? <ActivityIndicator style={{ margin: spacing.md }} /> : undefined}
           ListEmptyComponent={<EmptyState emoji="👋" title="Say hi to the group!" body="Share a place, ask Em Tindam?, or drop a food photo." />}
           renderItem={({ item, index }) => {

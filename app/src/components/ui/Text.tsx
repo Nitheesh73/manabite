@@ -1,4 +1,4 @@
-import { Text as RNText, type TextProps } from 'react-native';
+import { Text as RNText, StyleSheet, type TextProps } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { fonts, typography, type TypographyVariant } from '@/theme/tokens';
 
@@ -19,11 +19,15 @@ export function Text({ variant = 'body', color = 'text', center, style, children
     danger: colors.danger, success: colors.success, onPrimary: colors.onPrimary }[color];
   const isTelugu = typeof children === 'string' && TELUGU.test(children);
   const bold = /Bold|Semi/.test(t.fontFamily);
+  // A style that enlarges fontSize without its own lineHeight would inherit the variant's smaller
+  // lineHeight and clip glyphs (big emoji were cut in half on Android). Give it room.
+  const flat = StyleSheet.flatten(style);
+  const fit = flat?.fontSize && flat.lineHeight == null && flat.fontSize > t.fontSize ? { lineHeight: Math.round(flat.fontSize * 1.25) } : null;
   return (
     <RNText
       maxFontSizeMultiplier={1.6}
       style={[t, { color: c }, isTelugu && { fontFamily: bold ? fonts.teluguBold : fonts.telugu, lineHeight: t.lineHeight * 1.25 },
-        center && { textAlign: 'center' }, style]}
+        center && { textAlign: 'center' }, style, fit]}
       {...rest}
     >
       {children}
