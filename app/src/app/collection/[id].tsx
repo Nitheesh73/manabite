@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { Alert } from '@/components/ui/Dialog';
 import { DishTile } from '@/components/food/DishTile';
 import { RestaurantCard } from '@/components/food/RestaurantCard';
 import { Button } from '@/components/ui/Button';

@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { radii, spacing } from '@/theme/tokens';
+import { fonts, radii, spacing } from '@/theme/tokens';
 import { ScalePressable } from './Pressable';
 import { Text } from './Text';
 
@@ -14,9 +14,9 @@ export function Chip({ label, emoji, selected, onPress, testID }: { label: strin
       accessibilityRole={onPress ? 'togglebutton' : 'text'}
       accessibilityState={{ selected: !!selected }}
       accessibilityLabel={label}
-      style={[styles.chip, { backgroundColor: selected ? accent : colors.surface, borderColor: selected ? accent : colors.border }]}
+      style={[styles.chip, { backgroundColor: selected ? `${accent}26` : colors.surface, borderColor: selected ? accent : colors.border }]}
     >
-      <Text variant="caption" style={{ color: selected ? colors.onPrimary : colors.text }}>
+      <Text variant="caption" style={{ color: colors.text, fontFamily: selected ? fonts.bodySemi : fonts.bodyMedium }}>
         {emoji ? `${emoji} ` : ''}{label}
       </Text>
     </ScalePressable>

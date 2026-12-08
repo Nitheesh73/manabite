@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { Alert } from '@/components/ui/Dialog';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { AVATAR_PRESETS, type AvatarPreset } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';

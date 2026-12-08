@@ -15,7 +15,7 @@ export const palette = {
 
 export type AccentKey = 'chili' | 'turmeric' | 'curry_leaf' | 'tamarind' | 'mango' | 'cardamom' | 'plum' | 'ocean';
 export const accents: Record<AccentKey, string> = {
-  chili: palette.chili[500],
+  chili: '#C93A25',
   turmeric: palette.turmeric[600],
   curry_leaf: palette.curry[500],
   tamarind: palette.tamarind,
@@ -49,15 +49,15 @@ export interface ColorScheme {
 
 // Text/background pairs chosen for WCAG AA (4.5:1) on body text.
 export const light: ColorScheme = {
-  background: palette.ivory[100],
-  surface: palette.ivory[50],
-  surfaceAlt: palette.ivory[200],
+  background: '#FFF8F0',
+  surface: '#FFFFFF',
+  surfaceAlt: '#F6EBDC',
   elevated: '#FFFFFF',
   border: palette.ivory[300],
-  text: palette.charcoal[900],
-  textMuted: palette.charcoal[500],
+  text: '#202020',
+  textMuted: '#6B645C',
   textInverse: palette.ivory[50],
-  primary: palette.chili[600],
+  primary: '#C93A25',
   primaryPressed: palette.chili[700],
   onPrimary: '#FFFFFF',
   secondary: palette.curry[600],
@@ -67,29 +67,29 @@ export const light: ColorScheme = {
   star: palette.turmeric[500],
   overlay: 'rgba(23,18,15,0.45)',
   skeleton: palette.ivory[200],
-  tabBar: palette.ivory[50],
+  tabBar: '#FFFFFF',
 };
 
 export const dark: ColorScheme = {
-  background: palette.charcoal[950],
-  surface: palette.charcoal[900],
-  surfaceAlt: palette.charcoal[800],
-  elevated: palette.charcoal[800],
-  border: palette.charcoal[700],
-  text: palette.ivory[100],
-  textMuted: palette.charcoal[300],
+  background: '#121212',
+  surface: '#1E1E1E',
+  surfaceAlt: '#2A2826',
+  elevated: '#262423',
+  border: '#3A3735',
+  text: '#F8F5EF',
+  textMuted: '#B0ABA5',
   textInverse: palette.charcoal[900],
-  primary: palette.chili[300],
-  primaryPressed: palette.chili[100],
-  onPrimary: palette.charcoal[950],
+  primary: '#E94F37',
+  primaryPressed: palette.chili[300],
+  onPrimary: '#121212',
   secondary: palette.curry[300],
   success: palette.curry[300],
   warning: palette.turmeric[300],
-  danger: palette.chili[300],
-  star: palette.turmeric[300],
+  danger: '#FF6B57',
+  star: '#F6C453',
   overlay: 'rgba(0,0,0,0.6)',
-  skeleton: palette.charcoal[800],
-  tabBar: palette.charcoal[900],
+  skeleton: '#2A2826',
+  tabBar: '#1E1E1E',
 };
 
 export const spacing = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 48 } as const;

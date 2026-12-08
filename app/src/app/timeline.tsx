@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, SectionList, StyleSheet, View } from 'react-native';
+import { SectionList, StyleSheet, View } from 'react-native';
+import { Alert } from '@/components/ui/Dialog';
 import { Chip } from '@/components/ui/Chip';
 import { ScalePressable } from '@/components/ui/Pressable';
 import { Screen } from '@/components/ui/Screen';

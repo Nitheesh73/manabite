@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { Alert } from '@/components/ui/Dialog';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Logo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/Button';

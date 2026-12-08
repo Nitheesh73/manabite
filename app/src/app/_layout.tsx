@@ -23,6 +23,7 @@ import { useMyProfile } from '@/features/profile/hooks';
 import { env } from '@/lib/env';
 import { usePreferences } from '@/lib/preferences';
 import { queryClient } from '@/lib/query';
+import { DialogHost } from '@/components/ui/Dialog';
 import { AppThemeProvider, useAppTheme } from '@/theme/ThemeProvider';
 import type { AccentKey } from '@/theme/tokens';
 
@@ -129,6 +130,7 @@ function Navigator() {
         <Stack.Screen name="auth/callback" />
         <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
       </Stack>
+      <DialogHost />
     </>
   );
 }

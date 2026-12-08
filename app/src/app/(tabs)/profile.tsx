@@ -1,7 +1,8 @@
 import { AchievementsCard } from '@/components/profile/Achievements';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { Alert } from '@/components/ui/Dialog';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { StatsGrid } from '@/components/profile/StatsGrid';
 import { UsTileMap } from '@/components/profile/UsTileMap';
