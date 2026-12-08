@@ -4,6 +4,7 @@ Release gates and evidence: RELEASE_READINESS.md. Not production-ready. Migratio
 - Maestro 02-06 pass on the emulator (signed-in account, "Maestro Test" group). 01 and 07 need a throwaway account (codes can't reach @example.com). Flow fixes: hideKeyboard + scroll to buttons, pick a city, regex for emoji-prefixed text.
 - Frame stats (gfxinfo, 12 swipes): Home 12.7% janky p90 28 ms, Explore 12.8% p90 24 ms; emulator baseline (system Settings) 7.6% p90 27 ms. Intro incl. cold start 17% p90 65 ms.
 - Intro v2 (3.6 s after JS loads): glow, Bittu bowl squash-bounce, 11 ingredients, toss, blink/blush, curry-leaf steam, letter-by-letter wordmark + star, tagline. Tap to skip; off with reduced motion.
+- Fun corner (build 530bf405 from main @ 7a69fb7): all 6 screens open with no JS errors; Bill Settle math, Movie snacks and Amma's Kitchen match checked by hand. Eat near me shows the friendly "servers busy" error: at test time every public Overpass server was down (502/504, private.coffee returning a DB error page), not an app bug.
 - Rise: staggered card entrance (first 8) on Home/Explore. Eat near me: Overpass fallback servers (overpass-api.de timed out), friendly location/server errors. Italic empty-state quip was clipped on Android.
 ## Emulator check (2026-12-08 night, Windows PC, AVD Medium_Phone_API_37.0)
 - EAS preview build installs and runs without Metro; no JS errors or crashes in logcat. Cold start 3.3 s, 129 MB PSS (host RAM nearly exhausted).
