@@ -10,7 +10,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { useCreateGroup, usePendingJoinRequests, useRedeemInvite } from '@/features/groups/hooks';
+import { useCreateGroup, usePendingJoinRequests } from '@/features/groups/hooks';
 import { useMyProfile, useUpdateProfile } from '@/features/profile/hooks';
 import { isPlaceholderName } from '@/features/profile/name';
 import { friendlyError } from '@/lib/errors';
@@ -21,11 +21,9 @@ export default function Onboarding() {
   const { signOut } = useAuth();
   const profile = useMyProfile();
   const updateProfile = useUpdateProfile();
-  const redeem = useRedeemInvite();
   const create = useCreateGroup();
   const pending = usePendingJoinRequests();
   const [name, setName] = useState('');
-  const [code, setCode] = useState('');
   const [groupName, setGroupName] = useState('');
   const { session } = useAuth();
   const stored = isPlaceholderName(profile.data?.display_name, session?.user.email) ? '' : profile.data?.display_name ?? '';
@@ -34,17 +32,6 @@ export default function Onboarding() {
 
   const saveName = async () => {
     if (displayName.trim() && displayName.trim() !== profile.data?.display_name) await updateProfile.mutateAsync({ display_name: displayName.trim() });
-  };
-
-  const join = async () => {
-    try {
-      await saveName();
-      const r = await redeem.mutateAsync(code);
-      if (r.status === 'pending') Alert.alert('Request sent', `An admin of ${r.group_name} needs to approve you. We'll let you in as soon as they do.`);
-      void pending.refetch();
-    } catch (e) {
-      Alert.alert("Couldn't join", friendlyError(e));
-    }
   };
 
   const createGroup = async () => {
@@ -78,7 +65,7 @@ export default function Onboarding() {
       <Card style={{ gap: spacing.md }}>
         <TextField label={t('onb.callMe')} value={displayName} onChangeText={setName} maxLength={50} autoComplete="name" placeholder="Your name" />
         <Button label="Start exploring" icon="arrow-forward" onPress={startSolo} loading={create.isPending} disabled={!nameOk} testID="start-solo" />
-        <Text variant="caption" color="muted" center>No invite needed. Save your own spots now and join your friends&apos; group whenever they send a code.</Text>
+        <Text variant="caption" color="muted" center>No invite needed. Save your own spots now and join your friends&apos; group later from Profile → Group.</Text>
       </Card>
 
       {pending.data?.length ? (
@@ -88,13 +75,6 @@ export default function Onboarding() {
           <Button label={t('onb.checkAgain')} variant="secondary" icon="refresh" onPress={() => pending.refetch()} />
         </Card>
       ) : null}
-
-      <Card style={{ gap: spacing.md }}>
-        <Text variant="heading">{t('onb.joinFriends')} <Text color="muted">(optional)</Text></Text>
-        <TextField label={t('onb.inviteCode')} placeholder="e.g. 7KQ2-MXP9-RT" autoCapitalize="characters" autoCorrect={false} value={code}
-          onChangeText={setCode} testID="invite-code" />
-        <Button label={t('onb.joinGroup')} icon="people" onPress={join} loading={redeem.isPending} disabled={code.replace(/\W/g, '').length < 8 || !nameOk} />
-      </Card>
 
       <Card style={{ gap: spacing.md }}>
         <Text variant="heading">{t('onb.startNew')} <Text color="muted">(optional)</Text></Text>

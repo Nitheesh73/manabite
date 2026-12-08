@@ -103,7 +103,7 @@ export const en = {
     verify: 'Verify',
   },
   onb: {
-    choose: 'Got an invite code from a friend? Enter it below. Starting the group yourself? Scroll down and tap “Create group”: you become its admin and can invite friends.',
+    choose: 'Tell us your name and start saving your favourite spots. You can start a group for friends below, or join theirs later.',
     welcome: 'Welcome to ManaBite',
     welcomeBody: "Your group's food memories live here, private to your friends.",
     callMe: 'What should friends call you?',

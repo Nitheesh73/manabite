@@ -78,7 +78,7 @@ export default function Welcome() {
         {social.google ? <Button label={t('auth.google')} icon="logo-google" variant="secondary" loading={busy === 'google'} onPress={() => run('google', () => signInWithOAuthBrowser('google'))} /> : null}
       </View>
       <Text variant="caption" color="muted" center>
-        ManaBite is invite-only. Signing in doesn't give access to any group until a friend invites you.
+        Groups are private. Your friends' groups and chats stay hidden until they invite you.
       </Text>
       <View style={styles.links}>
         <Button label={t('auth.privacy')} variant="ghost" size="sm" onPress={() => router.push('/legal/privacy')} />
