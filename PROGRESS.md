@@ -1,5 +1,9 @@
 # Progress (checkpoint 2026-12-08, evening)
 Release gates and evidence: RELEASE_READINESS.md. Not production-ready. Migration 10 (privacy enforcement) must be pushed: `npx supabase db push --remote`.
+## Emulator check (2026-12-08 night, Windows PC, AVD Medium_Phone_API_37.0)
+- EAS preview build installs and runs without Metro; no JS errors or crashes in logcat. Cold start 3.3 s, 129 MB PSS (host RAM nearly exhausted).
+- Klipy key present in EAS preview env and in the bundle. Bundle has no service-role/secret key (the `sb_secret_` string is a supabase-js literal).
+- Fixed on device: chat opens at latest message, Android keyboard covered chat box/forms (edge-to-edge; lib/useKeyboardInset.ts), clipped big emoji, badge names breaking mid-word. Added salad-bowl launch intro (components/motion/SaladIntro.tsx), real splash icon, FoodArt placeholders instead of emoji.
 ## V2 (2026-12-08, from S25 testing; none of it run on a device yet)
 - Fixes: maps short-link/share-text import (lib/mapsLink.ts), safe-area on restaurant/dish pages, pluralization, display name never the email prefix (NamePrompt, onboarding requires name), review avatar initial, chat list no longer inverted (mirrored text on Android), Explore empty-state clears category.
 - Design: tokens per V2 brief (contrast checked), tinted selected chips, themed Alert/toast (components/ui/Dialog.tsx; Alert is a drop-in), mascot, quick actions, empty-city Home state.
