@@ -44,7 +44,7 @@ export function RestaurantCard({ item, variant = 'row', distance }: { item: Card
         <Text variant="caption" color="muted" numberOfLines={1}>{[place, meta].filter(Boolean).join(' · ')}</Text>
         <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
           <RatingBadge avg={item.avg_overall} count={item.review_count} kind="restaurant" compact />
-          {item.dish_count ? <Text variant="caption" color="muted">{item.dish_count} dishes</Text> : null}
+          {item.dish_count ? <Text variant="caption" color="muted">{item.dish_count} {item.dish_count === 1 ? 'dish' : 'dishes'}</Text> : null}
         </View>
       </View>
     </ScalePressable>

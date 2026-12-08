@@ -3,6 +3,7 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { notificationRoute, type AppNotification } from '@/lib/notifications';
 import { subscribeShared } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
@@ -65,10 +66,11 @@ export function usePushLifecycle() {
   const router = useRouter();
   useEffect(() => { void ensureAndroidChannel().catch(() => {}); }, []);
   useEffect(() => {
-    if (!userId || !Device.isDevice) return;
+    if (!userId || !Device.isDevice || Platform.OS === 'web') return;
     void Notifications.getPermissionsAsync().then(({ status }) => { if (status === 'granted') void enablePush().catch(() => {}); });
   }, [userId]);
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     const open = (data: unknown) => {
       const d = (data ?? {}) as { type?: string; payload?: Record<string, unknown> };
       const route = d.type ? notificationRoute({ type: d.type, payload: (d.payload ?? {}) as never }) : null;

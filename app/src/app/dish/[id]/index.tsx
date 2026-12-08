@@ -67,10 +67,10 @@ export default function DishDetail() {
           <IconButton icon="share-outline" label="Create a share card" onPress={() => setShareOpen(true)} filled />
         </SafeAreaView>
       </View>
-      <View style={styles.body}>
+      <View style={[styles.body, { backgroundColor: colors.background }]}>
         <View style={{ gap: spacing.xs }}>
           <Text variant="title" accessibilityRole="header">{d.name}</Text>
-          <Button label={`${d.restaurant_name}${d.branch_name ? ` · ${d.branch_name}` : ''} · ${d.city_name}`} variant="ghost" size="sm" icon="restaurant-outline"
+          <Button label={[d.restaurant_name, d.branch_name, d.city_name].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ')} variant="ghost" size="sm" icon="restaurant-outline"
             style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => router.push({ pathname: '/restaurant/[id]', params: { id: d.group_restaurant_id! } })} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
             {d.price_cents != null ? <Text color="muted">{formatMoney(d.price_cents, d.currency ?? 'USD')}</Text> : null}

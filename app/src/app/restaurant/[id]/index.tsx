@@ -131,7 +131,7 @@ export default function RestaurantDetail() {
         </SafeAreaView>
       </View>
 
-      <Animated.View entering={FadeInUp.duration(300)} style={styles.body}>
+      <Animated.View entering={FadeInUp.duration(300)} style={[styles.body, { backgroundColor: colors.background }]}>
         <View style={{ gap: spacing.xs }}>
           <Text variant="title" accessibilityRole="header">{title}</Text>
           <Text color="muted">{[place, priceLabel(d.price_level)].filter(Boolean).join(' · ')}</Text>
