@@ -13,15 +13,26 @@ const SYNONYMS: Record<string, string[]> = {
 
 function tokens(s: string): string[] { return normalizeForSearch(s).split(/[^a-z0-9]+/).filter((t) => t.length > 1); }
 
+/** "biry" matches "biryani": typed words count as prefixes, so results show while typing. */
+const prefixOf = (typed: string, word: string) => typed.length >= 2 && word.startsWith(typed);
+
 export function matchAmmaDish(query: string, dishes: MatchDish[], limit = 5): { dish: MatchDish; score: number }[] {
   const q = tokens(query);
   if (!q.length) return [];
   const expanded = new Set(q);
-  for (const t of q) for (const [k, v] of Object.entries(SYNONYMS)) if (k === t || v.includes(t)) { expanded.add(k); v.forEach((x) => expanded.add(x)); }
+  for (const t of q) {
+    for (const [k, v] of Object.entries(SYNONYMS)) {
+      if (prefixOf(t, k) || v.some((x) => x.split(' ').some((w) => prefixOf(t, w)))) { expanded.add(k); v.forEach((x) => x.split(' ').forEach((w) => expanded.add(w))); }
+    }
+  }
   const scored = dishes.map((dish) => {
     const dt = tokens(dish.name);
     let score = 0;
-    for (const t of dt) { if (q.includes(t)) score += 3; else if (expanded.has(t)) score += 2; }
+    for (const t of dt) {
+      if (q.includes(t)) score += 3;
+      else if (q.some((x) => prefixOf(x, t))) score += 2.5;
+      else if (expanded.has(t)) score += 2;
+    }
     if (!score) return { dish, score: 0 };
     score += (dish.avg_taste ?? 0) / 2 + Math.min(dish.review_count ?? 0, 5) / 5 + (dish.reminds_of_home ? 1 : 0);
     return { dish, score };
@@ -93,10 +104,34 @@ const VIBES: { re: RegExp; p: MoviePairing }[] = [
   { re: /comfort|chill|rain|lazy|cartoon|old/i, p: { vibe: 'Cozy and lazy', snacks: ['Maggi with veggies', 'Pakoda', 'Ginger chai'], line: 'Lazy day ki, light and crispy plan!', cuisineHint: 'indian' } },
 ];
 
+export const MOVIE_MOODS = ['mass', 'comedy', 'family', 'romance', 'horror', 'thriller', 'lazy', 'rainy day'];
+
 export function moviePairing(mood: string): MoviePairing {
-  const m = VIBES.find((v) => v.re.test(mood));
+  const words = normalizeForSearch(mood).split(/[^a-z0-9]+/).filter((w) => w.length >= 2);
+  // Whole words first, then half-typed ones ("com" -> comedy).
+  const m = VIBES.find((v) => v.re.test(mood))
+    ?? VIBES.find((v) => v.re.source.split('|').some((k) => words.some((w) => k.startsWith(w))));
   return m?.p ?? { vibe: 'Any film, any time', snacks: ['Popcorn', 'Mixture', 'Cold drink'], line: 'Movie edaina, snacks matram must!', cuisineHint: 'indian' };
 }
+
+/** Autocomplete for a free-text box: options whose words start with what was typed (or contain it, after 3 letters). */
+export function suggest(query: string, options: string[], limit = 6): string[] {
+  const q = normalizeForSearch(query).trim();
+  if (q.length < 1) return [];
+  const seen = new Set<string>();
+  const starts: string[] = [];
+  const contains: string[] = [];
+  for (const o of options) {
+    const n = normalizeForSearch(o);
+    if (!n || n === q || seen.has(n)) continue;
+    seen.add(n);
+    if (n.startsWith(q) || n.split(/\s+/).some((w) => w.startsWith(q))) starts.push(o);
+    else if (q.length >= 3 && n.includes(q)) contains.push(o);
+  }
+  return [...starts, ...contains].slice(0, limit);
+}
+
+export const HOME_DISHES = Object.keys(SYNONYMS).concat(['gongura pachadi', 'pulihora', 'pesarattu upma', 'ulavacharu', 'bobbatlu', 'ariselu', 'chicken fry', 'mutton curry', 'tomato pappu', 'curd rice']);
 
 // ---- 5. Bill Settle ----------------------------------------------------------
 export interface Payer { name: string; paid: number }

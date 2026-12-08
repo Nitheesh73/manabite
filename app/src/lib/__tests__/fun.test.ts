@@ -1,4 +1,4 @@
-import { buildPassport, matchAmmaDish, moviePairing, oweLine, passportTitle, pickContenders, splitBill, weekKey } from '../fun';
+import { buildPassport, matchAmmaDish, moviePairing, oweLine, passportTitle, pickContenders, splitBill, suggest, weekKey } from '../fun';
 
 const dish = (id: string, name: string, taste = 4, rc = 2) => ({ id, name, restaurant_name: 'R' + id, avg_taste: taste, review_count: rc, group_restaurant_id: 'g' + id });
 
@@ -63,5 +63,22 @@ describe('Bill settle', () => {
   it('handles empty and formats line', () => {
     expect(splitBill([]).total).toBe(0);
     expect(oweLine('Ravi', 12.5)).toContain('$12.50');
+  });
+});
+
+describe('type-ahead', () => {
+  const d = (id: string, name: string) => ({ id, name, restaurant_name: 'R', avg_taste: 4, review_count: 1, group_restaurant_id: 'g' + id });
+  it('matches half-typed dish names', () => {
+    expect(matchAmmaDish('biry', [d('1', 'Chicken Biryani'), d('2', 'Masala Dosa')]).map((r) => r.dish.id)).toEqual(['1']);
+    expect(matchAmmaDish('pesa', [d('1', 'Plain Dosa'), d('2', 'Idli')]).map((r) => r.dish.id)).toEqual(['1']);
+  });
+  it('picks a movie vibe from a partial word', () => {
+    expect(moviePairing('com').vibe).toBe('Laugh riot');
+    expect(moviePairing('hor').vibe).toBe('Edge of the seat');
+  });
+  it('suggests options starting with the typed letters first', () => {
+    expect(suggest('bi', ['Chicken Biryani', 'Bisi bele bath', 'Gobi 65'])).toEqual(['Chicken Biryani', 'Bisi bele bath']);
+    expect(suggest('ryan', ['Chicken Biryani'])).toEqual(['Chicken Biryani']);
+    expect(suggest('', ['x'])).toEqual([]);
   });
 });

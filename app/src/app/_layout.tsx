@@ -7,7 +7,7 @@ import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import i18n from '@/i18n';
@@ -98,7 +98,16 @@ function Navigator() {
   const hasGroup = !!group;
   return (
     <>
-      {ready ? <AppStack signedIn={signedIn} hasGroup={hasGroup} /> : <View style={{ flex: 1, backgroundColor: colors.background }}>{introDone ? <LoadingState /> : null}</View>}
+      {ready ? (
+        Platform.OS === 'web' ? (
+          // Wide screens: keep the app phone-width and centred instead of stretching buttons across the window.
+          <View style={{ flex: 1, backgroundColor: colors.surfaceAlt }}>
+            <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center', backgroundColor: colors.background, overflow: 'hidden' }}>
+              <AppStack signedIn={signedIn} hasGroup={hasGroup} />
+            </View>
+          </View>
+        ) : <AppStack signedIn={signedIn} hasGroup={hasGroup} />
+      ) : <View style={{ flex: 1, backgroundColor: colors.background }}>{introDone ? <LoadingState /> : null}</View>}
       {introDone ? null : <SaladIntro ready={ready} onDone={finishIntro} />}
     </>
   );

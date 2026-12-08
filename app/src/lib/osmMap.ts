@@ -18,7 +18,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribu
 var b=[];pts.forEach(function(p){
   var mk=L.circleMarker([p.lat,p.lng],{radius:10,color:'#fff',weight:2,fillColor:accent,fillOpacity:1}).addTo(map);
   mk.bindTooltip(p.name);
-  mk.on('click',function(){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({id:p.id}))});
+  mk.on('click',function(){var m=JSON.stringify({id:p.id});if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(m)}else if(window.parent!==window){window.parent.postMessage(m,'*')}});
   b.push([p.lat,p.lng]);});
 if(b.length){map.fitBounds(b,{padding:[40,40],maxZoom:15})}else{map.setView([39.5,-98.35],4)}
 </script></body></html>`;

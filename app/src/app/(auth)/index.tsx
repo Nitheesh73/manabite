@@ -13,6 +13,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { Logo } from '@/components/brand/Logo';
+import { useAuthProviders } from '@/features/auth/providers';
 import { sendEmailCode, signInWithAppleNative, signInWithOAuthBrowser } from '@/features/auth/signIn';
 import { friendlyError } from '@/lib/errors';
 import { useAppTheme } from '@/theme/ThemeProvider';
@@ -25,6 +26,7 @@ export default function Welcome() {
   const router = useRouter();
   const { colors, scheme } = useAppTheme();
   const [busy, setBusy] = useState<null | 'email' | 'google' | 'apple'>(null);
+  const social = useAuthProviders();
   const { control, handleSubmit, formState } = useForm({ resolver: zodResolver(schema), defaultValues: { email: '' } });
 
   const run = async (kind: 'google' | 'apple', fn: () => Promise<unknown>) => {
@@ -64,8 +66,8 @@ export default function Welcome() {
             error={formState.errors.email?.message} returnKeyType="send" onSubmitEditing={() => onEmail()} testID="email-input" />
         )} />
         <Button label={t('auth.emailMe')} icon="mail" onPress={() => onEmail()} loading={busy === 'email'} testID="email-submit" />
-        <View style={styles.divider}><View style={[styles.line, { backgroundColor: colors.border }]} /><Text variant="caption" color="muted">or</Text><View style={[styles.line, { backgroundColor: colors.border }]} /></View>
-        {Platform.OS === 'ios' ? (
+        {social.apple || social.google ? <View style={styles.divider}><View style={[styles.line, { backgroundColor: colors.border }]} /><Text variant="caption" color="muted">or</Text><View style={[styles.line, { backgroundColor: colors.border }]} /></View> : null}
+        {!social.apple ? null : Platform.OS === 'ios' ? (
           <AppleAuthentication.AppleAuthenticationButton
             buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
             buttonStyle={scheme === 'dark' ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
@@ -73,7 +75,7 @@ export default function Welcome() {
         ) : (
           <Button label={t('auth.apple')} icon="logo-apple" variant="secondary" loading={busy === 'apple'} onPress={() => run('apple', () => signInWithOAuthBrowser('apple'))} />
         )}
-        <Button label={t('auth.google')} icon="logo-google" variant="secondary" loading={busy === 'google'} onPress={() => run('google', () => signInWithOAuthBrowser('google'))} />
+        {social.google ? <Button label={t('auth.google')} icon="logo-google" variant="secondary" loading={busy === 'google'} onPress={() => run('google', () => signInWithOAuthBrowser('google'))} /> : null}
       </View>
       <Text variant="caption" color="muted" center>
         ManaBite is invite-only. Signing in doesn't give access to any group until a friend invites you.

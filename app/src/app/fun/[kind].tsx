@@ -8,6 +8,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { ScalePressable } from '@/components/ui/Pressable';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { Suggestions } from '@/components/ui/Suggestions';
 import { TextField } from '@/components/ui/TextField';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useActiveGroup } from '@/features/groups/hooks';
@@ -16,7 +17,7 @@ import { useCategories, useRestaurants, useTopDishes } from '@/features/restaura
 import { useVisits } from '@/features/visits/hooks';
 import { celebrate } from '@/lib/celebrate';
 import { friendlyError } from '@/lib/errors';
-import { buildPassport, matchAmmaDish, moviePairing, oweLine, passportTitle, pickContenders, splitBill, US_STATES, weekKey } from '@/lib/fun';
+import { buildPassport, HOME_DISHES, matchAmmaDish, MOVIE_MOODS, moviePairing, oweLine, passportTitle, pickContenders, splitBill, suggest, US_STATES, weekKey } from '@/lib/fun';
 import { spacing } from '@/theme/tokens';
 
 const TITLES: Record<string, string> = { amma: "Amma's Kitchen Match", battle: 'Biryani Battle', passport: 'Food Passport', movie: 'Movie-night snacks', bill: 'Bill Settle' };
@@ -41,10 +42,12 @@ function Amma() {
   const dishes = useTopDishes(group?.id, { limit: 300 });
   const [q, setQ] = useState('');
   const results = useMemo(() => matchAmmaDish(q, (dishes.data ?? []).map((d) => ({ id: d.id, name: d.name, restaurant_name: d.restaurant_name, avg_taste: d.avg_taste, review_count: d.review_count, group_restaurant_id: d.group_restaurant_id, reminds_of_home: d.reminds_of_home }))), [q, dishes.data]);
+  const hints = useMemo(() => suggest(q, [...HOME_DISHES, ...(dishes.data ?? []).map((d) => d.name)]), [q, dishes.data]);
   return (
     <>
       <Text color="muted">What does Amma make that you miss? Type the dish (pesarattu, pulihora, gongura...) and we will look through what your friends have rated.</Text>
-      <TextField label="Home dish" value={q} onChangeText={setQ} placeholder="e.g. pesarattu upma" />
+      <TextField label="Home dish" value={q} onChangeText={setQ} placeholder="e.g. pesarattu upma" autoCorrect={false} />
+      <Suggestions items={hints} onPick={setQ} emoji="🍲" />
       {q.trim() && !results.length ? <Text color="muted">No close match yet. Be the first to add one: nothing beats Amma, but we can try!</Text> : null}
       {results.map(({ dish }) => (
         <ScalePressable key={dish.id} accessibilityLabel={`${dish.name} at ${dish.restaurant_name}`} onPress={() => router.push({ pathname: '/restaurant/[id]', params: { id: dish.group_restaurant_id } })}>
@@ -138,7 +141,8 @@ function Movie() {
   return (
     <>
       <Text color="muted">Type the movie or the mood: mass, comedy, family, horror, lazy...</Text>
-      <TextField label="Movie or mood" value={mood} onChangeText={setMood} placeholder="e.g. mass action night" />
+      <TextField label="Movie or mood" value={mood} onChangeText={setMood} placeholder="e.g. mass action night" autoCorrect={false} />
+      <Suggestions items={mood.trim() ? suggest(mood, MOVIE_MOODS) : MOVIE_MOODS} onPick={setMood} emoji="🎬" />
       {p ? (
         <Card style={{ gap: spacing.sm }}>
           <Text variant="heading">{p.vibe} 🍿</Text>
