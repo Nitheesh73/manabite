@@ -34,13 +34,13 @@ Data is stored with our infrastructure provider (Supabase, hosted in the United 
 - Edit or delete your reviews, comments and messages at any time.
 - Make your profile details private (Profile → Edit profile).
 - Export your data (Profile → Privacy, data & account → Export).
-- Delete your account in the app (Profile → Privacy, data & account → Delete account) or at [ACCOUNT DELETION URL]. Deletion removes your account, profile, reviews, comments, reactions, visits, private collections and uploaded photos, and erases your message text. Restaurants and dishes you added remain with your groups without your name.
+- Delete your account in the app (Profile → Privacy, data & account → Delete account) or at https://manabite.pages.dev/delete-account. Deletion removes your account, profile, reviews, comments, reactions, visits, private collections and uploaded photos, and erases your message text. Restaurants and dishes you added remain with your groups without your name.
 
 ## Children
 ManaBite is not directed to children under 13 (or the minimum age in your country) and we do not knowingly collect their data.
 
 ## Contact
-[SUPPORT EMAIL]
+manabite.app@gmail.com
 
 Last updated: ${'2026-12-07'}`,
   },
@@ -57,7 +57,7 @@ Last updated: ${'2026-12-07'}`,
 7. **No warranty.** The app is provided "as is" without warranties to the extent permitted by law.
 8. **Changes.** We will notify you in the app before material changes take effect.
 
-Contact: [SUPPORT EMAIL]. Last updated: 2026-12-07.`,
+Contact: manabite.app@gmail.com. Last updated: 2026-12-07.`,
   },
   guidelines: {
     title: 'Community Guidelines',
@@ -73,7 +73,7 @@ Contact: [SUPPORT EMAIL]. Last updated: 2026-12-07.`,
 Long-press a chat message, or tap Report on a review, comment or profile. Reports go to your group's admins, who can delete content and remove members. Blocking someone hides their messages, reviews and comments from you.
 
 ## Support
-Email [SUPPORT EMAIL]. We aim to respond within 2 business days. For urgent safety concerns contact local emergency services.`,
+Email manabite.app@gmail.com. We aim to respond within 2 business days. For urgent safety concerns contact local emergency services.`,
   },
 } as const;
 export type LegalDoc = keyof typeof legal;

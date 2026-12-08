@@ -12,4 +12,4 @@ ManaBite works because friends trust each other's taste. Please:
 Long-press a chat message, or tap Report on a review, comment or profile. Reports go to your group's admins, who can delete content and remove members. Blocking someone hides their messages, reviews and comments from you.
 
 ## Support
-Email [SUPPORT EMAIL]. We aim to respond within 2 business days. For urgent safety concerns contact local emergency services.
+Email manabite.app@gmail.com. We aim to respond within 2 business days. For urgent safety concerns contact local emergency services.

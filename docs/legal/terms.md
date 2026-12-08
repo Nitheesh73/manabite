@@ -11,4 +11,4 @@ By using ManaBite you agree to these terms.
 7. **No warranty.** The app is provided "as is" without warranties to the extent permitted by law.
 8. **Changes.** We will notify you in the app before material changes take effect.
 
-Contact: [SUPPORT EMAIL]. Last updated: 2026-12-07.
+Contact: manabite.app@gmail.com. Last updated: 2026-12-07.
