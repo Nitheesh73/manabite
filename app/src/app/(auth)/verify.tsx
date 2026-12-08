@@ -22,7 +22,7 @@ export default function Verify() {
   }, []);
 
   const verify = async (value = code) => {
-    if (!/^\d{6}$/.test(value)) return;
+    if (!/^\d{6,8}$/.test(value)) return;
     setBusy(true);
     try {
       await verifyEmailCode(email, value);
@@ -37,15 +37,15 @@ export default function Verify() {
     <Screen edges={['top', 'bottom']}>
       <Button label={t('auth.back')} icon="chevron-back" variant="ghost" size="sm" onPress={() => router.back()} style={{ alignSelf: 'flex-start' }} />
       <Text variant="title">{t('auth.checkEmail')}</Text>
-      <Text color="muted">We sent a 6-digit code to {email}.</Text>
+      <Text color="muted">We sent a sign-in code (6 to 8 digits) to {email}.</Text>
       <TextField label={t('auth.code')} value={code} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode"
-        maxLength={6} autoFocus testID="otp-input"
+        maxLength={8} autoFocus testID="otp-input"
         onChangeText={(v) => {
           const d = v.replace(/\D/g, '');
           setCode(d);
-          if (d.length === 6) void verify(d);
+          if (d.length === 8) void verify(d);
         }} />
-      <Button label={t('auth.verify')} onPress={() => verify()} loading={busy} disabled={code.length !== 6} testID="otp-submit" />
+      <Button label={t('auth.verify')} onPress={() => verify()} loading={busy} disabled={code.length < 6} testID="otp-submit" />
       <Button label={cooldown ? `Resend code in ${cooldown}s` : 'Resend code'} variant="ghost" disabled={cooldown > 0}
         onPress={async () => {
           try {

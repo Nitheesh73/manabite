@@ -26,7 +26,7 @@ Supabase project: `dpjrsqemkhwmwxfqhijq` (Free, us-east-2). The cloud sandbox ca
 2. `npx supabase db push --remote` (done 2026-12-07, all 7 migrations applied). Never run `seed.sql` in production. Every table has RLS enabled in the migrations.
 3. Dashboard → Authentication:
    - URL Configuration → add redirects `manabite://auth/callback`, `manabite-preview://auth/callback`, `manabite-dev://auth/callback`.
-   - Email → edit the **Magic Link** (and **Confirm signup**) templates so the body contains `{{ .Token }}` (the 6-digit code the app asks for); the default template only has a link. Keep OTP length 6.
+   - Email → edit the **Magic Link** (and **Confirm signup**) templates so the body contains `{{ .Token }}` (the 6 to 8 digit code the app accepts); the default template only has a link. OTP length 6 to 8 both work.
    - Supabase's built-in email is capped at a few emails per hour. For real use set free custom SMTP (Dashboard → Authentication → SMTP): e.g. Brevo (300/day free) or Gmail app password.
    - Enable Apple and Google only once those developer accounts exist.
 4. Push: `npx supabase functions deploy push --no-verify-jwt`, `npx supabase secrets set PUSH_WEBHOOK_SECRET=<random>`, then Dashboard → Database → Webhooks: INSERT on `public.notifications` → function `push` with header `x-webhook-secret`.
