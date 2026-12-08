@@ -6,6 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { Alert, toast } from '@/components/ui/Dialog';
 import { addToSystemList } from '@/features/collections/hooks';
+import { CategorySheet } from '@/components/food/CategorySheet';
 import { CityPicker } from '@/components/food/CityPicker';
 import { Confetti } from '@/components/motion/Confetti';
 import { Button } from '@/components/ui/Button';
@@ -119,7 +120,8 @@ export default function AddRestaurant() {
   const toggleCat = (id: string) =>
     setValue('category_ids', selectedCats.includes(id) ? selectedCats.filter((x) => x !== id) : [...selectedCats, id]);
 
-  const shownCuisines = allCuisines ? cuisines : cuisines.slice(0, 10);
+  // Selected cuisines always stay visible in the compact row, even if they came from the sheet.
+  const shownCuisines = [...cuisines.filter((c) => selectedCats.includes(c.id)), ...cuisines.filter((c) => !selectedCats.includes(c.id))].slice(0, 10);
   const STATUS = [['want', 'Want to try', '📌'], ['visited', 'Already visited', '✅'], ['favorite', 'Favorite', '❤️'], ['avoid', 'Would not revisit', '🚫']] as const;
 
   return (
@@ -148,7 +150,7 @@ export default function AddRestaurant() {
         <Text variant="subheading">Cuisine</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {shownCuisines.map((c) => <Chip key={c.id} label={c.name} emoji={c.emoji} selected={selectedCats.includes(c.id)} onPress={() => toggleCat(c.id)} />)}
-          {cuisines.length > 10 ? <Chip label={allCuisines ? 'Fewer' : 'More…'} onPress={() => setAllCuisines(!allCuisines)} /> : null}
+          {cuisines.length > 10 ? <Chip label="More…" onPress={() => setAllCuisines(true)} /> : null}
         </View>
       </View>
 
@@ -191,6 +193,7 @@ export default function AddRestaurant() {
           <Text variant="caption" color="muted">Dietary tags like Halal or Vegan are what friends reported, not a guarantee. Check with the restaurant.</Text>
         </Card>
       ) : null}
+      <CategorySheet visible={allCuisines} onClose={() => setAllCuisines(false)} cats={cuisines} selected={selectedCats} onToggle={toggleCat} />
       <CityPicker visible={picker} onClose={() => setPicker(false)} onSelect={(c) => {
         if (!c) return;
         setCity(c);

@@ -19,7 +19,7 @@ import { Text } from '@/components/ui/Text';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSendMessage } from '@/features/chat/hooks';
 import { useDeleteDish, useDish } from '@/features/dishes/hooks';
-import { useActiveGroup, useGroupMembers } from '@/features/groups/hooks';
+import { useActiveGroup, useGroupMembers, useMemberLabel } from '@/features/groups/hooks';
 import { useSignedUrl } from '@/features/media/useSignedUrl';
 import { useDeleteReview, useDishReviews } from '@/features/reviews/hooks';
 import { friendlyError } from '@/lib/errors';
@@ -48,6 +48,7 @@ export default function DishDetail() {
   const memberMap = useMemo(() => new Map((members.data ?? []).map((m) => [m.user_id, m])), [members.data]);
   const mine = reviews.data?.find((r) => r.user_id === userId);
 
+  const adder = useMemberLabel(dish.data?.added_by);
   if (dish.isLoading) return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}><LoadingState /></SafeAreaView>;
   if (dish.error || !dish.data) return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}><ErrorState error={dish.error} onRetry={() => dish.refetch()} /></SafeAreaView>;
   const d = dish.data;
@@ -95,11 +96,12 @@ export default function DishDetail() {
           <ReactionBar targetType="dish" targetId={id} />
         </Card>
 
-        {d.recommended_mods || d.notes || recBy ? (
+        {d.recommended_mods || d.notes || recBy || adder ? (
           <Card style={{ gap: spacing.sm, backgroundColor: colors.surfaceAlt }}>
             {d.recommended_mods ? <Text>💡 <Text variant="bodyStrong">How to order:</Text> {d.recommended_mods}</Text> : null}
             {d.notes ? <Text>{d.notes}</Text> : null}
             {recBy ? <Text variant="caption" color="muted">Recommended by {recBy}</Text> : null}
+            {adder ? <Text variant="caption" color="muted">Added by {adder}</Text> : null}
           </Card>
         ) : null}
 

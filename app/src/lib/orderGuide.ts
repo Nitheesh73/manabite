@@ -17,7 +17,7 @@ export function buildOrderGuide<T extends DishLike>(dishes: T[]) {
   const scored = dishes.map((d) => ({ d, avg: n(d.avg_taste), count: d.review_count ?? 0 }));
   const used = new Set<string | null>();
   const skip = scored
-    .filter((x) => x.count > 0 && ((x.avg ?? 5) < 3 || (x.d.would_not_order_again_count ?? 0) > (x.d.would_order_again_count ?? 0)))
+    .filter((x) => x.count > 0 && ((x.avg ?? 5) < 3 || (x.count >= 2 && (x.d.would_not_order_again_count ?? 0) > (x.d.would_order_again_count ?? 0))))
     .sort((a, b) => (a.avg ?? 0) - (b.avg ?? 0))
     .map((x) => x.d);
   skip.forEach((d) => used.add(d.id));

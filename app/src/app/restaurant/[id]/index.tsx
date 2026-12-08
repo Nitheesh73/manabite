@@ -59,6 +59,8 @@ export default function RestaurantDetail() {
 
   const memberMap = useMemo(() => new Map((members.data ?? []).map((m) => [m.user_id, m])), [members.data]);
   const guide = useMemo(() => buildOrderGuide(dishes.data ?? []), [dishes.data]);
+  const orderList = [...guide.topRated, ...guide.friendsFavorites, ...guide.unrated];
+  const [showDims, setShowDims] = useState(false);
   const myReview = reviews.data?.find((x) => x.user_id === userId);
   const adder = useMemberLabel(r.data?.added_by);
   const catMap = useMemo(() => new Map((cats.data ?? []).map((c) => [c.id, c])), [cats.data]);
@@ -164,6 +166,23 @@ export default function RestaurantDetail() {
           <Button label="Share to chat" icon="paper-plane" size="sm" variant="secondary" onPress={shareToChat} />
         </ScrollView>
 
+        <View style={{ gap: spacing.md }}>
+          <SectionHeader title={`🍽️ ${t('restaurant.whatToOrder')}`} action={{ label: t('restaurant.addDish'), onPress: () => router.push({ pathname: '/add/dish', params: { restaurantId: id } }) }} />
+          {dishes.data?.length === 0 ? <Text color="muted">{t('empty.dishes')} Add what you ordered so friends know what's good.</Text> : null}
+          {orderList.length ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.md, paddingRight: spacing.lg }}>
+              {orderList.map((x) => <DishTile key={x.id} dish={x} showRestaurant={false} layout="tile" />)}
+            </ScrollView>
+          ) : null}
+          {guide.skip.length ? (
+            <View style={{ gap: spacing.sm }}>
+              <Text variant="subheading">👎 Maybe skip these</Text>
+              <Text variant="caption" color="muted">Only dishes friends actually rated low.</Text>
+              {guide.skip.map((x) => <DishTile key={x.id} dish={x} showRestaurant={false} />)}
+            </View>
+          ) : null}
+        </View>
+
         <Card style={{ gap: spacing.md }}>
           <View style={styles.rowBetween}>
             <View style={{ gap: 4 }}>
@@ -173,7 +192,8 @@ export default function RestaurantDetail() {
             <Button label={myReview ? `You: ${myReview.overall}★ · Edit` : t('restaurant.rateRestaurant')} size="sm"
               onPress={() => router.push({ pathname: '/restaurant/[id]/review', params: { id } })} testID="rate-restaurant" />
           </View>
-          {d.review_count ? dims.filter(([, v]) => v != null).map(([label, v]) => (
+          {d.review_count && dims.some(([, v]) => v != null) ? <Button label={showDims ? 'Hide detailed ratings' : 'Detailed ratings'} variant="ghost" size="sm" icon={showDims ? 'chevron-up' : 'chevron-down'} onPress={() => setShowDims(!showDims)} style={{ alignSelf: 'flex-start' }} /> : null}
+          {showDims && d.review_count ? dims.filter(([, v]) => v != null).map(([label, v]) => (
             <View key={label} style={styles.dim} accessible accessibilityLabel={`${label}: ${Number(v).toFixed(1)} out of 5`}>
               <Text variant="caption" style={{ width: 92 }}>{label}</Text>
               <View style={[styles.bar, { backgroundColor: colors.surfaceAlt }]}><View style={{ width: `${(Number(v) / 5) * 100}%`, height: '100%', backgroundColor: colors.star, borderRadius: 4 }} /></View>
@@ -183,19 +203,6 @@ export default function RestaurantDetail() {
           {d.would_visit_again_count ? <Text variant="caption" color="muted">{d.would_visit_again_count} of {d.review_count} would go again</Text> : null}
           <ReactionBar targetType="group_restaurant" targetId={id} />
         </Card>
-
-        <View style={{ gap: spacing.md }}>
-          <SectionHeader title={`🍽️ ${t('restaurant.whatToOrder')}`} action={{ label: t('restaurant.addDish'), onPress: () => router.push({ pathname: '/add/dish', params: { restaurantId: id } }) }} />
-          {dishes.data?.length === 0 ? <Text color="muted">{t('empty.dishes')}</Text> : null}
-          {guide.topRated.length ? <Text variant="subheading">⭐ {t('restaurant.topRated')}</Text> : null}
-          {guide.topRated.map((x) => <DishTile key={x.id} dish={x} showRestaurant={false} />)}
-          {guide.friendsFavorites.length ? <Text variant="subheading">❤️ {t('restaurant.friendsFavorites')}</Text> : null}
-          {guide.friendsFavorites.map((x) => <DishTile key={x.id} dish={x} showRestaurant={false} />)}
-          {guide.unrated.length ? <Text variant="subheading">🆕 Not rated yet</Text> : null}
-          {guide.unrated.map((x) => <DishTile key={x.id} dish={x} showRestaurant={false} />)}
-          {guide.skip.length ? <Text variant="subheading">👎 {t('restaurant.skip')}</Text> : null}
-          {guide.skip.map((x) => <DishTile key={x.id} dish={x} showRestaurant={false} />)}
-        </View>
 
         {d.last_visited_on || d.notes ? (
           <Card style={{ gap: spacing.sm, backgroundColor: colors.surfaceAlt }}>

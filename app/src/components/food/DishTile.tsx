@@ -16,6 +16,7 @@ export function DishTile({ dish, showRestaurant = true, layout = 'row' }: { dish
   const { colors } = useAppTheme();
   const photo = useSignedUrl('media', dish.photo_path);
   const adder = useMemberLabel(dish.added_by);
+  const recBy = useMemberLabel(dish.recommended_by);
   const price = dish.price_cents != null ? formatMoney(dish.price_cents, dish.currency ?? 'USD') : null;
   const badges = [dish.is_must_try ? '⭐ Must try' : null, dish.reminds_of_home ? '🏡 Taste of home' : null, dish.spice_level ? '🌶️'.repeat(Math.min(dish.spice_level, 5)) : null].filter(Boolean);
   const open = () => router.push({ pathname: '/dish/[id]', params: { id: dish.id! } });
@@ -30,6 +31,8 @@ export function DishTile({ dish, showRestaurant = true, layout = 'row' }: { dish
           <Text variant="bodyStrong" numberOfLines={1}>{dish.name}</Text>
           {showRestaurant ? <Text variant="caption" color="muted" numberOfLines={1}>{dish.restaurant_name} · {dish.city_name}</Text> : null}
           <RatingBadge avg={dish.avg_taste} count={dish.review_count} kind="dish" compact />
+          {badges.length ? <Text variant="micro" color="muted" numberOfLines={1}>{badges.join('  ')}</Text> : null}
+          {recBy ? <Text variant="micro" color="muted" numberOfLines={1}>Recommended by {recBy}</Text> : null}
         </View>
       </ScalePressable>
     );
@@ -43,7 +46,7 @@ export function DishTile({ dish, showRestaurant = true, layout = 'row' }: { dish
         <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center', flexWrap: 'wrap' }}>
           <RatingBadge avg={dish.avg_taste} count={dish.review_count} kind="dish" compact />
           {price ? <Text variant="caption" color="muted">{price}</Text> : null}
-          {adder ? <Text variant="micro" color="muted" numberOfLines={1}>Added by {adder}</Text> : null}
+          {recBy ? <Text variant="micro" color="muted" numberOfLines={1}>Recommended by {recBy}</Text> : adder ? <Text variant="micro" color="muted" numberOfLines={1}>Added by {adder}</Text> : null}
           {badges.map((b) => <Text key={b} variant="caption" color="muted">{b}</Text>)}
         </View>
         {dish.recommended_mods ? <Text variant="caption" numberOfLines={1}>💡 {dish.recommended_mods}</Text> : null}
