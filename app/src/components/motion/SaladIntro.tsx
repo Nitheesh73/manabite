@@ -129,7 +129,7 @@ export function SaladIntro({ ready, onDone }: { ready: boolean; onDone: () => vo
     transform: [{ translateY: (1 - bowl.value) * 260 }, { rotate: `${tilt.value}deg` }, { scaleX: 0.9 + 0.1 * bowl.value }],
   }));
   const wordStyle = useAnimatedStyle(() => ({ opacity: word.value, transform: [{ translateY: (1 - word.value) * 18 }] }));
-  const shadowStyle = useAnimatedStyle(() => ({ opacity: 0.18 * bowl.value, transform: [{ scaleX: 0.6 + 0.4 * bowl.value - toss.value * 0.08 }] }));
+  const shadowStyle = useAnimatedStyle(() => ({ opacity: 0.1 * bowl.value * bowl.value, transform: [{ scaleX: 0.6 + 0.4 * bowl.value - toss.value * 0.08 }] }));
 
   if (reduceMotion) return ready ? null : <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]} />;
 
@@ -175,7 +175,7 @@ export function SaladIntro({ ready, onDone }: { ready: boolean; onDone: () => vo
 const styles = StyleSheet.create({
   root: { zIndex: 100, elevation: 100, alignItems: 'center', justifyContent: 'center' },
   bit: { position: 'absolute' },
-  shadow: { position: 'absolute', left: W / 2 - 100, top: RIM_Y + 96, width: 200, height: 18, borderRadius: 100, backgroundColor: '#000' },
+  shadow: { position: 'absolute', left: W / 2 - 80, top: RIM_Y + 94, width: 160, height: 10, borderRadius: 100, backgroundColor: '#000' },
   sparkHome: { position: 'absolute', left: W / 2 - 5, top: RIM_Y - 20 },
   spark: { width: 10, height: 10, borderRadius: 5 },
   word: { marginTop: 28, gap: 4, alignItems: 'center' },
