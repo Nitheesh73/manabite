@@ -12,4 +12,5 @@ appId: app.manabite.mobile.preview
     element: "Shown once. Share it privately."
 - scrollUntilVisible:
     element: "Start a new group"
-- assertVisible: "Create group"
+- scrollUntilVisible:
+    element: "Create group"

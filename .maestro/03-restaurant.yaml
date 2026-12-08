@@ -1,4 +1,4 @@
-# Restaurant creation: quick save with name + city, lands on the restaurant page with the "What next?" card.
+# Restaurant creation (unique name per run, so the duplicate check does not interrupt): quick save with name + city, lands on the restaurant page with the "What next?" card.
 appId: app.manabite.mobile.preview
 ---
 - runFlow: subflows/login.yaml
@@ -6,7 +6,8 @@ appId: app.manabite.mobile.preview
     id: quick-place
 - tapOn:
     id: restaurant-name
-- inputText: "Maestro Test Cafe"
+- evalScript: ${output.cafe = 'Maestro Cafe ' + String(Date.now()).slice(-6)}
+- inputText: ${output.cafe}
 - hideKeyboard
 - runFlow:
     when:
@@ -20,5 +21,5 @@ appId: app.manabite.mobile.preview
       id: restaurant-save
 - tapOn:
     id: restaurant-save
-- assertVisible: "Maestro Test Cafe"
+- assertVisible: ${output.cafe}
 - assertVisible: ".*Saved! What next.*"

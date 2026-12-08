@@ -20,4 +20,4 @@ appId: app.manabite.mobile.preview
 - tapOn: "Test Biryani"
 - tapOn:
     id: review-submit
-- assertVisible: "Maestro Test Cafe"
+- assertVisible: ${output.cafe}
