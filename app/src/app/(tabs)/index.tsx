@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Platform, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -31,6 +31,7 @@ import { QuickActions } from '@/components/home/QuickActions';
 import { GroupSwitcher } from '@/components/food/GroupSwitcher';
 import { NamePrompt } from '@/components/food/NamePrompt';
 import { useDisplayName } from '@/features/profile/name';
+import { mealTagline } from '@/lib/mealTime';
 import { pollDeadline } from '@/lib/polls';
 import { usePreferences } from '@/lib/preferences';
 import { rankScore } from '@/lib/ratings';
@@ -74,12 +75,10 @@ export default function Home() {
   }, [wishlist.data, recent.data]);
   const { name: fullName, missing: nameMissing } = useDisplayName();
   const name = fullName.split(' ')[0] ?? '';
-  const tagline = useMemo(() => {
-    const h = new Date().getHours();
-    const who = name ? `, ${name}` : '';
-    const options = h < 11 ? [`Chai break${who}?`, `Em Tindam${who}?`] : h < 16 ? [`Biryani time${who}?`, `Em Tindam${who}?`] : h < 21 ? [`Aakali vesthunda${who}?`, `Em Tindam${who}?`, `Biryani time${who}?`] : [`Late-night cravings${who}?`, `Chai break${who}?`];
-    return options[new Date().getDate() % options.length]!;
-  }, [name]);
+  // Headline follows the clock (tiffin, biryani, chai, dinner, late night) and refreshes while the app stays open.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const id = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(id); }, []);
+  const tagline = mealTagline(now); // the line above already greets by name
 
   const quick = (categories.data ?? []).filter((c) => c.group_id === null && QUICK.includes(c.slug));
   const unreadNotifs = useUnreadNotificationCount();
@@ -93,7 +92,7 @@ export default function Home() {
         <Animated.View entering={FadeInDown.duration(350)} style={styles.headerRow}>
           <Mascot size={52} tappable />
           <View style={{ flex: 1 }}>
-            <Text variant="caption" color="muted">{t(`greeting.${greetingKey(new Date().getHours())}`, { name })}</Text>
+            <Text variant="caption" color="muted">{t(`greeting.${greetingKey(now.getHours())}`, { name })}</Text>
             <Text variant="title" accessibilityRole="header" numberOfLines={2}>{tagline}</Text>
           </View>
           <View>

@@ -3,7 +3,8 @@ import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActionSheetIOS, Linking, Platform, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ActionSheetIOS, Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { shareText } from '@/lib/share';
 import { goBack } from '@/lib/nav';
 import { Alert, toast } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -108,7 +109,7 @@ export default function RestaurantDetail() {
       const o = opts[i];
       if (o === 'Add to collection') router.push({ pathname: '/collections', params: { restaurant: id } });
       if (o === 'Change cover photo') void setCover();
-      if (o === 'Share outside ManaBite') void Share.share({ message: `${title} — ${place}\nShared from ManaBite` });
+      if (o === 'Share outside ManaBite') void shareText(`${title} — ${place}\nShared from ManaBite`);
       if (o === 'Remove from group') Alert.alert('Remove this place?', 'Its dishes, reviews and photos in this group will be deleted.', [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Remove', style: 'destructive', onPress: () => del.mutate(id, { onSuccess: () => goBack(router), onError: (e) => Alert.alert('Not removed', friendlyError(e)) }) },

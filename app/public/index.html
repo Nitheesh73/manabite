@@ -28,7 +28,19 @@
         flex: 1;
       }
     </style>
-  <link rel="icon" href="/favicon.ico"/></head>
+  <link rel="icon" href="/favicon.ico"/>
+  <script>
+    // Right after a new version goes live, a page can still hold the old file list and fail to load its scripts
+    // (blank white screen). Reload once to pick up the new version instead of staying blank.
+    window.addEventListener("error", function (e) {
+      var m = String((e && e.message) || "");
+      if (!/Unexpected token '<'|Requiring unknown module|Loading chunk|ChunkLoadError/.test(m)) return;
+      try { if (sessionStorage.getItem("mb-reloaded")) return; sessionStorage.setItem("mb-reloaded", "1"); } catch (_) {}
+      location.reload();
+    });
+    window.addEventListener("load", function () { setTimeout(function () { try { sessionStorage.removeItem("mb-reloaded"); } catch (_) {} }, 15000); });
+  </script>
+  </head>
 
   <body>
     <!-- Use static rendering with Expo Router to support running without JavaScript. -->

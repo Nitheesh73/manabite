@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useId, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { foodEmoji } from '@/lib/foodEmoji';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -52,7 +52,8 @@ function Place({ ink }: { ink: string }) {
 
 export const FoodArt = memo(function FoodArt({ seed, kind }: { seed: string | null | undefined; kind: 'dish' | 'place' }) {
   const [from, to, ink] = themeFor(seed);
-  const id = `fa${kind}${(seed ?? '').length}`;
+  // SVG gradient ids are page-global on the web: each picture needs its own, or they borrow each other's colours.
+  const id = `fa${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   // A matching food emoji ("Mutton Biryani" gets a curry plate, "momos" get dumplings); the generic art otherwise.
   const emoji = foodEmoji(seed);
   const [h, setH] = useState(0);

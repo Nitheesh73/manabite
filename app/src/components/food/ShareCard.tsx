@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import * as Sharing from 'expo-sharing';
 import { useRef, useState, type ComponentRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Modal } from '@/components/ui/Modal';
 import { Alert } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { Button } from '../ui/Button';
 import { Text } from '../ui/Text';
 import { ToggleRow } from '../ui/Toggle';
 import type { DishCard } from '@/features/restaurants/hooks';
+import { shareText } from '@/lib/share';
 import { palette, radii, spacing } from '@/theme/tokens';
 import { useAppTheme } from '@/theme/ThemeProvider';
 
@@ -25,6 +26,15 @@ export function ShareCardSheet({ visible, onClose, dish, photoUrl }: { visible: 
   const [busy, setBusy] = useState(false);
 
   const share = async () => {
+    if (Platform.OS === 'web') {
+      // Browsers can't snapshot the card into an image, so share the same details as text.
+      const rating = dish.review_count ? `★ ${Number(dish.avg_taste).toFixed(1)} from ${dish.review_count} friends` : '';
+      const where = [dish.restaurant_name, dish.city_name, dish.region_code].filter(Boolean).join(', ');
+      const tip = withNote && dish.recommended_mods ? `Tip: ${dish.recommended_mods}` : '';
+      await shareText([`${dish.name} at ${where}`, rating, tip, 'Shared from ManaBite'].filter(Boolean).join('\n'));
+      onClose();
+      return;
+    }
     setBusy(true);
     try {
       const uri = await captureRef(ref as never, { format: 'png', quality: 1, result: 'tmpfile' });

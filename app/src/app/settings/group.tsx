@@ -2,7 +2,8 @@ import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Share, View } from 'react-native';
+import { View } from 'react-native';
+import { shareText } from '@/lib/share';
 import { Alert } from '@/components/ui/Dialog';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -47,9 +48,9 @@ export default function GroupSettings() {
   const createInvite = () => admin.createInvite.mutate({ hours, maxUses, requiresApproval: approval }, {
     onSuccess: (r) => { setNewCode(r.code); void invites.refetch(); }, onError: fail("Couldn't create invite"),
   });
-  const shareInvite = (code: string) => Share.share({
-    message: `Join our ManaBite food group "${group?.name}" 🍛\nInvite code: ${formatInviteCode(code)}\n${Linking.createURL('join', { queryParams: { code } })}\n(Expires in ${hours < 48 ? `${hours} hours` : `${Math.round(hours / 24)} days`}.)`,
-  });
+  const shareInvite = (code: string) => shareText(
+    `Join our ManaBite food group "${group?.name}" 🍛\nInvite code: ${formatInviteCode(code)}\n${Linking.createURL('join', { queryParams: { code } })}\n(Expires in ${hours < 48 ? `${hours} hours` : `${Math.round(hours / 24)} days`}.)`,
+  );
 
   const memberActions = (m: GroupMember) => {
     const name = m.profile?.display_name ?? 'this member';

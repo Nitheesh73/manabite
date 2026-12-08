@@ -1,10 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Share, View } from 'react-native';
+import { View } from 'react-native';
+import { shareText } from '@/lib/share';
 import { goBack } from '@/lib/nav';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Alert, toast } from '@/components/ui/Dialog';
+import { Alert } from '@/components/ui/Dialog';
 import { IconButton } from '@/components/ui/IconButton';
 import { ScalePressable } from '@/components/ui/Pressable';
 import { Screen } from '@/components/ui/Screen';
@@ -150,7 +151,7 @@ function Movie() {
           <Text>{p.snacks.join('  ·  ')}</Text>
           <Text color="muted" style={{ fontStyle: 'italic' }}>{p.line}</Text>
           {pick ? <Text variant="caption" color="muted">Order from your group's top pick: {pick.name}</Text> : null}
-          <Button label="Share with the group" variant="secondary" onPress={() => void Share.share({ message: `Movie night: ${p.vibe}! Snacks: ${p.snacks.join(', ')}. ${p.line}` })} />
+          <Button label="Share with the group" variant="secondary" onPress={() => void shareText(`Movie night: ${p.vibe}! Snacks: ${p.snacks.join(', ')}. ${p.line}`)} />
         </Card>
       ) : null}
     </>
@@ -177,7 +178,7 @@ function Bill() {
           <Text variant="subheading">Total ${s.total.toFixed(2)} · each ${s.share.toFixed(2)}</Text>
           {s.transfers.map((t, i) => <Text key={i}>{t.from} pays {t.to} ${t.amount.toFixed(2)}</Text>)}
           {s.biggestOwer ? <Text color="muted" style={{ fontStyle: 'italic', marginTop: spacing.sm }}>{oweLine(s.biggestOwer.name, s.biggestOwer.owes, Math.round(s.total))}</Text> : <Text color="muted">All square. Mass! 🎉</Text>}
-          <Button label="Share summary" variant="secondary" onPress={() => { void Share.share({ message: s.transfers.map((t) => `${t.from} pays ${t.to} $${t.amount.toFixed(2)}`).join('\n') || 'All square!' }); toast('Shared', 'success'); }} />
+          <Button label="Share summary" variant="secondary" onPress={() => { void shareText(s.transfers.map((t) => `${t.from} pays ${t.to} $${t.amount.toFixed(2)}`).join('\n') || 'All square!'); }} />
         </Card>
       ) : null}
     </>

@@ -1,8 +1,9 @@
 import * as Contacts from 'expo-contacts';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, Linking, Platform, Share, TextInput, View } from 'react-native';
+import { FlatList, Linking, Platform, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { shareText } from '@/lib/share';
 import { goBack } from '@/lib/nav';
 import { Button } from '@/components/ui/Button';
 import { Alert, toast } from '@/components/ui/Dialog';
@@ -48,7 +49,7 @@ export default function InviteFromContacts() {
       try {
         await Linking.openURL(smsUrl(c.phone, message, Platform.OS === 'ios' ? 'ios' : 'android'));
         toast(`Invite ready for ${c.name}`, 'success');
-      } catch { await Share.share({ message }); }
+      } catch { await shareText(message); }
     },
     onError: (e) => Alert.alert("Couldn't create the invite", friendlyError(e)),
   });
