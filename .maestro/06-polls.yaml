@@ -8,5 +8,7 @@ appId: app.manabite.mobile.preview
     id: poll-title
 - inputText: "Dinner tonight?"
 - tapOn: "Add"
-- assertVisible:
-    id: poll-submit
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: poll-submit

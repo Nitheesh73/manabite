@@ -7,7 +7,18 @@ appId: app.manabite.mobile.preview
 - tapOn:
     id: restaurant-name
 - inputText: "Maestro Test Cafe"
+- hideKeyboard
+- runFlow:
+    when:
+      visible: "Choose city"
+    commands:
+      - tapOn: "Choose city"
+      - tapOn: "California"
+      - tapOn: "Fremont"
+- scrollUntilVisible:
+    element:
+      id: restaurant-save
 - tapOn:
     id: restaurant-save
 - assertVisible: "Maestro Test Cafe"
-- assertVisible: "Saved! What next?"
+- assertVisible: ".*Saved! What next.*"
