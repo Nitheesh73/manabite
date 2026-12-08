@@ -1,4 +1,4 @@
-import { buildOverpassQuery, clampRadius, distanceMeters, formatMiles, NEARBY_CUISINES, parseOverpass } from '../nearby';
+import { buildOverpassQuery, clampRadius, distanceMeters, ENDPOINTS, fetchNearby, formatMiles, NEARBY_CUISINES, parseOverpass } from '../nearby';
 
 const o = { lat: 32.9, lng: -96.9 };
 describe('nearby', () => {
@@ -29,5 +29,26 @@ describe('nearby', () => {
   it('distances', () => {
     expect(Math.round(distanceMeters(o, { lat: 32.91, lng: -96.9 }))).toBeGreaterThan(1000);
     expect(formatMiles(1609)).toBe('1.0 mi');
+  });
+});
+
+describe('fetchNearby', () => {
+  const realFetch = global.fetch;
+  afterEach(() => { global.fetch = realFetch; });
+  it('falls back to the next server when the first fails', async () => {
+    const calls: string[] = [];
+    global.fetch = jest.fn(async (url: string) => {
+      calls.push(url);
+      if (url === ENDPOINTS[0]) throw new Error('timeout');
+      return { ok: true, status: 200, json: async () => ({ elements: [{ type: 'node', id: 1, lat: 10, lon: 20, tags: { name: 'Spice Hut', amenity: 'restaurant' } }] }) };
+    }) as never;
+    const r = await fetchNearby(10, 20, 1000, NEARBY_CUISINES.at(-1)!);
+    expect(calls).toEqual(ENDPOINTS.slice(0, 2));
+    expect(r.map((p) => p.name)).toEqual(['Spice Hut']);
+  });
+  it('says busy when every server fails', async () => {
+    global.fetch = jest.fn(async () => ({ ok: false, status: 504 })) as never;
+    await expect(fetchNearby(11, 21, 1000, NEARBY_CUISINES.at(-1)!)).rejects.toThrow('busy');
+    expect(global.fetch).toHaveBeenCalledTimes(ENDPOINTS.length);
   });
 });

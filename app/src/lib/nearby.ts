@@ -68,21 +68,46 @@ export function formatMiles(m: number): string {
 }
 
 const cache = new Map<string, { at: number; places: NearbyPlace[] }>();
-const ENDPOINT = 'https://overpass-api.de/api/interpreter';
+// The main public server is often overloaded (it timed out in testing), so fall back to other public instances.
+export const ENDPOINTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+];
+const PER_SERVER_MS = 12000;
 
 export async function fetchNearby(lat: number, lng: number, radiusM: number, cuisine: NearbyCuisine, signal?: AbortSignal): Promise<NearbyPlace[]> {
   // Round to ~1 km so repeat taps in the same area reuse results (10 min) instead of hitting the free server.
   const key = `${lat.toFixed(2)},${lng.toFixed(2)},${clampRadius(radiusM)},${cuisine.key}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < 600000) return hit.places;
-  const res = await fetch(ENDPOINT, {
-    method: 'POST', signal,
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'ManaBite/1.0 (private friends food app)' },
-    body: `data=${encodeURIComponent(buildOverpassQuery(lat, lng, radiusM, cuisine))}`,
-  });
-  if (res.status === 429 || res.status === 504) throw new Error('The free map server is busy. Try again in a minute.');
-  if (!res.ok) throw new Error('Could not load nearby places.');
-  const places = parseOverpass(await res.json(), { lat, lng });
-  cache.set(key, { at: Date.now(), places });
-  return places;
+  const body = `data=${encodeURIComponent(buildOverpassQuery(lat, lng, radiusM, cuisine))}`;
+  let busy = false;
+  for (const url of ENDPOINTS) {
+    if (signal?.aborted) break;
+    const ctl = new AbortController();
+    const onAbort = () => ctl.abort();
+    signal?.addEventListener('abort', onAbort);
+    const timer = setTimeout(() => ctl.abort(), PER_SERVER_MS);
+    try {
+      const res = await fetch(url, {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'ManaBite/1.0 (private friends food app)' },
+        body,
+      });
+      if (res.ok) {
+        const places = parseOverpass(await res.json(), { lat, lng });
+        cache.set(key, { at: Date.now(), places });
+        return places;
+      }
+      if (res.status === 429 || res.status === 504) busy = true;
+    } catch {
+      busy = true; // timeout or network error: try the next server
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    }
+  }
+  if (signal?.aborted) throw new Error('Cancelled');
+  throw new Error(busy ? 'The free map servers are busy. Try again in a minute.' : 'Could not load nearby places.');
 }
