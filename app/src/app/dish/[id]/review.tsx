@@ -1,3 +1,4 @@
+import { celebrate } from '@/lib/celebrate';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -49,6 +50,7 @@ function DishReviewForm({ id, existing }: { id: string; existing?: DishReview })
       const result = await save.mutateAsync({ taste, authenticity, portion, value, spice_feel: spice, would_order_again: again, body: body.trim() || null,
         last_ordered_on: today ? todayISO() : existing?.last_ordered_on ?? null });
       if (result === 'queued') Alert.alert('Saved on your phone', 'No connection right now. We\'ll post your rating automatically when you\'re back online.');
+      celebrate(taste === 5 ? 'rating5' : 'success');
       router.back();
     } catch (e) {
       Alert.alert("Couldn't save your rating", friendlyError(e));

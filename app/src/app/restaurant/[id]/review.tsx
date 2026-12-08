@@ -1,3 +1,4 @@
+import { celebrate } from '@/lib/celebrate';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -63,6 +64,7 @@ function ReviewForm({ id, existing }: { id: string; existing?: RestaurantReviewR
         if (error) toast("Review saved, but some dish ratings didn't save", 'error');
       }
       if (result === 'queued') Alert.alert('Saved on your phone', 'No connection right now. We\'ll post your review automatically when you\'re back online.');
+      celebrate(overall === 5 ? 'rating5' : 'success');
       router.back();
     } catch (e) {
       Alert.alert("Couldn't save your review", friendlyError(e));

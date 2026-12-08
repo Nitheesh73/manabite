@@ -1,3 +1,4 @@
+import { celebrate } from '@/lib/celebrate';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -97,6 +98,7 @@ export default function AddDish() {
         if (pErr) throw pErr;
       }
       if (taste) await reviewFor(id).mutateAsync({ taste, would_order_again: again });
+      celebrate();
       if (another) {
         reset({ name: '', currency, is_must_try: false, reminds_of_home: false, spice_level: null, portion: null, category_id: null, recommended_by: null });
         setLocalPhoto(null); setTaste(null); setAgain(null); setSaved((n) => n + 1);

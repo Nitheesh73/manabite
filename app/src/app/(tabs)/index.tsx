@@ -84,7 +84,7 @@ export default function Home() {
       onRefresh={() => { void recent.refetch(); void top.refetch(); void openPolls.refetch(); }} />}>
       <View style={styles.pad}>
         <Animated.View entering={FadeInDown.duration(350)} style={styles.headerRow}>
-          <Mascot size={52} />
+          <Mascot size={52} tappable />
           <View style={{ flex: 1 }}>
             <Text variant="caption" color="muted">{t(`greeting.${greetingKey(new Date().getHours())}`, { name })}</Text>
             <Text variant="title" accessibilityRole="header" numberOfLines={2}>{tagline}</Text>

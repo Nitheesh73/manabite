@@ -1,3 +1,4 @@
+import { celebrate as cheer } from '@/lib/celebrate';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -109,7 +110,7 @@ export default function AddRestaurant() {
       if (count === 0) {
         setCelebrate(true);
         setTimeout(go, 1400);
-      } else go();
+      } else { cheer(); go(); }
     } catch (e) {
       Alert.alert("Couldn't save", friendlyError(e));
     }
