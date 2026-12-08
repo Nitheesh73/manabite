@@ -57,6 +57,7 @@ export default function Onboarding() {
         <Logo size={64} />
         <Text variant="title" center>{t('onb.welcome')}</Text>
         <Text color="muted" center>{t('onb.welcomeBody')}</Text>
+        <Text center style={{ marginTop: spacing.sm }}>{t('onb.choose')}</Text>
       </Animated.View>
 
       <Card style={{ gap: spacing.md }}>
