@@ -19,7 +19,7 @@ export function Mascot({ size = 56, tappable = false }: { size?: number; tappabl
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value + hop.value }, { scale: 1 + Math.abs(hop.value) / 80 }] }));
   const poke = () => {
     void Haptics.selectionAsync().catch(() => undefined);
-    if (!reduceMotion) hop.value = withSequence(withTiming(-18, { duration: 150 }), withTiming(0, { duration: 260, easing: Easing.bounce }));
+    if (!reduceMotion) hop.set(withSequence(withTiming(-18, { duration: 150 }), withTiming(0, { duration: 260, easing: Easing.bounce })));
     toast(`Bittu: ${cinemaLine('greeting')}`, 'info');
   };
   return (
