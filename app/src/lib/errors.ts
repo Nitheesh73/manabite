@@ -1,6 +1,6 @@
 // Maps backend errors to calm, user-facing messages. Never surfaces SQL text
 // for unexpected errors (avoids leaking internals into the UI or logs).
-type MaybePgError = { code?: string; message?: string } | null | undefined;
+type MaybePgError = { code?: string; message?: string; status?: number; name?: string } | null | undefined;
 
 const SAFE_MESSAGE_CODES = new Set(['P0001', '42501', '22023', 'P0002', '28000']);
 
@@ -9,6 +9,26 @@ export function friendlyError(err: unknown): string {
   if (!e) return 'Something went wrong. Please try again.';
   if (e.message && /network request failed|fetch failed|Failed to fetch/i.test(e.message)) {
     return "You're offline or the connection is weak. We'll keep your changes and you can retry.";
+  }
+  // Supabase Auth errors carry a string code and an HTTP status.
+  switch (e.code) {
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit':
+      return 'Too many sign-in emails were requested. Wait a few minutes and try again.';
+    case 'email_address_not_authorized':
+      return 'The built-in email service only sends to the project owner. Custom SMTP must be set up in Supabase to email other addresses.';
+    case 'email_address_invalid':
+      return 'That email address was not accepted. Check it and try again.';
+    case 'signup_disabled':
+      return 'New sign-ups are turned off right now.';
+    case 'otp_expired':
+      return 'That code expired or is wrong. Request a new one.';
+  }
+  if (e.name === 'AuthApiError' || (typeof e.status === 'number' && e.status >= 400 && typeof e.code === 'string' && !/^\d{5}$|^P\d{4}$/.test(e.code))) {
+    if (e.status === 500 || /sending .*email|smtp/i.test(e.message ?? '')) {
+      return `The sign-in email could not be sent. The email service may not be set up yet (ref: ${e.code ?? e.status}).`;
+    }
+    return `Sign-in failed (ref: ${e.code ?? e.status ?? 'unknown'}). Please try again.`;
   }
   switch (e.code) {
     case 'P0429':
