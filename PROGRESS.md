@@ -1,4 +1,5 @@
-# Progress (checkpoint 2026-12-08)
+# Progress (checkpoint 2026-12-08, evening)
+Release gates and evidence: RELEASE_READINESS.md. Not production-ready. Migration 10 (privacy enforcement) must be pushed: `npx supabase db push --remote`.
 ## V2 (2026-12-08, from S25 testing; none of it run on a device yet)
 - Fixes: maps short-link/share-text import (lib/mapsLink.ts), safe-area on restaurant/dish pages, pluralization, display name never the email prefix (NamePrompt, onboarding requires name), review avatar initial, chat list no longer inverted (mirrored text on Android), Explore empty-state clears category.
 - Design: tokens per V2 brief (contrast checked), tinted selected chips, themed Alert/toast (components/ui/Dialog.tsx; Alert is a drop-in), mascot, quick actions, empty-city Home state.
