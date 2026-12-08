@@ -93,7 +93,7 @@ export default function Home() {
           <Mascot size={52} tappable />
           <View style={{ flex: 1 }}>
             <Text variant="caption" color="muted">{t(`greeting.${greetingKey(now.getHours())}`, { name })}</Text>
-            <Text variant="title" accessibilityRole="header" numberOfLines={2}>{tagline}</Text>
+            <Text variant="title" accessibilityRole="header" numberOfLines={2} style={{ fontSize: 17, lineHeight: 22 }}>{tagline}</Text>
           </View>
           <View>
             <IconButton icon="notifications-outline" label={unreadNotifs > 0 ? `Notifications, ${unreadNotifs} unread` : 'Notifications'} onPress={() => router.push('/notifications')} />
