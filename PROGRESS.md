@@ -41,3 +41,8 @@ Release gates and evidence: RELEASE_READINESS.md. Not production-ready. Migratio
 - Supabase project, Apple/Google credentials, EAS project ID, support email, final bundle ID.
 ## Exact next task
 Waiting on Alpha: run `supabase link`/`db push` (README Deployment), paste anon key, support email, EAS init. Then: device test pass, achievements, Android map key. Supabase project ref dpjrsqemkhwmwxfqhijq (sandbox can't reach supabase.com).
+
+## Delight round 3 (2026-12-08)
+- Contacts invite, Eat near me (OSM), PWA (docs/WEB_PWA.md), Fun corner (`app/fun/*`, logic `lib/fun.ts`): Amma's Kitchen Match, Biryani Battle (creates a poll), Food Passport (real Indian-cuisine visits only), Movie-night pairing, Bill Settle (no payments).
+- Verified: jest 88/88, tsc + lint clean, web export boots. Not verified: any of these on a device; Overpass/Klipy live calls.
+- Fun-corner data is read-only from existing tables (no new migration).

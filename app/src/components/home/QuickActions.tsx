@@ -11,6 +11,7 @@ const ACTIONS: { label: string; icon: keyof typeof Ionicons.glyphMap; href: Href
   { id: 'dish', label: 'Add a dish', icon: 'fast-food', href: '/add/dish' },
   { id: 'poll', label: 'Em Tindam?', icon: 'help-circle', href: '/poll/new' },
   { id: 'nearby', label: 'Eat near me', icon: 'navigate', href: '/nearby' },
+  { id: 'fun', label: 'Fun corner', icon: 'sparkles', href: '/fun' },
   { id: 'surprise', label: 'Surprise me', icon: 'dice', href: '/roulette' },
   { id: 'invite', label: 'Invite friends', icon: 'person-add', href: '/settings/group' },
 ];
