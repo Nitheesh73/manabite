@@ -132,6 +132,7 @@ function AppStack({ signedIn, hasGroup }: { signedIn: boolean; hasGroup: boolean
           <Stack.Screen name="poll/[id]" />
           <Stack.Screen name="roulette" />
           <Stack.Screen name="invite-contacts" />
+          <Stack.Screen name="nearby" />
           <Stack.Screen name="dm/index" />
           <Stack.Screen name="dm/[id]" />
           <Stack.Screen name="collections" options={{ headerShown: true, title: i18n.t('coll.title'), headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />

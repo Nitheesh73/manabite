@@ -71,7 +71,22 @@ export default function AddRestaurant() {
   const pasteLink = async () => applyLink(await Clipboard.getStringAsync(), true);
 
   // Deep link / share hand-off: manabite://add/restaurant?url=<maps link> prefills the form once.
-  const { url: sharedUrl } = useLocalSearchParams<{ url?: string }>();
+  const { url: sharedUrl, name: pName, lat: pLat, lng: pLng, addr: pAddr, cuisine: pCuisine } = useLocalSearchParams<{ url?: string; name?: string; lat?: string; lng?: string; addr?: string; cuisine?: string }>();
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (prefilled.current || !pName) return;
+    prefilled.current = true;
+    setValue('name', pName, { shouldValidate: true });
+    if (pLat && pLng && Number.isFinite(+pLat) && Number.isFinite(+pLng)) { setValue('lat', +pLat); setValue('lng', +pLng); }
+    if (pAddr) setValue('address_line', pAddr);
+    setLinkNote('Filled in from OpenStreetMap. Please check the city and cuisine.');
+  }, [pName, pLat, pLng, pAddr, setValue]);
+  useEffect(() => {
+    if (!pCuisine || !categories.data) return;
+    const want = pCuisine.toLowerCase();
+    const hit = categories.data.find((c) => c.kind === 'cuisine' && want.includes((c.name.toLowerCase().split(' ')[0] ?? '')));
+    if (hit && !getValues('category_ids')?.includes(hit.id)) setValue('category_ids', [...(getValues('category_ids') ?? []), hit.id]);
+  }, [pCuisine, categories.data, getValues, setValue]);
   const handled = useRef(false);
   useEffect(() => {
     if (sharedUrl && !handled.current) { handled.current = true; void applyLink(sharedUrl, false); }

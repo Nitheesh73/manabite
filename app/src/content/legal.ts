@@ -12,7 +12,7 @@ export const legal = {
 - **Account:** your email address, or the identifier provided by Sign in with Apple / Google.
 - **Profile (optional):** display name, username, photo or avatar, bio, hometown, food preferences, and other details you choose to add. Birthday is optional and never shown to others.
 - **Content you post:** restaurants, dishes, ratings, reviews, comments, reactions, photos, visits, collections and group chat messages. This content is visible only to members of the group you post it in.
-- **Location (optional):** only while the app is open and only when you tap a feature that uses it (suggest your city, sort by distance). Approximate location is read on your phone and compared with a city list there. It is not sent to our servers or stored, and we never use background location.
+- **Location (optional):** only while the app is open and only when you tap a feature that uses it (suggest your city, sort by distance). Approximate location is read on your phone and compared with a city list there. It is not sent to our servers or stored, and we never use background location. If you open "Eat near me", a position rounded to about 1 km is sent to the public OpenStreetMap Overpass service to find restaurants; we do not receive or store it.
 - **Device token (optional):** if you enable notifications, to deliver them.
 - **Diagnostics:** we do not run analytics or crash-reporting tools in the app.
 
