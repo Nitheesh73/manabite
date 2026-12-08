@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useKeyboardInset } from '@/lib/useKeyboardInset';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Alert } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -29,7 +30,7 @@ import { useAppTheme } from '@/theme/ThemeProvider';
 import { fonts, radii, spacing } from '@/theme/tokens';
 import { useQueryClient } from '@tanstack/react-query';
 
-const QUICK_REACTIONS = ['❤️', '😋', '🔥', '🌶️', '💯', '😂', '👍', '🥹'];
+const QUICK_REACTIONS = ['â¤ï¸', 'ðŸ˜‹', 'ðŸ”¥', 'ðŸŒ¶ï¸', 'ðŸ’¯', 'ðŸ˜‚', 'ðŸ‘', 'ðŸ¥¹'];
 
 export default function Chat() {
   const router = useRouter();
@@ -99,7 +100,7 @@ export default function Chat() {
   const startCall = () => Alert.alert('Start a group call?', 'Opens a free Jitsi Meet room just for this group. We can also post the link in chat so friends can join.', [
     { text: 'Cancel', style: 'cancel' },
     { text: 'Open only', onPress: () => void Linking.openURL(callUrl(gid!)) },
-    { text: 'Open and tell group', onPress: () => { send({ kind: 'text', body: `📞 Group call is on! Join: ${callUrl(gid!)}`, replyToId: null, mentions: [] }); void Linking.openURL(callUrl(gid!)); } },
+    { text: 'Open and tell group', onPress: () => { send({ kind: 'text', body: `ðŸ“ž Group call is on! Join: ${callUrl(gid!)}`, replyToId: null, mentions: [] }); void Linking.openURL(callUrl(gid!)); } },
   ]);
 
   const sendPhoto = async () => {
@@ -120,6 +121,9 @@ export default function Chat() {
   const chrono = useMemo(() => [...items].reverse(), [items]);
   const listRef = useRef<FlatList<ChatItem>>(null);
   const loadingOlder = useRef(false);
+  const [kbRef, kbInset] = useKeyboardInset();
+  // Keep the newest message in view when the keyboard opens.
+  useEffect(() => { if (kbInset > 0) requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: true })); }, [kbInset]);
   // Follow new content only while the reader is at the bottom, and not until the first jump to the
   // latest message has happened (otherwise onStartReached fires at offset 0 on open and the list
   // stays parked mid-history while shared cards load in).
@@ -144,10 +148,11 @@ export default function Chat() {
       </View>
       {pinned ? (
         <View style={[styles.pinned, { backgroundColor: colors.surfaceAlt }]}>
-          <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>📌 {pinned.body ?? 'Pinned item'}</Text>
+          <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>ðŸ“Œ {pinned.body ?? 'Pinned item'}</Text>
           <Button label="Unpin" variant="ghost" size="sm" onPress={() => actions.pin.mutate({ id: pinned.message!.id, pinned: false })} />
         </View>
       ) : null}
+      <View ref={kbRef} style={{ flex: 1, paddingBottom: kbInset }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}>
         <FlatList
           ref={listRef}
@@ -161,7 +166,7 @@ export default function Chat() {
           scrollEventThrottle={100}
           onContentSizeChange={() => { if (loadingOlder.current) { loadingOlder.current = false; return; } if (!opened.current || atBottom.current) toEnd(); }}
           ListHeaderComponent={messages.isFetchingNextPage ? <ActivityIndicator style={{ margin: spacing.md }} /> : undefined}
-          ListEmptyComponent={<EmptyState emoji="👋" title="Say hi to the group!" body="Share a place, ask Em Tindam?, or drop a food photo." />}
+          ListEmptyComponent={<EmptyState emoji="ðŸ‘‹" title="Say hi to the group!" body="Share a place, ask Em Tindam?, or drop a food photo." />}
           renderItem={({ item, index }) => {
             const older = chrono[index - 1];
             return (
@@ -185,7 +190,7 @@ export default function Chat() {
         ) : null}
         {replyTo || editing ? (
           <View style={[styles.replyBar, { backgroundColor: colors.surfaceAlt }]}>
-            <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>{editing ? '✏️ Editing message' : `↩︎ Replying to: ${replyTo?.body ?? 'attachment'}`}</Text>
+            <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>{editing ? 'âœï¸ Editing message' : `â†©ï¸Ž Replying to: ${replyTo?.body ?? 'attachment'}`}</Text>
             <IconButton icon="close" label="Cancel" onPress={() => { setReplyTo(null); if (editing) { setEditing(null); setText(''); } }} />
           </View>
         ) : null}
@@ -201,6 +206,7 @@ export default function Chat() {
           </Pressable>
         </SafeAreaView>
       </KeyboardAvoidingView>
+      </View>
 
       <GifPicker visible={gifOpen} onClose={() => setGifOpen(false)} onPick={(url) => send({ kind: 'text', body: url, replyToId: null, mentions: [] })} />
       <Modal visible={!!menu} transparent animationType="fade" onRequestClose={() => setMenu(null)}>
