@@ -15,7 +15,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { useUnreadNotificationCount } from '@/features/notifications/hooks';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { EmptyState, ErrorState } from '@/components/ui/States';
+import { ErrorState } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { useSystemCollection } from '@/features/collections/hooks';
 import { useActiveGroup } from '@/features/groups/hooks';
@@ -23,6 +23,9 @@ import { useOpenPolls } from '@/features/polls/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
 import { useCategories, useRestaurants, useTasteOfHome, useTopDishes } from '@/features/restaurants/hooks';
 import { greetingKey } from '@/lib/format';
+import { EmptyCity } from '@/components/home/EmptyCity';
+import { Mascot } from '@/components/home/Mascot';
+import { QuickActions } from '@/components/home/QuickActions';
 import { GroupSwitcher } from '@/components/food/GroupSwitcher';
 import { NamePrompt } from '@/components/food/NamePrompt';
 import { useDisplayName } from '@/features/profile/name';
@@ -63,10 +66,14 @@ export default function Home() {
     const ids = new Set(wishlist.data?.items.map((i) => i.group_restaurant_id));
     return (recent.data ?? []).filter((r) => ids.has(r.id));
   }, [wishlist.data, recent.data]);
-  const playful = t('greeting.playful', { returnObjects: true }) as string[];
-  const tagline = useMemo(() => playful[new Date().getDate() % playful.length], [playful]);
   const { name: fullName, missing: nameMissing } = useDisplayName();
   const name = fullName.split(' ')[0] ?? '';
+  const tagline = useMemo(() => {
+    const h = new Date().getHours();
+    const who = name ? `, ${name}` : '';
+    const options = h < 11 ? [`Chai break${who}?`, `Em Tindam${who}?`] : h < 16 ? [`Biryani time${who}?`, `Em Tindam${who}?`] : h < 21 ? [`Aakali vesthunda${who}?`, `Em Tindam${who}?`, `Biryani time${who}?`] : [`Late-night cravings${who}?`, `Chai break${who}?`];
+    return options[new Date().getDate() % options.length]!;
+  }, [name]);
 
   const quick = (categories.data ?? []).filter((c) => c.group_id === null && QUICK.includes(c.slug));
   const unreadNotifs = useUnreadNotificationCount();
@@ -77,9 +84,10 @@ export default function Home() {
       onRefresh={() => { void recent.refetch(); void top.refetch(); void openPolls.refetch(); }} />}>
       <View style={styles.pad}>
         <Animated.View entering={FadeInDown.duration(350)} style={styles.headerRow}>
+          <Mascot size={52} />
           <View style={{ flex: 1 }}>
             <Text variant="caption" color="muted">{t(`greeting.${greetingKey(new Date().getHours())}`, { name })}</Text>
-            <Text variant="title" accessibilityRole="header">{tagline}</Text>
+            <Text variant="title" accessibilityRole="header" numberOfLines={2}>{tagline}</Text>
           </View>
           <View>
             <IconButton icon="notifications-outline" label={unreadNotifs > 0 ? `Notifications, ${unreadNotifs} unread` : 'Notifications'} onPress={() => router.push('/notifications')} />
@@ -106,6 +114,8 @@ export default function Home() {
         </ScalePressable>
       </View>
 
+      <QuickActions />
+
       <FlatList horizontal data={quick} keyExtractor={(c) => c.id} showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg }}
         renderItem={({ item }) => <Chip label={item.name} emoji={item.emoji} selected={category === item.id} onPress={() => setCategory(category === item.id ? null : item.id)} />} />
@@ -116,23 +126,9 @@ export default function Home() {
         {recent.isLoading ? (
           <View style={{ gap: spacing.md }}>{[0, 1, 2].map((i) => <Skeleton key={i} height={84} radius={radii.lg} />)}</View>
         ) : recent.data?.length === 0 ? (
-          <EmptyState emoji="🍛" title={city ? `Nothing saved in ${city.cityName} yet` : 'Your food memories start here'}
-            body={t('empty.restaurants')} action={{ label: 'Save a place', onPress: () => router.push('/add/restaurant') }} />
+          <EmptyCity city={city} onPickCity={setCity} />
         ) : (
           <>
-            <View style={styles.actions}>
-              <ScalePressable onPress={() => router.push('/poll/new')} accessibilityLabel={t('home.emTindam')} accessibilityHint={t('home.emTindamHint')}
-                style={[styles.action, { backgroundColor: accent }]} testID="home-poll">
-                <Text variant="heading" color="onPrimary">🗳️ {t('home.emTindam')}</Text>
-                <Text variant="caption" color="onPrimary">{t('home.emTindamHint')}</Text>
-              </ScalePressable>
-              <ScalePressable onPress={() => router.push('/roulette')} accessibilityLabel={t('home.roulette')} accessibilityHint={t('home.rouletteHint')}
-                style={[styles.action, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]} testID="home-roulette">
-                <Text variant="heading">🎲 {t('home.roulette')}</Text>
-                <Text variant="caption" color="muted">{t('home.rouletteHint')}</Text>
-              </ScalePressable>
-            </View>
-
             {taste.data?.length ? (
               <View style={{ gap: spacing.sm }}>
                 <SectionHeader title={`🏡 ${t('home.tasteOfHome')}`} action={{ label: t('home.seeAll'), onPress: () => router.push({ pathname: '/(tabs)/explore', params: { category: tasteCats[0]?.id } }) }} />
