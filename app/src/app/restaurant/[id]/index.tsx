@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActionSheetIOS, Linking, Platform, Share, StyleSheet, View } from 'react-native';
+import { ActionSheetIOS, Linking, Platform, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { Alert, toast } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInUp } from 'react-native-reanimated';
@@ -155,14 +155,14 @@ export default function RestaurantDetail() {
           </Card>
         ) : null}
 
-        <View style={styles.actions}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.actions}>
           <Button label={t('common.directions')} icon="navigate" size="sm" variant="secondary" onPress={directions} />
           {d.phone ? <Button label={t('common.call')} icon="call" size="sm" variant="secondary" onPress={() => Linking.openURL(`tel:${d.phone}`)} /> : null}
           {d.website ? <Button label={t('common.website')} icon="globe-outline" size="sm" variant="secondary" onPress={() => Linking.openURL(d.website!)} /> : null}
           <Button label="I'm here today" icon="checkmark-done" size="sm" variant="secondary" loading={logVisit.isPending}
             onPress={() => logVisit.mutate(todayISO(), { onSuccess: () => Alert.alert('Visit saved', 'Malli veldama? 😄') })} />
           <Button label="Share to chat" icon="paper-plane" size="sm" variant="secondary" onPress={shareToChat} />
-        </View>
+        </ScrollView>
 
         <Card style={{ gap: spacing.md }}>
           <View style={styles.rowBetween}>
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   round: { borderRadius: 999 },
   body: { padding: spacing.lg, gap: spacing.xl, marginTop: -radii.xl, borderTopLeftRadius: radii.xl, borderTopRightRadius: radii.xl },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  actions: { flexDirection: 'row', gap: spacing.sm, paddingRight: spacing.lg },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' },
   dim: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   bar: { flex: 1, height: 8, borderRadius: 4, overflow: 'hidden' },
