@@ -69,7 +69,8 @@
     "prettier": "^3.10.2",
     "react-dom": "^19.3.0",
     "react-native-web": "^0.21.4",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "wrangler": "^4.172.0"
   },
   "scripts": {
     "start": "expo start",
@@ -79,7 +80,9 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:ci": "jest --ci --coverage",
-    "format": "prettier --write \"src/**/*.{ts,tsx}\""
+    "format": "prettier --write \"src/**/*.{ts,tsx}\"",
+    "deploy": "node scripts/web-deploy.mjs",
+    "web:preview": "node scripts/web-deploy.mjs --build-only && wrangler dev"
   },
   "private": true,
   "jest": {
