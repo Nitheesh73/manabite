@@ -22,4 +22,4 @@ alter default privileges for role supabase_admin in schema public revoke all on 
 SQL
 # Re-apply the explicit grants exactly as the migration states them.
 psql_ < supabase/migrations/20261207000009_explicit_grants.sql
-node --test --test-concurrency=1 supabase/tests/rls.test.mjs supabase/tests/privacy.test.mjs
+node --test --test-concurrency=1 supabase/tests/rls.test.mjs supabase/tests/privacy.test.mjs supabase/tests/dm.test.mjs
