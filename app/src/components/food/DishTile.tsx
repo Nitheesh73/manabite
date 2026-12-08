@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { ScalePressable } from '../ui/Pressable';
 import { RatingBadge } from '../ui/RatingBadge';
 import { Text } from '../ui/Text';
+import { useMemberLabel } from '@/features/groups/hooks';
 import { useSignedUrl } from '@/features/media/useSignedUrl';
 import type { DishCard } from '@/features/restaurants/hooks';
 import { formatMoney } from '@/lib/format';
@@ -14,6 +15,7 @@ export function DishTile({ dish, showRestaurant = true, layout = 'row' }: { dish
   const router = useRouter();
   const { colors } = useAppTheme();
   const photo = useSignedUrl('media', dish.photo_path);
+  const adder = useMemberLabel(dish.added_by);
   const price = dish.price_cents != null ? formatMoney(dish.price_cents, dish.currency ?? 'USD') : null;
   const badges = [dish.is_must_try ? '⭐ Must try' : null, dish.reminds_of_home ? '🏡 Taste of home' : null, dish.spice_level ? '🌶️'.repeat(Math.min(dish.spice_level, 5)) : null].filter(Boolean);
   const open = () => router.push({ pathname: '/dish/[id]', params: { id: dish.id! } });
@@ -41,6 +43,7 @@ export function DishTile({ dish, showRestaurant = true, layout = 'row' }: { dish
         <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center', flexWrap: 'wrap' }}>
           <RatingBadge avg={dish.avg_taste} count={dish.review_count} kind="dish" compact />
           {price ? <Text variant="caption" color="muted">{price}</Text> : null}
+          {adder ? <Text variant="micro" color="muted" numberOfLines={1}>Added by {adder}</Text> : null}
           {badges.map((b) => <Text key={b} variant="caption" color="muted">{b}</Text>)}
         </View>
         {dish.recommended_mods ? <Text variant="caption" numberOfLines={1}>💡 {dish.recommended_mods}</Text> : null}

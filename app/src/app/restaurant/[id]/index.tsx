@@ -23,7 +23,7 @@ import { ErrorState, LoadingState } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSendMessage } from '@/features/chat/hooks';
-import { useActiveGroup, useGroupMembers } from '@/features/groups/hooks';
+import { useActiveGroup, useGroupMembers, useMemberLabel } from '@/features/groups/hooks';
 import { pickImage, uploadGroupImage } from '@/features/media/upload';
 import { useSignedUrl } from '@/features/media/useSignedUrl';
 import { useCategories, useDeleteRestaurant, useLogVisit, useRestaurant, useRestaurantDishes, useUpdateRestaurantNotes } from '@/features/restaurants/hooks';
@@ -60,6 +60,7 @@ export default function RestaurantDetail() {
   const memberMap = useMemo(() => new Map((members.data ?? []).map((m) => [m.user_id, m])), [members.data]);
   const guide = useMemo(() => buildOrderGuide(dishes.data ?? []), [dishes.data]);
   const myReview = reviews.data?.find((x) => x.user_id === userId);
+  const adder = useMemberLabel(r.data?.added_by);
   const catMap = useMemo(() => new Map((cats.data ?? []).map((c) => [c.id, c])), [cats.data]);
 
   if (r.isLoading) return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}><LoadingState /></SafeAreaView>;
@@ -136,6 +137,7 @@ export default function RestaurantDetail() {
         <View style={{ gap: spacing.xs }}>
           <Text variant="title" accessibilityRole="header">{title}</Text>
           <Text color="muted">{[place, priceLabel(d.price_level)].filter(Boolean).join(' · ')}</Text>
+          {adder ? <Text variant="caption" color="muted">Added by {adder}</Text> : null}
           <View style={styles.wrap}>
             {(d.category_ids ?? []).map((cid) => catMap.get(cid)).filter(Boolean).map((c) => <Chip key={c!.id} label={c!.name} emoji={c!.emoji} />)}
           </View>

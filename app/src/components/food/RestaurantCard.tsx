@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { ScalePressable } from '../ui/Pressable';
 import { RatingBadge } from '../ui/RatingBadge';
 import { Text } from '../ui/Text';
+import { useMemberLabel } from '@/features/groups/hooks';
 import { useSignedUrl } from '@/features/media/useSignedUrl';
 import type { RestaurantCard as Card } from '@/features/restaurants/hooks';
 import { useAppTheme } from '@/theme/ThemeProvider';
@@ -17,7 +18,8 @@ export function RestaurantCard({ item, variant = 'row', distance }: { item: Card
   const cover = useSignedUrl('media', item.cover_path);
   const place = [item.city_name, item.region_code].filter(Boolean).join(', ');
   const title = item.branch_name ? `${item.name} · ${item.branch_name}` : item.name ?? '';
-  const meta = [priceLabel(item.price_level), item.neighborhood, distance].filter(Boolean).join(' · ');
+  const adder = useMemberLabel(item.added_by);
+  const meta = [priceLabel(item.price_level), item.neighborhood, distance, adder ? `Added by ${adder}` : null].filter(Boolean).join(' · ');
   const open = () => router.push({ pathname: '/restaurant/[id]', params: { id: item.id! } });
   const a11y = `${title}, ${place}${item.review_count ? `, rated ${Number(item.avg_overall).toFixed(1)} from ${item.review_count} ratings` : ', not rated yet'}`;
 

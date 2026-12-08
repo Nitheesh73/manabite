@@ -102,3 +102,13 @@ export function usePendingJoinRequests() {
     },
   });
 }
+
+/** "Added by Nitish": first name, else username, else nothing (never an email). */
+export function useMemberLabel(userId: string | null | undefined): string | null {
+  const { group } = useActiveGroup();
+  const members = useGroupMembers(group?.id);
+  if (!userId) return null;
+  const p = members.data?.find((m) => m.user_id === userId)?.profile;
+  const first = p?.display_name?.trim().split(/\s+/)[0];
+  return first || p?.username || null;
+}

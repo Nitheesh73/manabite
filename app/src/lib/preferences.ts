@@ -1,5 +1,6 @@
 import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
+import { DEFAULT_FILTERS, type ExploreFilters } from './explore';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 // Non-sensitive device preferences only. Anything group-private (recent
@@ -22,6 +23,8 @@ interface PreferencesState {
   recentCities: SelectedCity[];
   recentSearches: string[];
   hasSeenOnboarding: boolean;
+  exploreFilters: ExploreFilters;
+  setExploreFilters: (f: Partial<ExploreFilters>) => void;
   setThemeMode: (m: ThemeMode) => void;
   setLanguage: (l: LanguageMode) => void;
   setActiveGroup: (id: string | null) => void;
@@ -42,6 +45,8 @@ export const usePreferences = create<PreferencesState>()(
       recentCities: [],
       recentSearches: [],
       hasSeenOnboarding: false,
+      exploreFilters: DEFAULT_FILTERS,
+      setExploreFilters: (f) => set((s) => ({ exploreFilters: { ...s.exploreFilters, ...f } })),
       setThemeMode: (themeMode) => set({ themeMode }),
       setLanguage: (language) => set({ language }),
       setActiveGroup: (activeGroupId) => set({ activeGroupId }),
