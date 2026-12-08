@@ -28,7 +28,7 @@ Data is stored with our infrastructure provider (Supabase, hosted in the United 
 - Edit or delete your reviews, comments and messages at any time.
 - Make your profile details private (Profile → Edit profile).
 - Export your data (Profile → Privacy, data & account → Export).
-- Delete your account in the app (Profile → Privacy, data & account → Delete account) or at https://manabite.pages.dev/delete-account. Deletion removes your account, profile, reviews, comments, reactions, visits, private collections and uploaded photos, and erases your message text. Restaurants and dishes you added remain with your groups without your name.
+- Delete your account in the app (Profile → Privacy, data & account → Delete account) or at https://manabite.manabite.workers.dev/delete-account/. Deletion removes your account, profile, reviews, comments, reactions, visits, private collections and uploaded photos, and erases your message text. Restaurants and dishes you added remain with your groups without your name.
 
 ## Children
 ManaBite is not directed to children under 13 (or the minimum age in your country) and we do not knowingly collect their data.
