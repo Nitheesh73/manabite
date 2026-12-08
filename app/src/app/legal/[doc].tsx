@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { View } from 'react-native';
+import { goBack } from '@/lib/nav';
 import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -33,7 +34,7 @@ export default function LegalScreen() {
     <Screen edges={['top', 'bottom']}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Text variant="title" style={{ flex: 1 }} accessibilityRole="header">{d.title}</Text>
-        <IconButton icon="close" label="Close" onPress={() => router.back()} />
+        <IconButton icon="close" label="Close" onPress={() => goBack(router)} />
       </View>
       <Markdown source={d.body} />
     </Screen>

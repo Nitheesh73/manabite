@@ -1,3 +1,4 @@
+import { goBack } from '@/lib/nav';
 import { celebrate } from '@/lib/celebrate';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -51,7 +52,7 @@ function DishReviewForm({ id, existing }: { id: string; existing?: DishReview })
         last_ordered_on: today ? todayISO() : existing?.last_ordered_on ?? null });
       if (result === 'queued') Alert.alert('Saved on your phone', 'No connection right now. We\'ll post your rating automatically when you\'re back online.');
       celebrate(taste === 5 ? 'rating5' : 'success');
-      router.back();
+      goBack(router);
     } catch (e) {
       Alert.alert("Couldn't save your rating", friendlyError(e));
     }
@@ -65,7 +66,7 @@ function DishReviewForm({ id, existing }: { id: string; existing?: DishReview })
           <Text variant="title" numberOfLines={2}>{dish.data?.name}</Text>
           <Text variant="caption" color="muted">{dish.data?.restaurant_name}</Text>
         </View>
-        <IconButton icon="close" label="Close" onPress={() => router.back()} />
+        <IconButton icon="close" label="Close" onPress={() => goBack(router)} />
       </View>
       <Card style={{ gap: spacing.md, alignItems: 'center' }}>
         <Text variant="subheading">Overall taste *</Text>

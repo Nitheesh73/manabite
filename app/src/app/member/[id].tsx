@@ -1,3 +1,4 @@
+import { goBack } from '@/lib/nav';
 import { AchievementsCard } from '@/components/profile/Achievements';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useCompatibility } from '@/features/profile/insights';
@@ -50,7 +51,7 @@ export default function MemberProfile() {
   return (
     <Screen edges={[]} padded={false}>
       <SafeAreaView edges={['top']} style={{ position: 'absolute', zIndex: 2, left: spacing.md }}>
-        <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} filled />
+        <IconButton icon="chevron-back" label="Back" onPress={() => goBack(router)} filled />
       </SafeAreaView>
       <ProfileHeader p={p.data} />
       <View style={{ padding: spacing.lg, gap: spacing.xl }}>
@@ -88,7 +89,7 @@ export default function MemberProfile() {
         <View style={{ flexDirection: 'row', gap: spacing.sm, justifyContent: 'center' }}>
           <Button label="Report" variant="ghost" size="sm" onPress={() => setReport(true)} />
           <Button label="Block" variant="ghost" size="sm" onPress={() => Alert.alert(`Block ${p.data!.display_name}?`, "You won't see their messages, reviews or comments. They aren't notified.", [
-            { text: 'Cancel', style: 'cancel' }, { text: 'Block', style: 'destructive', onPress: () => block.mutate({ blockedId: id, block: true }, { onSuccess: () => router.back() }) }])} />
+            { text: 'Cancel', style: 'cancel' }, { text: 'Block', style: 'destructive', onPress: () => block.mutate({ blockedId: id, block: true }, { onSuccess: () => goBack(router) }) }])} />
         </View>
       </View>
       {group ? <ReportSheet visible={report} onClose={() => setReport(false)} groupId={group.id} targetType="profile" targetId={id} authorId={id} /> : null}

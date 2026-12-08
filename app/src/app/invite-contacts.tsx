@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Linking, Platform, Share, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { goBack } from '@/lib/nav';
 import { Button } from '@/components/ui/Button';
 import { Alert, toast } from '@/components/ui/Dialog';
 import { IconButton } from '@/components/ui/IconButton';
@@ -55,7 +56,7 @@ export default function InviteFromContacts() {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', padding: spacing.md }}>
-        <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
+        <IconButton icon="chevron-back" label="Back" onPress={() => goBack(router)} />
         <Text variant="title" style={{ flex: 1 }} accessibilityRole="header">Invite from contacts</Text>
       </View>
       {!isAdmin ? <EmptyState emoji="🔒" title="Admins send invites" body="Ask an admin of this group to invite your friend, or share the group name with them." />

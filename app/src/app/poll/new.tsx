@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { goBack } from '@/lib/nav';
 import { Alert } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
@@ -97,7 +98,7 @@ export default function NewPoll() {
   return (
     <Screen edges={[]}>
       <SafeAreaView edges={['top']} style={styles.header}>
-        <IconButton icon="close" label={t('common.cancel')} onPress={() => router.back()} />
+        <IconButton icon="close" label={t('common.cancel')} onPress={() => goBack(router)} />
         <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }}>🍽️ {t('poll.new')}</Text>
       </SafeAreaView>
       <View style={{ gap: spacing.xl }}>

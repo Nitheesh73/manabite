@@ -1,3 +1,4 @@
+import { goBack } from '@/lib/nav';
 import { celebrate } from '@/lib/celebrate';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Image } from 'expo-image';
@@ -68,7 +69,7 @@ export default function AddDish() {
       <Screen edges={['top', 'bottom']}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text variant="title" style={{ flex: 1 }}>Which restaurant?</Text>
-          <IconButton icon="close" label="Close" onPress={() => router.back()} />
+          <IconButton icon="close" label="Close" onPress={() => goBack(router)} />
         </View>
         <Button label="It's a new place" icon="add" variant="secondary" onPress={() => router.replace('/add/restaurant')} />
         <FlatList scrollEnabled={false} data={list.data ?? []} keyExtractor={(r) => r.id!} contentContainerStyle={{ gap: spacing.sm }}
@@ -117,7 +118,7 @@ export default function AddDish() {
           <Text variant="caption" color="muted">{dishId ? 'Edit dish' : 'Add a dish'}</Text>
           <Text variant="title" numberOfLines={1}>{restaurant.data?.name ?? '…'}</Text>
         </View>
-        <IconButton icon="close" label="Close" onPress={() => router.back()} />
+        <IconButton icon="close" label="Close" onPress={() => goBack(router)} />
       </View>
       <Card style={{ gap: spacing.md }}>
         <Controller control={control} name="name" render={({ field }) => (

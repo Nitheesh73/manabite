@@ -1,3 +1,4 @@
+import { goBack } from '@/lib/nav';
 import { celebrate as cheer } from '@/lib/celebrate';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as Clipboard from 'expo-clipboard';
@@ -144,7 +145,7 @@ export default function AddRestaurant() {
     <Screen edges={['top', 'bottom']} contentStyle={{ gap: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Text variant="title" style={{ flex: 1 }} accessibilityRole="header">Save a place</Text>
-        <IconButton icon="close" label="Close" onPress={() => router.back()} />
+        <IconButton icon="close" label="Close" onPress={() => goBack(router)} />
       </View>
 
       <Controller control={control} name="name" render={({ field }) => (

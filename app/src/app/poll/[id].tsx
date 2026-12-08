@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
+import { goBack } from '@/lib/nav';
 import { Alert } from '@/components/ui/Dialog';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -73,7 +74,7 @@ export default function PollScreen() {
   return (
     <Screen edges={[]}>
       <SafeAreaView edges={['top']} style={styles.header}>
-        <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
+        <IconButton icon="chevron-back" label="Back" onPress={() => goBack(router)} />
         <Text variant="caption" color="muted" style={{ flex: 1 }}>{creator ? t('poll.by', { name: creator }) : ''}</Text>
         {deadline ? <Text variant="caption" color={open ? 'primary' : 'muted'}>{deadline}</Text> : null}
       </SafeAreaView>

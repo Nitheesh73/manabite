@@ -1,3 +1,4 @@
+import { goBack } from '@/lib/nav';
 import { celebrate } from '@/lib/celebrate';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -65,7 +66,7 @@ function ReviewForm({ id, existing }: { id: string; existing?: RestaurantReviewR
       }
       if (result === 'queued') Alert.alert('Saved on your phone', 'No connection right now. We\'ll post your review automatically when you\'re back online.');
       celebrate(overall === 5 ? 'rating5' : 'success');
-      router.back();
+      goBack(router);
     } catch (e) {
       Alert.alert("Couldn't save your review", friendlyError(e));
     }
@@ -78,7 +79,7 @@ function ReviewForm({ id, existing }: { id: string; existing?: RestaurantReviewR
           <Text variant="caption" color="muted">{existing ? 'Edit your review' : 'Rate the restaurant'}</Text>
           <Text variant="title" numberOfLines={2}>{r.data?.name}{r.data?.branch_name ? ` · ${r.data.branch_name}` : ''}</Text>
         </View>
-        <IconButton icon="close" label="Close" onPress={() => router.back()} />
+        <IconButton icon="close" label="Close" onPress={() => goBack(router)} />
       </View>
       <Text variant="caption" color="muted">This is the restaurant rating. Rate individual dishes on each dish's page.</Text>
       <Card style={{ gap: spacing.md, alignItems: 'center' }}>

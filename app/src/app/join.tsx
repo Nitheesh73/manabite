@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { goBack } from '@/lib/nav';
 import { Alert } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
@@ -26,7 +27,7 @@ export default function Join() {
         onError: (e) => Alert.alert("Couldn't join", friendlyError(e)),
       })} />
       {noGroup ? <Button label="Start my own group instead" variant="secondary" icon="add-circle" onPress={() => router.replace('/onboarding')} /> : null}
-      <Button label="Cancel" variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace(noGroup ? '/onboarding' : '/'))} />
+      <Button label="Cancel" variant="ghost" onPress={() => (router.canGoBack() ? goBack(router) : router.replace(noGroup ? '/onboarding' : '/'))} />
     </Screen>
   );
 }

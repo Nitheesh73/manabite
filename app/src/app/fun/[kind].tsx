@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Share, View } from 'react-native';
+import { goBack } from '@/lib/nav';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Alert, toast } from '@/components/ui/Dialog';
@@ -28,7 +29,7 @@ export default function FunKind() {
   return (
     <Screen edges={['top', 'bottom']}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
+        <IconButton icon="chevron-back" label="Back" onPress={() => goBack(router)} />
         <Text variant="title" style={{ flex: 1 }} accessibilityRole="header">{TITLES[kind ?? ''] ?? 'Fun corner'}</Text>
       </View>
       {kind === 'amma' ? <Amma /> : kind === 'battle' ? <Battle /> : kind === 'passport' ? <Passport /> : kind === 'movie' ? <Movie /> : kind === 'bill' ? <Bill /> : <Text>Nothing here.</Text>}

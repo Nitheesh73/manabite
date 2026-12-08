@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActionSheetIOS, Linking, Platform, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { goBack } from '@/lib/nav';
 import { Alert, toast } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInUp } from 'react-native-reanimated';
@@ -110,7 +111,7 @@ export default function RestaurantDetail() {
       if (o === 'Share outside ManaBite') void Share.share({ message: `${title} — ${place}\nShared from ManaBite` });
       if (o === 'Remove from group') Alert.alert('Remove this place?', 'Its dishes, reviews and photos in this group will be deleted.', [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: () => del.mutate(id, { onSuccess: () => router.back(), onError: (e) => Alert.alert('Not removed', friendlyError(e)) }) },
+        { text: 'Remove', style: 'destructive', onPress: () => del.mutate(id, { onSuccess: () => goBack(router), onError: (e) => Alert.alert('Not removed', friendlyError(e)) }) },
       ]);
     };
     if (Platform.OS === 'ios') ActionSheetIOS.showActionSheetWithOptions({ options: opts, cancelButtonIndex: opts.length - 1, destructiveButtonIndex: canDelete ? opts.length - 2 : undefined }, handle);
@@ -128,7 +129,7 @@ export default function RestaurantDetail() {
           : <View style={styles.heroPh}><FoodArt seed={title} kind="place" />
               <Button label={uploading ? 'Uploading…' : 'Add a cover photo'} size="sm" variant="secondary" icon="camera" onPress={setCover} loading={uploading} /></View>}
         <SafeAreaView edges={[]} style={styles.heroBar}>
-          <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} filled />
+          <IconButton icon="chevron-back" label="Back" onPress={() => goBack(router)} filled />
           <View style={{ flex: 1 }} />
           <View style={[styles.round, { backgroundColor: colors.surface }]}><SaveButton groupId={gid} target={{ group_restaurant_id: id }} list="wishlist" /></View>
           <View style={[styles.round, { backgroundColor: colors.surface }]}><SaveButton groupId={gid} target={{ group_restaurant_id: id }} /></View>

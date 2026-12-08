@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { goBack } from '@/lib/nav';
 import { Alert } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
@@ -35,7 +36,7 @@ export default function Verify() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <Button label={t('auth.back')} icon="chevron-back" variant="ghost" size="sm" onPress={() => router.back()} style={{ alignSelf: 'flex-start' }} />
+      <Button label={t('auth.back')} icon="chevron-back" variant="ghost" size="sm" onPress={() => goBack(router)} style={{ alignSelf: 'flex-start' }} />
       <Text variant="title">{t('auth.checkEmail')}</Text>
       <Text color="muted">We sent a sign-in code (6 to 8 digits) to {email}.</Text>
       <TextField label={t('auth.code')} value={code} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode"

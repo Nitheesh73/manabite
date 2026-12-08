@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { goBack } from '@/lib/nav';
 import { Avatar } from '@/components/ui/Avatar';
 import { Alert } from '@/components/ui/Dialog';
 import { IconButton } from '@/components/ui/IconButton';
@@ -36,7 +37,7 @@ export default function DirectChats() {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', padding: spacing.md }}>
-        <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
+        <IconButton icon="chevron-back" label="Back" onPress={() => goBack(router)} />
         <Text variant="title" style={{ flex: 1 }} accessibilityRole="header">Friends</Text>
       </View>
       {members.isLoading ? <LoadingState /> : (

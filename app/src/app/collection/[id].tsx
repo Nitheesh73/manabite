@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { View } from 'react-native';
+import { goBack } from '@/lib/nav';
 import { Alert } from '@/components/ui/Dialog';
 import { DishTile } from '@/components/food/DishTile';
 import { RestaurantCard } from '@/components/food/RestaurantCard';
@@ -51,7 +52,7 @@ export default function CollectionScreen() {
       {mine && !c.system_key ? (
         <Button label={t('coll.deleteIt')} variant="secondary" icon="trash-outline" onPress={() => Alert.alert('Delete this collection?', 'The places and dishes stay in the group.', [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Delete', style: 'destructive', onPress: () => del.mutate(c.id, { onSuccess: () => router.back(), onError: (e) => Alert.alert('Not deleted', friendlyError(e)) }) }])} />
+          { text: 'Delete', style: 'destructive', onPress: () => del.mutate(c.id, { onSuccess: () => goBack(router), onError: (e) => Alert.alert('Not deleted', friendlyError(e)) }) }])} />
       ) : null}
     </Screen>
   );

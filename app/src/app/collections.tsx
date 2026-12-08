@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { goBack } from '@/lib/nav';
 import { Alert } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -35,7 +36,7 @@ export default function Collections() {
   const [shared, setShared] = useState(false);
 
   const pick = (id: string) => target
-    ? add.mutate({ collectionId: id, target, on: true }, { onSuccess: () => router.back(), onError: (e) => Alert.alert('Not added', friendlyError(e)) })
+    ? add.mutate({ collectionId: id, target, on: true }, { onSuccess: () => goBack(router), onError: (e) => Alert.alert('Not added', friendlyError(e)) })
     : router.push(`/collection/${id}`);
 
   const submit = () => create.mutate({ groupId: group!.id, name, emoji, shared }, {

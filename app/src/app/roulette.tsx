@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { goBack } from '@/lib/nav';
 import { CityPicker } from '@/components/food/CityPicker';
 import { RestaurantCard } from '@/components/food/RestaurantCard';
 import { Button } from '@/components/ui/Button';
@@ -110,7 +111,7 @@ export default function Roulette() {
   return (
     <Screen edges={[]}>
       <SafeAreaView edges={['top']} style={styles.header}>
-        <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
+        <IconButton icon="chevron-back" label="Back" onPress={() => goBack(router)} />
         <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }}>🎲 {t('roulette.title')}</Text>
       </SafeAreaView>
       <View style={{ gap: spacing.lg }}>

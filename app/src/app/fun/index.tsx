@@ -1,5 +1,6 @@
 import { useRouter, type Href } from 'expo-router';
 import { View } from 'react-native';
+import { goBack } from '@/lib/nav';
 import { Card } from '@/components/ui/Card';
 import { IconButton } from '@/components/ui/IconButton';
 import { ScalePressable } from '@/components/ui/Pressable';
@@ -20,7 +21,7 @@ export default function FunHub() {
   return (
     <Screen edges={['top', 'bottom']}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
+        <IconButton icon="chevron-back" label="Back" onPress={() => goBack(router)} />
         <Text variant="title" style={{ flex: 1 }} accessibilityRole="header">Fun corner</Text>
       </View>
       {FUN.map((f) => (

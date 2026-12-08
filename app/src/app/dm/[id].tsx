@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { goBack } from '@/lib/nav';
 import { Alert } from '@/components/ui/Dialog';
 import { IconButton } from '@/components/ui/IconButton';
 import { LoadingState } from '@/components/ui/States';
@@ -48,7 +49,7 @@ export default function DirectChat() {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', padding: spacing.sm, borderBottomWidth: 1, borderColor: colors.border }}>
-        <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
+        <IconButton icon="chevron-back" label="Back" onPress={() => goBack(router)} />
         <View style={{ flex: 1 }}>
           <Text variant="heading" numberOfLines={1} accessibilityRole="header">{name ?? 'Chat'}</Text>
           <Text variant="micro" color="muted">🔒 Private: only the two of you</Text>

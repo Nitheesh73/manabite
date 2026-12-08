@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { goBack } from '@/lib/nav';
 import { Alert } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FoodArt } from '@/components/food/FoodArt';
@@ -63,7 +64,7 @@ export default function DishDetail() {
         {photo ? <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} accessibilityLabel={`Photo of ${d.name}`} />
           : <FoodArt seed={d.name} kind="dish" />}
         <SafeAreaView edges={[]} style={styles.bar}>
-          <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} filled />
+          <IconButton icon="chevron-back" label="Back" onPress={() => goBack(router)} filled />
           <View style={{ flex: 1 }} />
           <View style={{ backgroundColor: colors.surface, borderRadius: 999 }}><SaveButton groupId={gid} target={{ dish_id: id }} /></View>
           <IconButton icon="albums-outline" label="Add to collection" onPress={() => router.push({ pathname: '/collections', params: { dish: id } })} filled />
@@ -111,7 +112,7 @@ export default function DishDetail() {
           {canEdit ? <Button label="Edit dish" icon="create-outline" size="sm" variant="secondary" onPress={() => router.push({ pathname: '/add/dish', params: { dishId: id } })} /> : null}
           {canDelete ? <Button label="Delete" icon="trash-outline" size="sm" variant="ghost" onPress={() => Alert.alert('Delete this dish?', 'Its ratings and comments will be removed too.', [
             { text: 'Cancel', style: 'cancel' },
-            { text: 'Delete', style: 'destructive', onPress: () => delDish.mutate(id, { onSuccess: () => router.back(), onError: (e) => Alert.alert('Not deleted', friendlyError(e)) }) },
+            { text: 'Delete', style: 'destructive', onPress: () => delDish.mutate(id, { onSuccess: () => goBack(router), onError: (e) => Alert.alert('Not deleted', friendlyError(e)) }) },
           ])} /> : null}
         </View>
 
