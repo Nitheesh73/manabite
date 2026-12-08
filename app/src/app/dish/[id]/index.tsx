@@ -55,11 +55,11 @@ export default function DishDetail() {
   const canDelete = d.added_by === userId || isAdmin;
 
   return (
-    <Screen edges={[]} padded={false}>
+    <Screen edges={['top']} padded={false}>
       <View style={[styles.hero, { backgroundColor: colors.surfaceAlt }]}>
         {photo ? <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} accessibilityLabel={`Photo of ${d.name}`} />
           : <View style={styles.ph}><Text style={{ fontSize: 72 }}>🍛</Text></View>}
-        <SafeAreaView edges={['top']} style={styles.bar}>
+        <SafeAreaView edges={[]} style={styles.bar}>
           <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} filled />
           <View style={{ flex: 1 }} />
           <View style={{ backgroundColor: colors.surface, borderRadius: 999 }}><SaveButton groupId={gid} target={{ dish_id: id }} /></View>

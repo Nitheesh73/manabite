@@ -11,6 +11,7 @@ import { TextField } from '@/components/ui/TextField';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useCreateGroup, usePendingJoinRequests, useRedeemInvite } from '@/features/groups/hooks';
 import { useMyProfile, useUpdateProfile } from '@/features/profile/hooks';
+import { isPlaceholderName } from '@/features/profile/name';
 import { friendlyError } from '@/lib/errors';
 import { spacing } from '@/theme/tokens';
 
@@ -25,10 +26,13 @@ export default function Onboarding() {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [groupName, setGroupName] = useState('');
-  const displayName = name || profile.data?.display_name || '';
+  const { session } = useAuth();
+  const stored = isPlaceholderName(profile.data?.display_name, session?.user.email) ? '' : profile.data?.display_name ?? '';
+  const displayName = name || stored;
+  const nameOk = displayName.trim().length > 0;
 
   const saveName = async () => {
-    if (name.trim() && name.trim() !== profile.data?.display_name) await updateProfile.mutateAsync({ display_name: name.trim() });
+    if (displayName.trim() && displayName.trim() !== profile.data?.display_name) await updateProfile.mutateAsync({ display_name: displayName.trim() });
   };
 
   const join = async () => {
@@ -61,7 +65,7 @@ export default function Onboarding() {
       </Animated.View>
 
       <Card style={{ gap: spacing.md }}>
-        <TextField label={t('onb.callMe')} value={displayName} onChangeText={setName} maxLength={50} autoComplete="name" />
+        <TextField label={t('onb.callMe')} value={displayName} onChangeText={setName} maxLength={50} autoComplete="name" placeholder="Your name" />
       </Card>
 
       {pending.data?.length ? (
@@ -76,13 +80,13 @@ export default function Onboarding() {
         <Text variant="heading">{t('onb.joinFriends')}</Text>
         <TextField label={t('onb.inviteCode')} placeholder="e.g. 7KQ2-MXP9-RT" autoCapitalize="characters" autoCorrect={false} value={code}
           onChangeText={setCode} testID="invite-code" />
-        <Button label={t('onb.joinGroup')} icon="people" onPress={join} loading={redeem.isPending} disabled={code.replace(/\W/g, '').length < 8} />
+        <Button label={t('onb.joinGroup')} icon="people" onPress={join} loading={redeem.isPending} disabled={code.replace(/\W/g, '').length < 8 || !nameOk} />
       </Card>
 
       <Card style={{ gap: spacing.md }}>
         <Text variant="heading">{t('onb.startNew')}</Text>
         <TextField label={t('onb.groupName')} placeholder="Mana Foodies" value={groupName} onChangeText={setGroupName} maxLength={60} />
-        <Button label={t('onb.createGroup')} variant="secondary" icon="add-circle" onPress={createGroup} loading={create.isPending} disabled={!groupName.trim()} />
+        <Button label={t('onb.createGroup')} variant="secondary" icon="add-circle" onPress={createGroup} loading={create.isPending} disabled={!groupName.trim() || !nameOk} />
       </Card>
       <View style={{ alignItems: 'center' }}>
         <Button label={t('menu.signOut')} variant="ghost" size="sm" onPress={signOut} />

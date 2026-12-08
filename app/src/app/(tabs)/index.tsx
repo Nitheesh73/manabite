@@ -23,6 +23,9 @@ import { useOpenPolls } from '@/features/polls/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
 import { useCategories, useRestaurants, useTasteOfHome, useTopDishes } from '@/features/restaurants/hooks';
 import { greetingKey } from '@/lib/format';
+import { GroupSwitcher } from '@/components/food/GroupSwitcher';
+import { NamePrompt } from '@/components/food/NamePrompt';
+import { useDisplayName } from '@/features/profile/name';
 import { pollDeadline } from '@/lib/polls';
 import { usePreferences } from '@/lib/preferences';
 import { rankScore } from '@/lib/ratings';
@@ -62,7 +65,8 @@ export default function Home() {
   }, [wishlist.data, recent.data]);
   const playful = t('greeting.playful', { returnObjects: true }) as string[];
   const tagline = useMemo(() => playful[new Date().getDate() % playful.length], [playful]);
-  const name = profile.data?.display_name?.split(' ')[0] ?? '';
+  const { name: fullName, missing: nameMissing } = useDisplayName();
+  const name = fullName.split(' ')[0] ?? '';
 
   const quick = (categories.data ?? []).filter((c) => c.group_id === null && QUICK.includes(c.slug));
   const unreadNotifs = useUnreadNotificationCount();
@@ -82,9 +86,12 @@ export default function Home() {
             {unreadNotifs > 0 ? <View pointerEvents="none" style={[styles.bellDot, { backgroundColor: accent }]} /> : null}
           </View>
           <ScalePressable accessibilityLabel="Open your profile" onPress={() => router.push('/(tabs)/profile')}>
-            <Avatar name={profile.data?.display_name ?? ''} path={profile.data?.avatar_path} preset={profile.data?.avatar_preset} accent={profile.data?.accent_color} size={44} />
+            <Avatar name={fullName || '?'} path={profile.data?.avatar_path} preset={profile.data?.avatar_preset} accent={profile.data?.accent_color} size={44} />
           </ScalePressable>
         </Animated.View>
+
+        <GroupSwitcher />
+        {nameMissing ? <NamePrompt /> : null}
 
         <ScalePressable onPress={() => router.push('/search')} accessibilityLabel={t('home.search')} accessibilityRole="search" scaleTo={0.99}
           style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="home-search">

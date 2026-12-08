@@ -42,3 +42,4 @@ jobs:
       - run: supabase start -x studio,imgproxy,vector,logflare,supavisor,edge-runtime,postgres-meta,mailpit
       - run: supabase db reset
       - run: node --test supabase/tests/rls.test.mjs
+      - run: SUPABASE=supabase ./scripts/test-backend-hosted.sh

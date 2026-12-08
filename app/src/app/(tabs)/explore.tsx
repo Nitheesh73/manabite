@@ -93,7 +93,8 @@ export default function Explore() {
           refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} tintColor={accent} />}
           ListHeaderComponent={data.length ? <Text variant="caption" color="muted">{data.length} {data.length === 1 ? 'place' : 'places'}</Text> : undefined}
           ListEmptyComponent={list.isLoading ? <View style={{ gap: spacing.md }}>{[0, 1, 2, 3].map((i) => <Skeleton key={i} height={84} radius={radii.lg} />)}</View>
-            : <EmptyState emoji="🧭" title="No places match" body="Try another city or category, or add a new place." action={{ label: 'Save a place', onPress: () => router.push('/add/restaurant') }} />}
+            : <EmptyState emoji="🧭" title="No places match" body={category ? 'Places only show under a cuisine if they were saved with it. Clear the cuisine filter to see everything in this city.' : 'Try another city, or add a new place.'}
+                action={category ? { label: 'Clear cuisine filter', onPress: () => setCategory(null) } : { label: 'Save a place', onPress: () => router.push('/add/restaurant') }} />}
           renderItem={({ item }) => <RestaurantCard item={item.r} distance={item.km != null ? formatDistance(item.km, unit) : null} />}
           initialNumToRender={8}
           windowSize={7}

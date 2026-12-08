@@ -1,7 +1,9 @@
+import { GroupSwitcher } from '@/components/food/GroupSwitcher';
+import { plural } from '@/lib/plural';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MessageBubble, type ChatItem } from '@/components/chat/MessageBubble';
@@ -104,6 +106,10 @@ export default function Chat() {
   const renderBody = useCallback((body: string) => body.split(/(@[\p{L}\p{N}_.]{2,30})/u).map((part, i) =>
     part.startsWith('@') ? <Text key={i} variant="bodyStrong" style={{ textDecorationLine: 'underline' }}>{part}</Text> : part), []);
 
+  const chrono = useMemo(() => [...items].reverse(), [items]);
+  const listRef = useRef<FlatList<ChatItem>>(null);
+  const loadingOlder = useRef(false);
+
   const mentionQuery = text.match(/@([\p{L}\p{N}_.]*)$/u)?.[1]?.toLowerCase();
   const suggestions = mentionQuery != null ? mentionable.filter((m) => (m.username ?? m.display_name ?? '').toLowerCase().startsWith(mentionQuery)).slice(0, 5) : [];
 
@@ -113,8 +119,8 @@ export default function Chat() {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={[styles.header, { borderColor: colors.border }]}>
-        <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }} numberOfLines={1}>{group?.name}</Text>
-        <Text variant="caption" color="muted">{members.data?.length ?? 0} members</Text>
+        <View style={{ flex: 1 }}><GroupSwitcher /></View>
+        <Text variant="caption" color="muted">{plural(members.data?.length ?? 0, 'member')}</Text>
       </View>
       {pinned ? (
         <View style={[styles.pinned, { backgroundColor: colors.surfaceAlt }]}>
@@ -124,16 +130,18 @@ export default function Chat() {
       ) : null}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}>
         <FlatList
-          inverted
-          data={items}
+          ref={listRef}
+          data={chrono}
           keyExtractor={(i) => i.key}
           contentContainerStyle={{ paddingVertical: spacing.md }}
-          onEndReached={() => messages.hasNextPage && !messages.isFetchingNextPage && messages.fetchNextPage()}
-          onEndReachedThreshold={0.4}
-          ListFooterComponent={messages.isFetchingNextPage ? <ActivityIndicator style={{ margin: spacing.md }} /> : undefined}
-          ListEmptyComponent={<View style={{ transform: [{ scaleY: -1 }] }}><EmptyState emoji="👋" title="Say hi to the group!" body="Share a place, ask Em Tindam?, or drop a food photo." /></View>}
+          onStartReached={() => { if (messages.hasNextPage && !messages.isFetchingNextPage) { loadingOlder.current = true; void messages.fetchNextPage(); } }}
+          onStartReachedThreshold={0.4}
+          maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
+          onContentSizeChange={() => { if (loadingOlder.current) { loadingOlder.current = false; return; } listRef.current?.scrollToEnd({ animated: false }); }}
+          ListHeaderComponent={messages.isFetchingNextPage ? <ActivityIndicator style={{ margin: spacing.md }} /> : undefined}
+          ListEmptyComponent={<EmptyState emoji="👋" title="Say hi to the group!" body="Share a place, ask Em Tindam?, or drop a food photo." />}
           renderItem={({ item, index }) => {
-            const older = items[index + 1];
+            const older = chrono[index - 1];
             return (
               <MessageBubble item={item} mine={item.senderId === userId} member={memberMap.get(item.senderId ?? '')} myId={userId ?? ''}
                 showAuthor={!older || older.senderId !== item.senderId} replyTo={item.replyToId ? byId.get(item.replyToId) : null}

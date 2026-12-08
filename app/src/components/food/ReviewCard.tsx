@@ -49,7 +49,7 @@ export function ReviewCard({ review, kind, groupId, members, isAdmin, onEdit, on
   return (
     <Card style={{ gap: spacing.sm }}>
       <View style={styles.row}>
-        <Avatar name={name} path={author?.avatar_path} preset={author?.avatar_preset} accent={author?.accent_color} size={36} />
+        <Avatar name={author?.display_name || name} path={author?.avatar_path} preset={author?.avatar_preset} accent={author?.accent_color} size={36} />
         <View style={{ flex: 1 }}>
           <Text variant="bodyStrong">{name}{author?.food_title ? <Text variant="caption" color="muted">{`  ·  ${author.food_title}`}</Text> : null}</Text>
           <Text variant="caption" color="muted">

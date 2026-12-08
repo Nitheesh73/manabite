@@ -23,6 +23,7 @@ import { useCategories, useRestaurant, useRestaurants } from '@/features/restaur
 import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/lib/errors';
 import { parseMoneyToCents } from '@/lib/format';
+import { suggestDishes } from '@/lib/dishNames';
 import { dishSchema, type DishForm } from '@/lib/validation';
 import { spacing } from '@/theme/tokens';
 
@@ -44,10 +45,12 @@ export default function AddDish() {
   const [taste, setTaste] = useState<number | null>(null);
   const [again, setAgain] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(0);
   const e = editing.data;
   const currency = CURRENCY_BY_COUNTRY[restaurant.data?.country_code ?? 'US'] ?? 'USD';
 
-  const { control, handleSubmit, watch, formState } = useForm<DishForm>({
+  const [more, setMore] = useState(!!dishId);
+  const { control, handleSubmit, watch, formState, reset, setValue } = useForm<DishForm>({
     resolver: zodResolver(dishSchema),
     values: e ? {
       name: e.name ?? '', category_id: e.category_id, price: e.price_cents != null ? (e.price_cents / 100).toFixed(2) : '', currency: e.currency ?? currency,
@@ -77,7 +80,7 @@ export default function AddDish() {
     );
   }
 
-  const submit = handleSubmit(async (f) => {
+  const submitWith = (another: boolean) => handleSubmit(async (f) => {
     const target = grId ?? e?.group_restaurant_id;
     if (!target) return;
     setBusy(true);
@@ -93,7 +96,10 @@ export default function AddDish() {
         if (pErr) throw pErr;
       }
       if (taste) await reviewFor(id).mutateAsync({ taste, would_order_again: again });
-      router.replace({ pathname: '/dish/[id]', params: { id } });
+      if (another) {
+        reset({ name: '', currency, is_must_try: false, reminds_of_home: false, spice_level: null, portion: null, category_id: null, recommended_by: null });
+        setLocalPhoto(null); setTaste(null); setAgain(null); setSaved((n) => n + 1);
+      } else router.replace({ pathname: '/dish/[id]', params: { id } });
     } catch (err) {
       Alert.alert("Couldn't save dish", friendlyError(err));
     } finally {
@@ -115,6 +121,11 @@ export default function AddDish() {
           <TextField label="Dish name *" placeholder="e.g. Gongura Chicken Biryani" value={field.value} onChangeText={field.onChange} autoFocus={!dishId}
             error={formState.errors.name?.message} testID="dish-name" />
         )} />
+        {!dishId ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+            {suggestDishes(watch('name') ?? '').map((n) => <Chip key={n} label={n} onPress={() => setValue('name', n, { shouldValidate: true })} />)}
+          </View>
+        ) : null}
         <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
           {localPhoto ? <Image source={{ uri: localPhoto }} style={{ width: 64, height: 64, borderRadius: 12 }} accessibilityLabel="Selected photo" /> : null}
           <Button label={localPhoto ? 'Change photo' : 'Add photo'} icon="camera" variant="secondary" size="sm"
@@ -132,6 +143,8 @@ export default function AddDish() {
         </Card>
       ) : null}
 
+      {!more ? <Button label="More details (price, spice, notes…)" variant="ghost" size="sm" icon="chevron-down" onPress={() => setMore(true)} /> : null}
+      {more ? <>
       <Card style={{ gap: spacing.md }}>
         <Text variant="subheading">Category</Text>
         <Controller control={control} name="category_id" render={({ field }) => (
@@ -168,7 +181,10 @@ export default function AddDish() {
         <Controller control={control} name="is_must_try" render={({ field }) => <ToggleRow label="⭐ Must try" value={field.value} onChange={field.onChange} />} />
         <Controller control={control} name="reminds_of_home" render={({ field }) => <ToggleRow label="🏡 Reminds me of home" hint="Adds it to Taste of Home" value={field.value} onChange={field.onChange} />} />
       </Card>
-      <Button label={dishId ? 'Save changes' : 'Save dish'} icon="checkmark-circle" onPress={submit} loading={busy} testID="dish-save" />
+      </> : null}
+      {saved ? <Text color="muted" center>✅ {saved} dish{saved === 1 ? '' : 'es'} added. Add the next one!</Text> : null}
+      <Button label={dishId ? 'Save changes' : 'Save dish'} icon="checkmark-circle" onPress={submitWith(false)} loading={busy} testID="dish-save" />
+      {!dishId ? <Button label="Save & add another" icon="add-circle-outline" variant="secondary" onPress={submitWith(true)} disabled={busy} testID="dish-save-another" /> : null}
     </Screen>
   );
 

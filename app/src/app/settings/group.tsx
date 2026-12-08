@@ -14,7 +14,7 @@ import { TextField } from '@/components/ui/TextField';
 import { ToggleRow } from '@/components/ui/Toggle';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { formatInviteCode, useGroupAdmin, useInvitations, useJoinRequests } from '@/features/groups/admin';
-import { useActiveGroup, useGroupMembers, useRedeemInvite, type GroupMember } from '@/features/groups/hooks';
+import { useActiveGroup, useCreateGroup, useGroupMembers, useRedeemInvite, type GroupMember } from '@/features/groups/hooks';
 import { friendlyError } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
 import { usePreferences } from '@/lib/preferences';
@@ -25,6 +25,8 @@ export default function GroupSettings() {
   const { userId } = useAuth();
   const { group, groups } = useActiveGroup();
   const setActive = usePreferences((s) => s.setActiveGroup);
+  const createGroup = useCreateGroup();
+  const [newName, setNewName] = useState('');
   const gid = group?.id ?? '';
   const role = group?.role;
   const isAdmin = role === 'owner' || role === 'admin';
@@ -138,6 +140,14 @@ export default function GroupSettings() {
           {m.user_id !== userId ? <Button label="Manage" size="sm" variant="ghost" onPress={() => memberActions(m)} /> : null}
         </Card>
       ))}
+
+      <Card style={{ gap: spacing.md }}>
+        <Text variant="subheading">Start a new group</Text>
+        <Text variant="caption" color="muted">Each group has its own places, chat and polls.</Text>
+        <TextField label="Group name" value={newName} onChangeText={setNewName} maxLength={60} />
+        <Button label="Create group" icon="add-circle" disabled={!newName.trim()} loading={createGroup.isPending}
+          onPress={() => createGroup.mutate({ name: newName.trim() }, { onSuccess: () => { setNewName(''); Alert.alert('Group created', `You are now in ${newName.trim()}.`); }, onError: fail("Couldn't create the group") })} />
+      </Card>
 
       <Card style={{ gap: spacing.md }}>
         <Text variant="subheading">Join another group</Text>

@@ -18,7 +18,7 @@ import { useActiveGroupId } from '@/features/groups/hooks';
 import { findDuplicates, useCategories, useCreateRestaurant } from '@/features/restaurants/hooks';
 import { friendlyError } from '@/lib/errors';
 import { todayISO } from '@/lib/format';
-import { parseMapsLink } from '@/lib/geo';
+import { readMapsText } from '@/lib/mapsLink';
 import { usePreferences, type SelectedCity } from '@/lib/preferences';
 import { supabase } from '@/lib/supabase';
 import { restaurantSchema, type RestaurantForm } from '@/lib/validation';
@@ -42,8 +42,8 @@ export default function AddRestaurant() {
   const selectedCats = watch('category_ids') ?? [];
   const price = watch('price_level');
 
-  const applyLink = (text: string | null | undefined, announce: boolean) => {
-    const parsed = parseMapsLink(text ?? '');
+  const applyLink = async (text: string | null | undefined, announce: boolean) => {
+    const parsed = await readMapsText(text ?? '');
     if (!parsed) {
       if (!announce) return;
       Alert.alert('No maps link found', 'Copy a Google Maps or Apple Maps link first, then tap Paste.');
@@ -64,7 +64,7 @@ export default function AddRestaurant() {
   const { url: sharedUrl } = useLocalSearchParams<{ url?: string }>();
   const handled = useRef(false);
   useEffect(() => {
-    if (sharedUrl && !handled.current) { handled.current = true; applyLink(sharedUrl, false); }
+    if (sharedUrl && !handled.current) { handled.current = true; void applyLink(sharedUrl, false); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sharedUrl]);
 

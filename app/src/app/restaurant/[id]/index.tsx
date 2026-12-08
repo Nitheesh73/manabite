@@ -117,12 +117,12 @@ export default function RestaurantDetail() {
   ] as const;
 
   return (
-    <Screen edges={[]} padded={false}>
+    <Screen edges={['top']} padded={false}>
       <View style={[styles.hero, { backgroundColor: colors.surfaceAlt }]}>
         {cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} accessibilityLabel={`Photo of ${title}`} />
           : <View style={styles.heroPh}><Text style={{ fontSize: 64 }}>🍽️</Text>
               <Button label={uploading ? 'Uploading…' : 'Add a cover photo'} size="sm" variant="secondary" icon="camera" onPress={setCover} loading={uploading} /></View>}
-        <SafeAreaView edges={['top']} style={styles.heroBar}>
+        <SafeAreaView edges={[]} style={styles.heroBar}>
           <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} filled />
           <View style={{ flex: 1 }} />
           <View style={[styles.round, { backgroundColor: colors.surface }]}><SaveButton groupId={gid} target={{ group_restaurant_id: id }} list="wishlist" /></View>
