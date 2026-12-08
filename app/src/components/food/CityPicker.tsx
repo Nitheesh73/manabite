@@ -9,7 +9,7 @@ import { Chip } from '../ui/Chip';
 import { IconButton } from '../ui/IconButton';
 import { Text } from '../ui/Text';
 import { TextField } from '../ui/TextField';
-import { addCity, locateNearestCity, useCities, useCountries, useRegions } from '@/features/locations/hooks';
+import { addCity, locateNearestCity, useCities, useCitySearch, useRegions } from '@/features/locations/hooks';
 import { friendlyError } from '@/lib/errors';
 import { usePreferences, type SelectedCity } from '@/lib/preferences';
 import { useAppTheme } from '@/theme/ThemeProvider';
@@ -33,12 +33,12 @@ export function CityPicker({ visible, onClose, onSelect, onSelectRegion, allowAl
 }) {
   const { colors, reduceMotion } = useAppTheme();
   const recent = usePreferences((s) => s.recentCities);
-  const [country, setCountry] = useState('US');
+  const country = 'US'; // ManaBite is US-only for now
   const [region, setRegion] = useState<{ id: string; code: string; name: string } | null>(null);
   const [filter, setFilter] = useState('');
   const [locating, setLocating] = useState(false);
-  const countries = useCountries();
   const regions = useRegions(country);
+  const citySearch = useCitySearch(region ? '' : filter, country);
   const cities = useCities(region?.id ?? null);
 
   const f = filter.trim().toLowerCase();
@@ -92,9 +92,6 @@ export function CityPicker({ visible, onClose, onSelect, onSelectRegion, allowAl
         <View style={{ paddingHorizontal: spacing.lg, gap: spacing.md }}>
           {!region ? (
             <>
-              <FlatList horizontal data={countries.data ?? []} keyExtractor={(c) => c.code} showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: spacing.sm }}
-                renderItem={({ item }) => <Chip label={item.name} selected={item.code === country} onPress={() => setCountry(item.code)} />} />
               <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
                 <Button label="Use my location" icon="navigate" size="sm" variant="secondary" loading={locating} onPress={useLocation}
                   accessibilityHint="Asks for location permission once, only to suggest the nearest city" />
@@ -107,10 +104,19 @@ export function CityPicker({ visible, onClose, onSelect, onSelectRegion, allowAl
               ) : null}
             </>
           ) : null}
-          <TextField label={region ? 'Search or add a city' : 'Search states'} value={filter} onChangeText={setFilter} autoCorrect={false} />
+          <TextField label={region ? 'Search or add a city' : 'Search any city or state'} placeholder={region ? undefined : 'e.g. Irving or Texas'} value={filter} onChangeText={setFilter} autoCorrect={false} />
         </View>
         {!region ? (
           <FlatList data={regionList} keyExtractor={(r) => r.id} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled"
+            ListHeaderComponent={f.length >= 2 ? (
+              <View style={{ marginBottom: spacing.md }}>
+                {(citySearch.data ?? []).map((c) => (
+                  <Row key={c.id} label={c.name} sub={c.regions.code} onPress={() => choose({ cityId: c.id, cityName: c.name, regionCode: c.regions.code, regionName: c.regions.name, countryCode: c.regions.country_code })} />
+                ))}
+                {citySearch.data && !citySearch.data.length ? <Text variant="caption" color="muted" style={{ paddingVertical: spacing.sm }}>No saved city called "{filter.trim()}" yet. Pick its state below to add it.</Text> : null}
+                {regionList.length ? <Text variant="caption" color="muted" style={{ marginTop: spacing.md }}>States</Text> : null}
+              </View>
+            ) : undefined}
             renderItem={({ item }) => <Row label={item.name} sub={item.code} onPress={() => { setRegion(item); setFilter(''); }} />} />
         ) : (
           <Animated.View entering={reduceMotion ? FadeIn : SlideInRight.springify().damping(18)} style={{ flex: 1 }}>

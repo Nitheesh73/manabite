@@ -42,17 +42,22 @@ export function useCities(regionId: string | null) {
 }
 
 /** Cities by name across all regions (handles same-named cities in different states). */
-export function useCitySearch(q: string) {
+export function useCitySearch(q: string, countryCode = 'US') {
   const term = q.trim();
   return useQuery({
-    queryKey: ['city-search', term.toLowerCase()],
+    queryKey: ['city-search', countryCode, term.toLowerCase()],
     enabled: term.length >= 2,
+    staleTime: 10 * 60_000,
+    placeholderData: (prev) => prev,
     queryFn: async () => {
       const { data, error } = await supabase.from('cities')
-        .select('id, name, lat, lng, region_id, regions(code, name, country_code)')
-        .ilike('name', `%${term.replace(/[%_]/g, '')}%`).limit(20);
+        .select('id, name, lat, lng, region_id, regions!inner(code, name, country_code)')
+        .eq('regions.country_code', countryCode)
+        .ilike('name', `%${term.replace(/[%_\\]/g, '')}%`).order('name').limit(40);
       if (error) throw error;
-      return data;
+      // Names that start with what was typed come first ("irv" -> Irving before Fort Irvine).
+      const t = term.toLowerCase();
+      return [...data].sort((a, b) => Number(!a.name.toLowerCase().startsWith(t)) - Number(!b.name.toLowerCase().startsWith(t)));
     },
   });
 }
