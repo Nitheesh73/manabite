@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { AppleMaps } from 'expo-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { useRouter } from 'expo-router';
 import { createElement, useEffect, useMemo, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { RestaurantCard } from '@/components/food/RestaurantCard';
+import { NativeMap } from '@/components/map/NativeMap';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { useActiveGroup } from '@/features/groups/hooks';
@@ -65,8 +65,8 @@ export default function MapScreen() {
 
   const overlay = (
     <>
-      {approx ? (
-        <View style={[styles.note, { backgroundColor: colors.surface, top: spacing.sm }]} pointerEvents="none">
+      {approx && !chosen ? (
+        <View style={[styles.note, { backgroundColor: colors.surface, bottom: spacing.md + insets.bottom }]} pointerEvents="none">
           <Text variant="caption" color="muted">{approx === points.length ? 'Pins are near each city centre' : `${approx} of ${points.length} pins are near the city centre`}. Add a maps link to a place for its exact spot.</Text>
         </View>
       ) : null}
@@ -99,12 +99,7 @@ export default function MapScreen() {
   }
   return (
     <View style={styles.flex}>
-      <AppleMaps.View
-        style={styles.flex}
-        cameraPosition={camera ? { coordinates: { latitude: camera.latitude, longitude: camera.longitude }, zoom: camera.zoom } : undefined}
-        markers={points.map((p) => ({ id: p.id, title: p.name, coordinates: { latitude: p.lat, longitude: p.lng } }))}
-        onMarkerClick={(m) => setSelected(m.id ?? null)}
-      />
+      <NativeMap points={points} camera={camera} onSelect={setSelected} />
       {overlay}
     </View>
   );

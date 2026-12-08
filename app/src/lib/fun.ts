@@ -22,7 +22,8 @@ export function matchAmmaDish(query: string, dishes: MatchDish[], limit = 5): { 
   const expanded = new Set(q);
   for (const t of q) {
     for (const [k, v] of Object.entries(SYNONYMS)) {
-      if (prefixOf(t, k) || v.some((x) => x.split(' ').some((w) => prefixOf(t, w)))) { expanded.add(k); v.forEach((x) => x.split(' ').forEach((w) => expanded.add(w))); }
+      // Synonyms only kick in from 3 letters, so "pu" doesn't drag in every "pulao".
+      if (t.length >= 3 && (prefixOf(t, k) || v.some((x) => x.split(' ').some((w) => prefixOf(t, w))))) { expanded.add(k); v.forEach((x) => x.split(' ').forEach((w) => expanded.add(w))); }
     }
   }
   const scored = dishes.map((dish) => {
