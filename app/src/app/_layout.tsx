@@ -6,13 +6,14 @@ import { focusManager, onlineManager, QueryClientProvider } from '@tanstack/reac
 import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppState, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import i18n from '@/i18n';
 import { Text } from '@/components/ui/Text';
 import { LoadingState } from '@/components/ui/States';
+import { SaladIntro } from '@/components/motion/SaladIntro';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { useOutbox } from '@/features/chat/outbox';
 import { useActiveGroup } from '@/features/groups/hooks';
@@ -63,7 +64,7 @@ function ThemedRoot() {
 function Navigator() {
   const { session, initializing } = useAuth();
   const { group, isLoading: groupsLoading } = useActiveGroup();
-  const { colors, scheme } = useAppTheme();
+  const { colors } = useAppTheme();
   const language = usePreferences((s) => s.language);
   usePushLifecycle();
   useReviewQueueSync();
@@ -76,9 +77,13 @@ function Navigator() {
   }, [session]);
 
   const ready = !initializing && (!session || !groupsLoading);
+  // The native splash hands over straight away to the animated salad intro, which stays up until
+  // it has played and auth/groups are loaded.
+  const [introDone, setIntroDone] = useState(false);
+  const finishIntro = useCallback(() => setIntroDone(true), []);
   useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
-  }, [ready]);
+    void SplashScreen.hideAsync();
+  }, []);
 
   if (!env.isConfigured) {
     return (
@@ -88,10 +93,19 @@ function Navigator() {
       </View>
     );
   }
-  if (!ready) return <View style={{ flex: 1, backgroundColor: colors.background }}><LoadingState /></View>;
 
   const signedIn = !!session;
   const hasGroup = !!group;
+  return (
+    <>
+      {ready ? <AppStack signedIn={signedIn} hasGroup={hasGroup} /> : <View style={{ flex: 1, backgroundColor: colors.background }}>{introDone ? <LoadingState /> : null}</View>}
+      {introDone ? null : <SaladIntro ready={ready} onDone={finishIntro} />}
+    </>
+  );
+}
+
+function AppStack({ signedIn, hasGroup }: { signedIn: boolean; hasGroup: boolean }) {
+  const { colors, scheme } = useAppTheme();
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
