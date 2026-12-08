@@ -136,3 +136,11 @@ export function useCollectionItem() {
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['collections'] }); void qc.invalidateQueries({ queryKey: ['collection-detail'] }); void qc.invalidateQueries({ queryKey: ['collection'] }); },
   });
 }
+
+/** Put a restaurant on one of my system lists (wishlist, favorites, never_again) right after saving it. */
+export async function addToSystemList(groupId: string, userId: string, key: 'favorites' | 'wishlist' | 'never_again', groupRestaurantId: string) {
+  const { data } = await supabase.from('collections').select('id').eq('group_id', groupId).eq('owner_id', userId).eq('system_key', key).maybeSingle();
+  if (!data) return;
+  const { error } = await supabase.from('collection_items').insert({ collection_id: data.id, group_restaurant_id: groupRestaurantId } as never);
+  if (error && error.code !== '23505') throw error;
+}

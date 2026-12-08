@@ -1,10 +1,11 @@
 import { GroupSwitcher } from '@/components/food/GroupSwitcher';
+import { callUrl } from '@/lib/call';
 import { plural } from '@/lib/plural';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Alert } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MessageBubble, type ChatItem } from '@/components/chat/MessageBubble';
@@ -93,6 +94,12 @@ export default function Chat() {
     setReplyTo(null);
   };
 
+  const startCall = () => Alert.alert('Start a group call?', 'Opens a free Jitsi Meet room just for this group. We can also post the link in chat so friends can join.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Open only', onPress: () => void Linking.openURL(callUrl(gid!)) },
+    { text: 'Open and tell group', onPress: () => { send({ kind: 'text', body: `📞 Group call is on! Join: ${callUrl(gid!)}`, replyToId: null, mentions: [] }); void Linking.openURL(callUrl(gid!)); } },
+  ]);
+
   const sendPhoto = async () => {
     try {
       const uri = await pickImage();
@@ -121,6 +128,7 @@ export default function Chat() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={[styles.header, { borderColor: colors.border }]}>
         <View style={{ flex: 1 }}><GroupSwitcher /></View>
+        <IconButton icon="call-outline" label="Start group call" onPress={startCall} />
         <Text variant="caption" color="muted">{plural(members.data?.length ?? 0, 'member')}</Text>
       </View>
       {pinned ? (

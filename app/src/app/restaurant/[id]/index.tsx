@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActionSheetIOS, Linking, Platform, Share, StyleSheet, View } from 'react-native';
-import { Alert } from '@/components/ui/Dialog';
+import { Alert, toast } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import { DishTile } from '@/components/food/DishTile';
@@ -142,7 +142,18 @@ export default function RestaurantDetail() {
             {(d.category_ids ?? []).map((cid) => catMap.get(cid)).filter(Boolean).map((c) => <Chip key={c!.id} label={c!.name} emoji={c!.emoji} />)}
           </View>
         </View>
-        {added ? <Card style={{ backgroundColor: colors.surfaceAlt }}><Text>🎉 Saved! Add the dishes you tried so friends know what to order.</Text></Card> : null}
+        {added ? (
+          <Card style={{ backgroundColor: colors.surfaceAlt, gap: spacing.sm }}>
+            <Text variant="subheading">🎉 Saved! What next?</Text>
+            <View style={styles.wrap}>
+              <Button label="Rate it" size="sm" icon="star" onPress={() => router.push({ pathname: '/restaurant/[id]/review', params: { id } })} />
+              <Button label="Add a dish" size="sm" variant="secondary" icon="fast-food" onPress={() => router.push({ pathname: '/add/dish', params: { restaurantId: id } })} />
+              <Button label="Add a photo" size="sm" variant="secondary" icon="camera" onPress={setCover} />
+              <Button label="I'm here today" size="sm" variant="secondary" icon="checkmark-done" onPress={() => logVisit.mutate(todayISO(), { onSuccess: () => toast('Visit saved', 'success') })} />
+              <Button label="Share to chat" size="sm" variant="secondary" icon="paper-plane" onPress={shareToChat} />
+            </View>
+          </Card>
+        ) : null}
 
         <View style={styles.actions}>
           <Button label={t('common.directions')} icon="navigate" size="sm" variant="secondary" onPress={directions} />

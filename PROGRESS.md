@@ -1,4 +1,12 @@
-# Progress (checkpoint 2026-12-07)
+# Progress (checkpoint 2026-12-08)
+## V2 (2026-12-08, from S25 testing; none of it run on a device yet)
+- Fixes: maps short-link/share-text import (lib/mapsLink.ts), safe-area on restaurant/dish pages, pluralization, display name never the email prefix (NamePrompt, onboarding requires name), review avatar initial, chat list no longer inverted (mirrored text on Android), Explore empty-state clears category.
+- Design: tokens per V2 brief (contrast checked), tinted selected chips, themed Alert/toast (components/ui/Dialog.tsx; Alert is a drop-in), mascot, quick actions, empty-city Home state.
+- Explore: search box, Places/Dishes, scopes (city/nearby radius/state/all), 6 sorts (lib/explore.ts, tested), persisted filters, clear filters, all-categories sheet.
+- Add Place: quick save (name or link, city, cuisine, status, note), details behind More. No visit is created unless "Already visited". Added-by labels on cards/dishes/detail. Add dish: quick add + "Save & add another".
+- Groups: switcher on Home/Chat, create group in Settings. Group call: Jitsi room per group (lib/call.ts). GIFs not done (needs free Klipy key).
+- Tests: backend 33/33 incl. hosted-parity run (scripts/test-backend-hosted.sh, in CI), Jest 60, tsc/lint clean. On-device list: docs/DEVICE_TEST_CHECKLIST.md.
+## Earlier checkpoint 2026-12-07
 ## Done
 - P0 complete (see PLAN.md).
 - P1: Collections UI (/collections, /collection/[id], picker from restaurant/dish).

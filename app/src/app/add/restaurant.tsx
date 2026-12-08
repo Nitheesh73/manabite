@@ -3,8 +3,9 @@ import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Switch, View } from 'react-native';
-import { Alert } from '@/components/ui/Dialog';
+import { View } from 'react-native';
+import { Alert, toast } from '@/components/ui/Dialog';
+import { addToSystemList } from '@/features/collections/hooks';
 import { CityPicker } from '@/components/food/CityPicker';
 import { Confetti } from '@/components/motion/Confetti';
 import { Button } from '@/components/ui/Button';
@@ -34,11 +35,14 @@ export default function AddRestaurant() {
   const [picker, setPicker] = useState(false);
   const [more, setMore] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
+  const [status, setStatus] = useState<'want' | 'visited' | 'favorite' | 'avoid' | null>(null);
+  const [allCuisines, setAllCuisines] = useState(false);
+  const [linkNote, setLinkNote] = useState<string | null>(null);
   const categories = useCategories(groupId);
   const create = useCreateRestaurant(groupId);
-  const { control, handleSubmit, setValue, watch, formState } = useForm<RestaurantForm>({
+  const { control, handleSubmit, setValue, getValues, watch, formState } = useForm<RestaurantForm>({
     resolver: zodResolver(restaurantSchema),
-    defaultValues: { name: '', city_id: prefCity?.cityId ?? '', country_code: prefCity?.countryCode ?? 'US', category_ids: [], price_level: null, visited_today: true },
+    defaultValues: { name: '', city_id: prefCity?.cityId ?? '', country_code: prefCity?.countryCode ?? 'US', category_ids: [], price_level: null, visited_today: false },
   });
   const selectedCats = watch('category_ids') ?? [];
   const price = watch('price_level');
@@ -47,16 +51,19 @@ export default function AddRestaurant() {
     const parsed = await readMapsText(text ?? '');
     if (!parsed) {
       if (!announce) return;
-      Alert.alert('No maps link found', 'Copy a Google Maps or Apple Maps link first, then tap Paste.');
+      setLinkNote('No maps link found. Copy a Google Maps or Apple Maps link, then tap Paste.');
       return;
     }
+    setLinkNote(null);
     setValue('maps_url', parsed.url);
     if (parsed.name) setValue('name', parsed.name, { shouldValidate: true });
+    else if (/https?:\/\//i.test(getValues('name') ?? '')) setValue('name', '');
     if (parsed.lat != null) {
       setValue('lat', parsed.lat);
       setValue('lng', parsed.lng ?? null);
     }
-    if (!parsed.name && announce) Alert.alert('Link saved', "We couldn't read the place name from this link, so please type it in.");
+    if (!parsed.name) setLinkNote("Link kept, but we couldn't read the place name. Please type it in.");
+    else setLinkNote(`Filled in from your link${parsed.lat != null ? ' (with location)' : ''}. Please check the name and city.`);
   };
 
   const pasteLink = async () => applyLink(await Clipboard.getStringAsync(), true);
@@ -90,8 +97,13 @@ export default function AddRestaurant() {
       const { count } = await supabase.from('group_restaurants').select('id', { count: 'exact', head: true }).eq('added_by', userId!);
       const id = await create.mutateAsync({
         ...form, branch_name: form.branch_name || undefined, provider: 'manual',
-        visited_on: form.visited_today ? todayISO() : null, category_ids: form.category_ids,
+        visited_on: status === 'visited' ? todayISO() : null, category_ids: form.category_ids,
       });
+      try {
+        if (status === 'want') await addToSystemList(groupId, userId!, 'wishlist', id);
+        else if (status === 'favorite') await addToSystemList(groupId, userId!, 'favorites', id);
+        else if (status === 'avoid') await addToSystemList(groupId, userId!, 'never_again', id);
+      } catch { toast("Saved, but we couldn't add it to your list", 'error'); }
       const go = () => router.replace({ pathname: '/restaurant/[id]', params: { id, added: '1' } });
       if (count === 0) {
         setCelebrate(true);
@@ -107,59 +119,71 @@ export default function AddRestaurant() {
   const toggleCat = (id: string) =>
     setValue('category_ids', selectedCats.includes(id) ? selectedCats.filter((x) => x !== id) : [...selectedCats, id]);
 
+  const shownCuisines = allCuisines ? cuisines : cuisines.slice(0, 10);
+  const STATUS = [['want', 'Want to try', '📌'], ['visited', 'Already visited', '✅'], ['favorite', 'Favorite', '❤️'], ['avoid', 'Would not revisit', '🚫']] as const;
+
   return (
-    <Screen edges={['top', 'bottom']}>
+    <Screen edges={['top', 'bottom']} contentStyle={{ gap: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Text variant="title" style={{ flex: 1 }} accessibilityRole="header">Save a place</Text>
         <IconButton icon="close" label="Close" onPress={() => router.back()} />
       </View>
-      <Button label="Paste a Google / Apple Maps link" icon="clipboard-outline" variant="secondary" onPress={pasteLink} />
-      <Card style={{ gap: spacing.md }}>
-        <Controller control={control} name="name" render={({ field }) => (
-          <TextField label="Restaurant name *" placeholder="e.g. Spice Coast Kitchen" value={field.value} onChangeText={field.onChange}
-            error={formState.errors.name?.message} autoFocus testID="restaurant-name" />
-        )} />
-        <Controller control={control} name="branch_name" render={({ field }) => (
-          <TextField label="Branch / location (optional)" placeholder="e.g. Irving" value={field.value ?? ''} onChangeText={field.onChange}
-            hint="Different branches of the same restaurant are saved separately." />
-        )} />
-        <View style={{ gap: spacing.xs }}>
-          <Text variant="caption" color="muted">City *</Text>
-          <Button label={city ? `${city.cityName}${city.regionCode ? `, ${city.regionCode}` : ''}` : 'Choose city'} icon="location" variant="secondary"
-            onPress={() => setPicker(true)} />
-          {formState.errors.city_id ? <Text variant="caption" color="danger">Choose a city</Text> : null}
-        </View>
-        <Controller control={control} name="neighborhood" render={({ field }) => (
-          <TextField label="Neighborhood / area" placeholder="e.g. Las Colinas" value={field.value ?? ''} onChangeText={field.onChange} />
-        )} />
-      </Card>
 
-      <Card style={{ gap: spacing.md }}>
+      <Controller control={control} name="name" render={({ field }) => (
+        <TextField label="Restaurant name or maps link *" placeholder="Spice Coast Kitchen, or paste a link" value={field.value}
+          onChangeText={(t) => { field.onChange(t); if (/https?:\/\//i.test(t)) void applyLink(t, true); }}
+          error={formState.errors.name?.message} autoFocus testID="restaurant-name" />
+      )} />
+      <Button label="Paste from clipboard" icon="clipboard-outline" variant="secondary" size="sm" onPress={pasteLink} style={{ alignSelf: 'flex-start' }} />
+      {linkNote ? <Text variant="caption" color="muted">{linkNote}</Text> : null}
+
+      <View style={{ gap: spacing.xs }}>
+        <Text variant="caption" color="muted">City *</Text>
+        <Button label={city ? `${city.cityName}${city.regionCode ? `, ${city.regionCode}` : ''}` : 'Choose city'} icon="location" variant="secondary" size="sm"
+          onPress={() => setPicker(true)} style={{ alignSelf: 'flex-start' }} />
+        {formState.errors.city_id ? <Text variant="caption" color="danger">Choose a city</Text> : null}
+      </View>
+
+      <View style={{ gap: spacing.sm }}>
         <Text variant="subheading">Cuisine</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-          {cuisines.map((c) => <Chip key={c.id} label={c.name} emoji={c.emoji} selected={selectedCats.includes(c.id)} onPress={() => toggleCat(c.id)} />)}
+          {shownCuisines.map((c) => <Chip key={c.id} label={c.name} emoji={c.emoji} selected={selectedCats.includes(c.id)} onPress={() => toggleCat(c.id)} />)}
+          {cuisines.length > 10 ? <Chip label={allCuisines ? 'Fewer' : 'More…'} onPress={() => setAllCuisines(!allCuisines)} /> : null}
         </View>
-        <Text variant="subheading">Price</Text>
-        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          {[1, 2, 3, 4].map((p) => <Chip key={p} label={'$'.repeat(p)} selected={price === p} onPress={() => setValue('price_level', price === p ? null : p)} />)}
-        </View>
-        <Controller control={control} name="visited_today" render={({ field }) => (
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text>I visited today</Text>
-            <Switch value={!!field.value} onValueChange={field.onChange} accessibilityLabel="I visited today" />
-          </View>
-        )} />
-      </Card>
+      </View>
 
-      <Button label={more ? 'Hide extra details' : 'Add address, tags, contact…'} variant="ghost" icon={more ? 'chevron-up' : 'chevron-down'} onPress={() => setMore(!more)} />
+      <View style={{ gap: spacing.sm }}>
+        <Text variant="subheading">Where does it stand?</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+          {STATUS.map(([k, label, emoji]) => <Chip key={k} label={label} emoji={emoji} selected={status === k} onPress={() => setStatus(status === k ? null : k)} />)}
+        </View>
+      </View>
+
+      <Controller control={control} name="notes" render={({ field }) => (
+        <TextField label="Quick note (optional)" placeholder="Parking tips, what's special…" value={field.value ?? ''} onChangeText={field.onChange} multiline maxLength={2000} />
+      )} />
+
+      <Button label="Save restaurant" icon="checkmark-circle" onPress={handleSubmit((f) => save(f))} loading={create.isPending || formState.isSubmitting} testID="restaurant-save" />
+      <Button label={more ? 'Hide extra details' : 'More details (branch, price, address, contact…)'} variant="ghost" size="sm" icon={more ? 'chevron-up' : 'chevron-down'} onPress={() => setMore(!more)} />
       {more ? (
         <Card style={{ gap: spacing.md }}>
+          <Controller control={control} name="branch_name" render={({ field }) => (
+            <TextField label="Branch / location" placeholder="e.g. Irving" value={field.value ?? ''} onChangeText={field.onChange}
+              hint="Different branches of the same restaurant are saved separately." />
+          )} />
+          <Controller control={control} name="neighborhood" render={({ field }) => (
+            <TextField label="Neighborhood / area" placeholder="e.g. Las Colinas" value={field.value ?? ''} onChangeText={field.onChange} />
+          )} />
+          <Text variant="subheading">Price</Text>
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            {[1, 2, 3, 4].map((p) => <Chip key={p} label={'$'.repeat(p)} selected={price === p} onPress={() => setValue('price_level', price === p ? null : p)} />)}
+          </View>
           <Controller control={control} name="address_line" render={({ field }) => <TextField label="Street address" value={field.value ?? ''} onChangeText={field.onChange} autoComplete="street-address" />} />
           <Controller control={control} name="postal_code" render={({ field }) => <TextField label="ZIP / postal code" value={field.value ?? ''} onChangeText={field.onChange} keyboardType="numbers-and-punctuation" error={formState.errors.postal_code?.message} />} />
           <Controller control={control} name="phone" render={({ field }) => <TextField label="Phone" value={field.value ?? ''} onChangeText={field.onChange} keyboardType="phone-pad" error={formState.errors.phone?.message} />} />
           <Controller control={control} name="website" render={({ field }) => <TextField label="Website" value={field.value ?? ''} onChangeText={field.onChange} autoCapitalize="none" keyboardType="url" error={formState.errors.website?.message} />} />
           <Controller control={control} name="maps_url" render={({ field }) => <TextField label="Maps link" value={field.value ?? ''} onChangeText={field.onChange} autoCapitalize="none" keyboardType="url" error={formState.errors.maps_url?.message} />} />
-          <Controller control={control} name="opening_hours" render={({ field }) => <TextField label="Opening hours (optional)" value={field.value ?? ''} onChangeText={field.onChange} placeholder="e.g. Tue–Sun 11am–10pm" />} />
+          <Controller control={control} name="opening_hours" render={({ field }) => <TextField label="Opening hours" value={field.value ?? ''} onChangeText={field.onChange} placeholder="e.g. Tue–Sun 11am–10pm" />} />
           <Text variant="subheading">Tags</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
             {tags.map((c) => <Chip key={c.id} label={c.name} emoji={c.emoji} selected={selectedCats.includes(c.id)} onPress={() => toggleCat(c.id)} />)}
@@ -167,10 +191,6 @@ export default function AddRestaurant() {
           <Text variant="caption" color="muted">Dietary tags like Halal or Vegan are what friends reported, not a guarantee. Check with the restaurant.</Text>
         </Card>
       ) : null}
-      <Controller control={control} name="notes" render={({ field }) => (
-        <TextField label="Notes for friends" placeholder="Parking tips, best time to go, what's special…" value={field.value ?? ''} onChangeText={field.onChange} multiline maxLength={2000} />
-      )} />
-      <Button label="Save place" icon="checkmark-circle" onPress={handleSubmit((f) => save(f))} loading={create.isPending || formState.isSubmitting} testID="restaurant-save" />
       <CityPicker visible={picker} onClose={() => setPicker(false)} onSelect={(c) => {
         if (!c) return;
         setCity(c);
