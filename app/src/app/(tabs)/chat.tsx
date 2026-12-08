@@ -160,7 +160,7 @@ export default function Chat() {
         </View>
       ) : null}
       <View ref={kbRef} style={{ flex: 1, paddingBottom: kbInset }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}>
+      <KeyboardAvoidingView style={{ flex: 1, width: '100%', maxWidth: 900, alignSelf: 'center' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}>
         <FlatList
           ref={listRef}
           data={chrono}

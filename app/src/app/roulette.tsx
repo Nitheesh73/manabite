@@ -21,6 +21,7 @@ import { useActiveGroup } from '@/features/groups/hooks';
 import { useCategories, useRestaurants, type RestaurantCard as Place } from '@/features/restaurants/hooks';
 import { directionsUrl } from '@/lib/geo';
 import { usePreferences } from '@/lib/preferences';
+import { pickLabel } from '@/lib/mealTime';
 import { rouletteCandidates, rouletteWeight, weightedPick } from '@/lib/roulette';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
@@ -143,7 +144,7 @@ export default function Roulette() {
 
         {result ? (
           <Animated.View entering={FadeIn.delay(reduceMotion ? 0 : 150)} style={{ gap: spacing.md }}>
-            <SectionHeader title={t('roulette.tonight')} />
+            <SectionHeader title={pickLabel(new Date())} />
             <RestaurantCard item={result} />
             <View style={styles.chips}>
               <Button label={t('common.directions')} icon="navigate" size="sm" variant="secondary"

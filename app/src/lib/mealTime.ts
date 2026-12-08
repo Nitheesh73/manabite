@@ -27,3 +27,8 @@ export function mealTagline(date: Date): string {
   const lines = LINES[slot];
   return `${lines[(date.getDate() + slot.length) % lines.length]!} ${MEAL_EMOJI[slot]}`;
 }
+
+/** "Lunch pick", "Tonight's pick"... for the roulette result. */
+export function pickLabel(date: Date): string {
+  return { tiffin: 'Breakfast pick', lunch: 'Lunch pick', chai: 'Snack-time pick', dinner: "Tonight's pick", lateNight: 'Midnight-craving pick' }[mealSlot(date.getHours(), date.getMinutes())];
+}

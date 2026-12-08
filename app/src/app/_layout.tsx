@@ -11,6 +11,7 @@ import { AppState, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import i18n from '@/i18n';
+import { HeaderBack } from '@/components/ui/HeaderBack';
 import { Text } from '@/components/ui/Text';
 import { LoadingState } from '@/components/ui/States';
 import { SaladIntro } from '@/components/motion/SaladIntro';
@@ -122,8 +123,10 @@ function AppStack({ signedIn, hasGroup }: { signedIn: boolean; hasGroup: boolean
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, headerTintColor: colors.text,
-        headerStyle: { backgroundColor: colors.background }, headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold' }, headerShadowVisible: false }}>
+      <Stack screenOptions={({ navigation }) => ({ headerShown: false, contentStyle: { backgroundColor: colors.background }, headerTintColor: colors.text,
+        headerStyle: { backgroundColor: colors.background }, headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold' }, headerShadowVisible: false,
+        // Web: a page opened from a link or a refresh has nothing to go back to, so give its header a way home.
+        ...(Platform.OS === 'web' && !navigation.canGoBack() ? { headerLeft: () => <HeaderBack /> } : {}) })}>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>

@@ -62,6 +62,7 @@ export default function InviteFromContacts() {
       </View>
       {!isAdmin ? <EmptyState emoji="🔒" title="Admins send invites" body="Ask an admin of this group to invite your friend, or share the group name with them." />
         : state === 'loading' ? <LoadingState label="Reading contacts" />
+        : Platform.OS === 'web' ? <EmptyState emoji="📱" title="Contacts live on your phone" body="Browsers can't read your contacts. Create an invite code and send it in any chat instead." action={{ label: 'Create an invite code', onPress: () => router.replace('/settings/group') }} />
         : state === 'denied' ? <EmptyState emoji="🔒" title="Contacts are off" body="Allow contacts to pick friends here. Nothing is uploaded: names and numbers stay on your phone." action={{ label: 'Try again', onPress: () => { setState('loading'); void load(); } }} />
         : (
           <>

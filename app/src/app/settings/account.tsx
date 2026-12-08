@@ -2,7 +2,7 @@ import { File, Paths } from 'expo-file-system';
 import { useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
-import { Linking } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import { Alert } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -41,6 +41,14 @@ export default function Account() {
     try {
       const { data, error } = await supabase.rpc('export_my_data');
       if (error) throw error;
+      if (Platform.OS === 'web') {
+        // Browsers: save it as a normal download.
+        const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+        const a = document.createElement('a');
+        a.href = url; a.download = `manabite-export-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        return;
+      }
       const file = new File(Paths.cache, `manabite-export-${Date.now()}.json`);
       file.create({ overwrite: true });
       file.write(JSON.stringify(data, null, 2));
