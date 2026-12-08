@@ -1,5 +1,6 @@
-import { memo } from 'react';
-import { StyleSheet } from 'react-native';
+import { memo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { foodEmoji } from '@/lib/foodEmoji';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 /** Placeholder artwork for places and dishes without a photo: a warm gradient picked from the name
@@ -52,7 +53,11 @@ function Place({ ink }: { ink: string }) {
 export const FoodArt = memo(function FoodArt({ seed, kind }: { seed: string | null | undefined; kind: 'dish' | 'place' }) {
   const [from, to, ink] = themeFor(seed);
   const id = `fa${kind}${(seed ?? '').length}`;
+  // A matching food emoji ("Mutton Biryani" gets a curry plate, "momos" get dumplings); the generic art otherwise.
+  const emoji = foodEmoji(seed);
+  const [h, setH] = useState(0);
   return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={emoji ? (e) => setH(e.nativeEvent.layout.height) : undefined}>
     <Svg style={StyleSheet.absoluteFill} viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Defs>
         <LinearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
@@ -68,7 +73,18 @@ export const FoodArt = memo(function FoodArt({ seed, kind }: { seed: string | nu
         <Circle key={`${r}-${c}`} cx={10 + c * 20 + (r % 2) * 10} cy={10 + r * 20} r={1.6} fill="#FFFFFF" opacity={0.12} />
       )))}
       <Rect width={200} height={140} fill={`url(#${id}r)`} />
-      {kind === 'dish' ? <Dish ink={ink} /> : <Place ink={ink} />}
+      {emoji ? <Ellipse cx={100} cy={112} rx={34} ry={4} fill="#000" opacity={0.15} /> : null}
+      {emoji ? null : kind === 'dish' ? <Dish ink={ink} /> : <Place ink={ink} />}
     </Svg>
+    {emoji ? (
+      <View style={styles.center}>
+        <Text style={{ fontSize: Math.max(18, Math.round(h * 0.45)), lineHeight: Math.max(22, Math.round(h * 0.56)) }} allowFontScaling={false}>{emoji}</Text>
+      </View>
+    ) : null}
+    </View>
   );
+});
+
+const styles = StyleSheet.create({
+  center: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
 });
