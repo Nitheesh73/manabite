@@ -6,6 +6,7 @@ import { FlatList, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Tex
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CityPicker } from '@/components/food/CityPicker';
 import { DishTile } from '@/components/food/DishTile';
+import { Rise } from '@/components/motion/Rise';
 import { RestaurantCard } from '@/components/food/RestaurantCard';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -141,14 +142,14 @@ export default function Explore() {
             : <EmptyState emoji="🧭" title="No places match"
                 body={category ? 'Places only show under a category if they were saved with it. Try clearing it first.' : f.scope !== 'all' ? 'Nothing saved here yet. Try a wider area, or add a new place.' : 'Add the first place your friends should try.'}
                 action={category ? { label: 'Clear category', onPress: () => setCategory(null) } : f.scope !== 'all' ? { label: 'Search everywhere', onPress: () => setF({ scope: 'all' }) } : { label: 'Save a place', onPress: () => router.push('/add/restaurant') }} />}
-          renderItem={({ item }) => <RestaurantCard item={item.r as never} distance={item.km != null && f.sort === 'nearest' ? formatDistance(item.km, unit) : null} />}
+          renderItem={({ item, index }) => <Rise index={index}><RestaurantCard item={item.r as never} distance={item.km != null && f.sort === 'nearest' ? formatDistance(item.km, unit) : null} /></Rise>}
           initialNumToRender={8}
           windowSize={7}
         />
       ) : (
         <FlatList data={dishRows} keyExtractor={(d) => d.id!} contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: 120 }}
           ListEmptyComponent={dishes.isLoading ? <Skeleton height={84} radius={radii.lg} /> : <EmptyState emoji="🍛" title="No rated dishes yet" body="Rate a dish and it shows up here." />}
-          renderItem={({ item }) => <DishTile dish={item} />} />
+          renderItem={({ item, index }) => <Rise index={index}><DishTile dish={item} /></Rise>} />
       )}
 
       <Modal visible={allCats} transparent animationType="slide" onRequestClose={() => setAllCats(false)}>

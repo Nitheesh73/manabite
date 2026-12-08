@@ -6,6 +6,7 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { CityPicker } from '@/components/food/CityPicker';
 import { DishTile } from '@/components/food/DishTile';
+import { Rise } from '@/components/motion/Rise';
 import { RestaurantCard } from '@/components/food/RestaurantCard';
 import { Avatar } from '@/components/ui/Avatar';
 import { Chip } from '@/components/ui/Chip';
@@ -133,7 +134,7 @@ export default function Home() {
               <View style={{ gap: spacing.sm }}>
                 <SectionHeader title={`🏡 ${t('home.tasteOfHome')}`} action={{ label: t('home.seeAll'), onPress: () => router.push({ pathname: '/(tabs)/explore', params: { category: tasteCats[0]?.id } }) }} />
                 <Text variant="caption" color="muted">{t('home.tasteOfHomeHint')}</Text>
-                {taste.data.slice(0, 3).map((r) => <RestaurantCard key={r.id} item={r} />)}
+                {taste.data.slice(0, 3).map((r, i) => <Rise key={r.id} index={i}><RestaurantCard item={r} /></Rise>)}
               </View>
             ) : null}
 
@@ -176,7 +177,7 @@ export default function Home() {
 
             <View style={{ gap: spacing.md }}>
               <SectionHeader title={t('home.recentlyAdded')} action={{ label: t('home.seeAll'), onPress: () => router.push('/(tabs)/explore') }} />
-              {recent.data?.slice(0, 5).map((r) => <RestaurantCard key={r.id} item={r} />)}
+              {recent.data?.slice(0, 5).map((r, i) => <Rise key={r.id} index={i}><RestaurantCard item={r} /></Rise>)}
             </View>
           </>
         )}
