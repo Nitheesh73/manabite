@@ -139,7 +139,7 @@ export default function AddDish() {
       {!dishId ? (
         <Card style={{ gap: spacing.md, alignItems: 'center' }}>
           <Text variant="subheading">How was it? (dish rating)</Text>
-          <StarRating value={taste} onChange={setTaste} size={34} label="Dish taste rating" />
+          <StarRating value={taste} onChange={setTaste} size={34} label="Dish taste rating" testID="dish-taste" />
           <YesNo label="Would you order it again?" value={again} onChange={setAgain} />
         </Card>
       ) : null}

@@ -1,0 +1,23 @@
+# Dish + review: add a dish with a rating, then rate the restaurant and mark the dish as ordered.
+appId: app.manabite.mobile.preview
+---
+- runFlow: 03-restaurant.yaml
+- tapOn: "Add a dish"
+- tapOn:
+    id: dish-name
+- inputText: "Test Biryani"
+- tapOn:
+    id: dish-taste-3
+- tapOn:
+    id: dish-save
+- assertVisible: "Test Biryani"
+- back
+- tapOn:
+    id: rate-restaurant
+- tapOn:
+    id: overall-3
+- assertVisible: "What did you order?"
+- tapOn: "Test Biryani"
+- tapOn:
+    id: review-submit
+- assertVisible: "Maestro Test Cafe"

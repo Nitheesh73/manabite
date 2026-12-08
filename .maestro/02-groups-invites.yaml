@@ -1,0 +1,14 @@
+# Groups: switch group sheet opens, settings lets you create an invite code and start a new group.
+appId: app.manabite.mobile.preview
+---
+- runFlow: subflows/login.yaml
+- tapOn:
+    id: group-switcher
+- assertVisible: "Your groups"
+- tapOn: "Create or join another group"
+- assertVisible: "Create invite code"
+- tapOn: "Create invite code"
+- assertVisible: "Invite code"
+- scrollUntilVisible:
+    element: "Start a new group"
+- assertVisible: "Create group"

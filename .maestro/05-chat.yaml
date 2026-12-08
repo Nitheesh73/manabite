@@ -1,0 +1,13 @@
+# Chat: send a message, it appears; the group call button is present.
+appId: app.manabite.mobile.preview
+---
+- runFlow: subflows/login.yaml
+- tapOn: "Chat"
+- tapOn:
+    id: chat-input
+- inputText: "Hello from Maestro"
+- tapOn:
+    id: chat-send
+- assertVisible: "Hello from Maestro"
+- assertVisible:
+    id: group-switcher

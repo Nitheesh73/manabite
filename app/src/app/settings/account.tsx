@@ -95,8 +95,8 @@ export default function Account() {
       <Card style={{ gap: spacing.md }}>
         <Text variant="subheading" color="danger">Delete account</Text>
         <Text variant="caption" color="muted">Permanently deletes your account, profile, reviews, comments, reactions, visits and private collections, and erases the text of your messages. Places and dishes you added stay with your groups without your name. If you own a group with other members, transfer ownership first. This cannot be undone.</Text>
-        <TextField label='Type "DELETE" to confirm' value={confirm} onChangeText={setConfirm} autoCapitalize="characters" />
-        <Button label="Delete my account" variant="danger" disabled={confirm !== 'DELETE'} loading={deleting}
+        <TextField label='Type "DELETE" to confirm' value={confirm} onChangeText={setConfirm} autoCapitalize="characters" testID="delete-confirm" />
+        <Button label="Delete my account" variant="danger" disabled={confirm !== 'DELETE'} loading={deleting} testID="delete-account"
           onPress={() => Alert.alert('Delete your account?', 'This is permanent.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: deleteAccount }])} />
       </Card>
     </Screen>

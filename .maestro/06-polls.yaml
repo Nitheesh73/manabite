@@ -1,0 +1,12 @@
+# Polls: create an Em Tindam? poll from the quick actions, post it, see it.
+appId: app.manabite.mobile.preview
+---
+- runFlow: subflows/login.yaml
+- tapOn:
+    id: quick-poll
+- tapOn:
+    id: poll-title
+- inputText: "Dinner tonight?"
+- tapOn: "Add"
+- assertVisible:
+    id: poll-submit

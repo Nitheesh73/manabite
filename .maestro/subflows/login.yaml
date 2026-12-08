@@ -1,0 +1,22 @@
+# Signs in with an email one-time code. Needs -e EMAIL=... and -e OTP=... (read the code from the inbox, or Mailpit on the local stack).
+appId: app.manabite.mobile.preview
+---
+- launchApp:
+    clearState: false
+- runFlow:
+    when:
+      visible:
+        id: email-input
+    commands:
+      - tapOn:
+          id: email-input
+      - inputText: ${EMAIL}
+      - tapOn:
+          id: email-submit
+      - assertVisible:
+          id: otp-input
+      - tapOn:
+          id: otp-input
+      - inputText: ${OTP}
+      - tapOn:
+          id: otp-submit

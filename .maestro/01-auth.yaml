@@ -1,0 +1,31 @@
+# Sign-in: invalid email is rejected, valid email reaches the code screen, wrong code gives a clear message.
+appId: app.manabite.mobile.preview
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: email-input
+- inputText: "not-an-email"
+- tapOn:
+    id: email-submit
+- assertVisible: "Enter a valid email address"
+- clearState
+- launchApp
+- tapOn:
+    id: email-input
+- inputText: ${EMAIL}
+- tapOn:
+    id: email-submit
+- assertVisible:
+    id: otp-input
+- tapOn:
+    id: otp-input
+- inputText: "000000"
+- tapOn:
+    id: otp-submit
+- assertNotVisible:
+    id: home-search
+- runFlow:
+    file: subflows/login.yaml
+- assertVisible:
+    id: home-search

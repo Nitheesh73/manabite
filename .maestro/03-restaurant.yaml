@@ -1,0 +1,13 @@
+# Restaurant creation: quick save with name + city, lands on the restaurant page with the "What next?" card.
+appId: app.manabite.mobile.preview
+---
+- runFlow: subflows/login.yaml
+- tapOn:
+    id: quick-place
+- tapOn:
+    id: restaurant-name
+- inputText: "Maestro Test Cafe"
+- tapOn:
+    id: restaurant-save
+- assertVisible: "Maestro Test Cafe"
+- assertVisible: "Saved! What next?"

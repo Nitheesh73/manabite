@@ -35,9 +35,10 @@ const config: ExpoConfig = {
       foregroundImage: './assets/android-icon-foreground.png',
       monochromeImage: './assets/android-icon-monochrome.png',
     },
-    permissions: ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'CAMERA', 'POST_NOTIFICATIONS'],
+    permissions: ['ACCESS_COARSE_LOCATION', 'CAMERA', 'POST_NOTIFICATIONS'],
     blockedPermissions: [
       'android.permission.ACCESS_BACKGROUND_LOCATION',
+      'android.permission.ACCESS_FINE_LOCATION', // approximate location is enough for city suggestion and sorting
       'android.permission.RECORD_AUDIO',
       'android.permission.READ_CONTACTS',
       'com.google.android.gms.permission.AD_ID',
