@@ -33,11 +33,11 @@ describe('nearby', () => {
 });
 
 describe('fetchNearby', () => {
-  const realFetch = global.fetch;
-  afterEach(() => { global.fetch = realFetch; });
+  const realFetch = globalThis.fetch;
+  afterEach(() => { globalThis.fetch = realFetch; });
   it('falls back to the next server when the first fails', async () => {
     const calls: string[] = [];
-    global.fetch = jest.fn(async (url: string) => {
+    globalThis.fetch = jest.fn(async (url: string) => {
       calls.push(url);
       if (url === ENDPOINTS[0]) throw new Error('timeout');
       return { ok: true, status: 200, json: async () => ({ elements: [{ type: 'node', id: 1, lat: 10, lon: 20, tags: { name: 'Spice Hut', amenity: 'restaurant' } }] }) };
@@ -47,8 +47,8 @@ describe('fetchNearby', () => {
     expect(r.map((p) => p.name)).toEqual(['Spice Hut']);
   });
   it('says busy when every server fails', async () => {
-    global.fetch = jest.fn(async () => ({ ok: false, status: 504 })) as never;
+    globalThis.fetch = jest.fn(async () => ({ ok: false, status: 504 })) as never;
     await expect(fetchNearby(11, 21, 1000, NEARBY_CUISINES.at(-1)!)).rejects.toThrow('busy');
-    expect(global.fetch).toHaveBeenCalledTimes(ENDPOINTS.length);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(ENDPOINTS.length);
   });
 });
