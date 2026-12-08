@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, View } from 'react-native';
+import { View } from 'react-native';
+import { Modal } from '@/components/ui/Modal';
 import { Alert } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../ui/Button';
