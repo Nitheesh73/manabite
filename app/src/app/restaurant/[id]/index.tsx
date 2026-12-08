@@ -8,6 +8,7 @@ import { Alert, toast } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import { DishTile } from '@/components/food/DishTile';
+import { FoodArt } from '@/components/food/FoodArt';
 import { SaveButton } from '@/components/food/HeartButton';
 import { ReactionBar } from '@/components/food/ReactionBar';
 import { priceLabel } from '@/components/food/RestaurantCard';
@@ -124,7 +125,7 @@ export default function RestaurantDetail() {
     <Screen edges={['top']} padded={false}>
       <View style={[styles.hero, { backgroundColor: colors.surfaceAlt }]}>
         {cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} accessibilityLabel={`Photo of ${title}`} />
-          : <View style={styles.heroPh}><Text style={{ fontSize: 64 }}>🍽️</Text>
+          : <View style={styles.heroPh}><FoodArt seed={title} kind="place" />
               <Button label={uploading ? 'Uploading…' : 'Add a cover photo'} size="sm" variant="secondary" icon="camera" onPress={setCover} loading={uploading} /></View>}
         <SafeAreaView edges={[]} style={styles.heroBar}>
           <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} filled />
@@ -236,7 +237,7 @@ export default function RestaurantDetail() {
 }
 const styles = StyleSheet.create({
   hero: { height: 260, overflow: 'hidden' },
-  heroPh: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+  heroPh: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: spacing.xxl },
   heroBar: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md },
   round: { borderRadius: 999 },
   body: { padding: spacing.lg, gap: spacing.xl, marginTop: -radii.xl, borderTopLeftRadius: radii.xl, borderTopRightRadius: radii.xl },

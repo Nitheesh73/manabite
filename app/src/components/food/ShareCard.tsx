@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 import { Logo } from '../brand/Logo';
+import { FoodArt } from './FoodArt';
 import { Button } from '../ui/Button';
 import { Text } from '../ui/Text';
 import { ToggleRow } from '../ui/Toggle';
@@ -40,7 +41,7 @@ export function ShareCardSheet({ visible, onClose, dish, photoUrl }: { visible: 
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: spacing.lg, gap: spacing.lg }}>
         <Text variant="title">Share card preview</Text>
         <View ref={ref} collapsable={false} style={styles.card}>
-          {withPhoto && photoUrl ? <Image source={{ uri: photoUrl }} style={styles.photo} contentFit="cover" /> : <View style={[styles.photo, styles.ph]}><Text style={{ fontSize: 64 }}>🍛</Text></View>}
+          {withPhoto && photoUrl ? <Image source={{ uri: photoUrl }} style={styles.photo} contentFit="cover" /> : <View style={styles.photo}><FoodArt seed={dish.name} kind="dish" /></View>}
           <View style={{ padding: spacing.lg, gap: 6 }}>
             <Text variant="title" style={{ color: palette.charcoal[900] }}>{dish.name}</Text>
             <Text style={{ color: palette.charcoal[700] }}>{dish.restaurant_name}{dish.branch_name ? ` · ${dish.branch_name}` : ''}</Text>

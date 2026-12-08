@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Alert } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FoodArt } from '@/components/food/FoodArt';
 import { SaveButton } from '@/components/food/HeartButton';
 import { ReactionBar } from '@/components/food/ReactionBar';
 import { ReviewCard } from '@/components/food/ReviewCard';
@@ -60,7 +61,7 @@ export default function DishDetail() {
     <Screen edges={['top']} padded={false}>
       <View style={[styles.hero, { backgroundColor: colors.surfaceAlt }]}>
         {photo ? <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} accessibilityLabel={`Photo of ${d.name}`} />
-          : <View style={styles.ph}><Text style={{ fontSize: 72 }}>🍛</Text></View>}
+          : <FoodArt seed={d.name} kind="dish" />}
         <SafeAreaView edges={[]} style={styles.bar}>
           <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} filled />
           <View style={{ flex: 1 }} />

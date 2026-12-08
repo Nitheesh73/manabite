@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { FoodArt } from './FoodArt';
 import { ScalePressable } from '../ui/Pressable';
 import { RatingBadge } from '../ui/RatingBadge';
 import { Text } from '../ui/Text';
@@ -22,7 +23,7 @@ export function DishTile({ dish, showRestaurant = true, layout = 'row' }: { dish
   const open = () => router.push({ pathname: '/dish/[id]', params: { id: dish.id! } });
   const a11y = `${dish.name}${showRestaurant ? ` at ${dish.restaurant_name}` : ''}${dish.review_count ? `, dish rating ${Number(dish.avg_taste).toFixed(1)} from ${dish.review_count}` : ''}`;
   const img = photo ? <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
-    : <View style={[StyleSheet.absoluteFill, styles.ph, { backgroundColor: colors.surfaceAlt }]}><Text style={{ fontSize: 28 }}>🍛</Text></View>;
+    : <FoodArt seed={dish.name} kind="dish" />;
   if (layout === 'tile') {
     return (
       <ScalePressable onPress={open} accessibilityLabel={a11y} style={[styles.tile, { backgroundColor: colors.elevated, borderColor: colors.border }]}>

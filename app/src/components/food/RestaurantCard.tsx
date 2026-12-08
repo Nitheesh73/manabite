@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { FoodArt } from './FoodArt';
 import { ScalePressable } from '../ui/Pressable';
 import { RatingBadge } from '../ui/RatingBadge';
 import { Text } from '../ui/Text';
@@ -24,7 +25,7 @@ export function RestaurantCard({ item, variant = 'row', distance }: { item: Card
   const a11y = `${title}, ${place}${item.review_count ? `, rated ${Number(item.avg_overall).toFixed(1)} from ${item.review_count} ratings` : ', not rated yet'}`;
 
   const img = cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
-    : <View style={[StyleSheet.absoluteFill, styles.placeholder, { backgroundColor: colors.surfaceAlt }]}><Text style={{ fontSize: variant === 'tile' ? 40 : 26 }}>🍽️</Text></View>;
+    : <FoodArt seed={item.name} kind="place" />;
 
   if (variant === 'tile') {
     return (
