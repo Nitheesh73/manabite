@@ -24,6 +24,9 @@ pts.forEach(function(p){
   el.addEventListener('click',function(){var m=JSON.stringify({id:p.id});if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(m)}else if(window.parent!==window){window.parent.postMessage(m,'*')}});
   new maplibregl.Marker({element:el}).setLngLat([p.lng,p.lat]).addTo(map);
   bounds.extend([p.lng,p.lat]);});
-if(pts.length){map.fitBounds(bounds,{padding:40,maxZoom:15,duration:0})}
+var moved=false;map.on('movestart',function(e){if(e.originalEvent)moved=true});
+new ResizeObserver(function(){map.resize();if(!moved)fit()}).observe(document.getElementById('m'));
+function fit(){if(pts.length){map.fitBounds(bounds,{padding:40,maxZoom:15,duration:0})}}
+fit();map.once('load',function(){map.resize();if(!moved)fit()});
 </script></body></html>`;
 }

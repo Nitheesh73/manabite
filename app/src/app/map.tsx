@@ -77,7 +77,7 @@ export default function MapScreen() {
   if (Platform.OS === 'web') {
     return (
       <View style={styles.flex}>
-        {createElement('iframe', { srcDoc: html, title: 'Map of saved places', style: { border: 0, width: '100%', height: '100%', flex: 1 }, sandbox: 'allow-scripts' })}
+        {createElement('iframe', { srcDoc: html, title: 'Map of saved places', style: { border: 0, position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }, sandbox: 'allow-scripts' })}
         {overlay}
       </View>
     );
