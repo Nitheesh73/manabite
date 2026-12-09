@@ -1,3 +1,4 @@
+import { Enter } from '@/components/motion/Enter';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -8,7 +9,6 @@ import { shareText } from '@/lib/share';
 import { goBack } from '@/lib/nav';
 import { Alert, toast } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, { FadeInUp } from 'react-native-reanimated';
 import { DishTile } from '@/components/food/DishTile';
 import { siteHost } from '@/lib/monogram';
 import { FoodArt } from '@/components/food/FoodArt';
@@ -140,7 +140,7 @@ export default function RestaurantDetail() {
         </SafeAreaView>
       </View>
 
-      <Animated.View entering={FadeInUp.duration(300)} style={[styles.body, { backgroundColor: colors.background }]}>
+      <Enter from="up" duration={300} style={[styles.body, { backgroundColor: colors.background }]}>
         <View style={{ gap: spacing.xs }}>
           <Text variant="title" accessibilityRole="header">{title}</Text>
           <Text color="muted">{[place, priceLabel(d.price_level)].filter(Boolean).join(' · ')}</Text>
@@ -235,7 +235,7 @@ export default function RestaurantDetail() {
             {d.opening_hours ? <Text><Ionicons name="time-outline" color={accent} /> {d.opening_hours}</Text> : null}
           </Card>
         ) : null}
-      </Animated.View>
+      </Enter>
       <ShareToChatSheet visible={chatOpen} onClose={() => setChatOpen(false)}
         onGroup={() => send({ kind: 'restaurant', body: '', refGroupRestaurantId: id })}
         dmText={`📍 ${title}${d.city_name ? `, ${d.city_name}` : ''}

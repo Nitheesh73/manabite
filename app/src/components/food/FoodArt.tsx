@@ -63,7 +63,7 @@ export const FoodArt = memo(function FoodArt({ seed, kind, logoUrl }: { seed: st
   // Places get a round signboard logo: the restaurant's own site icon when known, else its initials, with a cuisine emoji pin.
   const badge = kind === 'place';
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={emoji || badge ? (e) => setH(e.nativeEvent.layout.height) : undefined}>
+    <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={emoji || badge ? (e) => { const v = e.nativeEvent.layout.height; if (v > 0) setH(v); } : undefined}>
     <Svg style={StyleSheet.absoluteFill} viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Defs>
         <LinearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">

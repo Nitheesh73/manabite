@@ -1,4 +1,5 @@
 import { goBack } from '@/lib/nav';
+import { useFormDraft } from '@/lib/drafts';
 import { celebrate } from '@/lib/celebrate';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Image } from 'expo-image';
@@ -32,6 +33,8 @@ import { spacing } from '@/theme/tokens';
 
 const CURRENCY_BY_COUNTRY: Record<string, string> = { US: 'USD', IN: 'INR', CA: 'CAD', GB: 'GBP', AU: 'AUD', AE: 'AED', SG: 'SGD', DE: 'EUR', IE: 'EUR', FR: 'EUR', IT: 'EUR', NL: 'EUR' };
 
+const DRAFT_IGNORE = ['currency'];
+
 export default function AddDish() {
   const { restaurantId, dishId } = useLocalSearchParams<{ restaurantId?: string; dishId?: string }>();
   const router = useRouter();
@@ -53,7 +56,7 @@ export default function AddDish() {
   const currency = CURRENCY_BY_COUNTRY[restaurant.data?.country_code ?? 'US'] ?? 'USD';
 
   const [more, setMore] = useState(!!dishId);
-  const { control, handleSubmit, watch, formState, reset, setValue } = useForm<DishForm>({
+  const { control, handleSubmit, watch, formState, reset, setValue, getValues } = useForm<DishForm>({
     resolver: zodResolver(dishSchema),
     values: e ? {
       name: e.name ?? '', category_id: e.category_id, price: e.price_cents != null ? (e.price_cents / 100).toFixed(2) : '', currency: e.currency ?? currency,
@@ -62,6 +65,7 @@ export default function AddDish() {
     } : undefined,
     defaultValues: { name: '', currency, is_must_try: false, reminds_of_home: false, spice_level: null, portion: null, category_id: null, recommended_by: null },
   });
+  const clearDraft = useFormDraft(!dishId && grId ? `add-dish:${grId}` : null, { watch, reset, getValues }, DRAFT_IGNORE);
   const dishCats = useMemo(() => (cats.data ?? []).filter((c) => c.kind === 'dish'), [cats.data]);
 
   if (!grId && !dishId) {
@@ -99,6 +103,7 @@ export default function AddDish() {
         if (pErr) throw pErr;
       }
       if (taste) await reviewFor(id).mutateAsync({ taste, would_order_again: again });
+      clearDraft();
       celebrate();
       if (another) {
         reset({ name: '', currency, is_must_try: false, reminds_of_home: false, spice_level: null, portion: null, category_id: null, recommended_by: null });

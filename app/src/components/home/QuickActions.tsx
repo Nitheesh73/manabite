@@ -27,7 +27,7 @@ export function QuickActions() {
   const cols = width >= 560 ? ACTIONS.length : 4;
   const tile = width ? Math.floor((width - 2 - spacing.sm * (cols - 1)) / cols) : 0;
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+    <View onLayout={(e) => { const v = e.nativeEvent.layout.width; if (v > 0) setWidth(v); }}
       style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginHorizontal: spacing.lg, marginBottom: spacing.md }}>
       {tile ? ACTIONS.map((a) => (
         <ScalePressable key={a.id} onPress={() => router.push(a.href)} accessibilityLabel={a.label} testID={`quick-${a.id}`}

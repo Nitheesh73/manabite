@@ -1,9 +1,9 @@
+import { Enter } from '@/components/motion/Enter';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Platform, RefreshControl, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { CityPicker } from '@/components/food/CityPicker';
 import { DishTile } from '@/components/food/DishTile';
 import { Rise } from '@/components/motion/Rise';
@@ -89,7 +89,7 @@ export default function Home() {
     <Screen padded={false} wide refreshControl={<RefreshControl refreshing={refreshing} tintColor={accent}
       onRefresh={() => { void recent.refetch(); void top.refetch(); void openPolls.refetch(); }} />}>
       <View style={styles.pad}>
-        <Animated.View entering={FadeInDown.duration(350)} style={styles.headerRow}>
+        <Enter duration={350} style={styles.headerRow}>
           <Mascot size={52} tappable />
           <View style={{ flex: 1 }}>
             <Text variant="caption" color="muted">{t(`greeting.${greetingKey(now.getHours())}`, { name })}</Text>
@@ -102,7 +102,7 @@ export default function Home() {
           <ScalePressable accessibilityLabel="Open your profile" onPress={() => router.push('/(tabs)/profile')}>
             <Avatar name={fullName || '?'} path={profile.data?.avatar_path} preset={profile.data?.avatar_preset} accent={profile.data?.accent_color} size={44} />
           </ScalePressable>
-        </Animated.View>
+        </Enter>
 
         <GroupSwitcher />
         {nameMissing ? <NamePrompt /> : null}

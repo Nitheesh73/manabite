@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { usePreferences } from '@/lib/preferences';
+import { useDrafts } from '@/lib/drafts';
 import { disablePush } from '../notifications/push';
 import { supabase } from '@/lib/supabase';
 import { clearOfflineCache } from '@/lib/offlineCache';
@@ -32,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (event === 'SIGNED_OUT' || (prev?.user.id && next?.user.id && prev.user.id !== next.user.id)) {
           qc.clear();
           usePreferences.getState().resetForSignOut();
+          useDrafts.getState().clearAll();
           void clearOfflineCache();
         }
         return next;

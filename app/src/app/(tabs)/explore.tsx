@@ -86,7 +86,7 @@ export default function Explore() {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
       {/* Centred at a comfortable width on big screens; results flow into 2-3 columns when they fit. */}
-      <View style={{ flex: 1, width: '100%', maxWidth: WIDE_MAX, alignSelf: 'center' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      <View style={{ flex: 1, width: '100%', maxWidth: WIDE_MAX, alignSelf: 'center' }} onLayout={(e) => { const v = e.nativeEvent.layout.width; if (v > 0) setW(v); }}>
       <View style={styles.header}>
         <View style={[styles.searchBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Ionicons name="search" size={18} color={colors.textMuted} />

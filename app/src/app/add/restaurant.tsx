@@ -1,4 +1,5 @@
 import { goBack } from '@/lib/nav';
+import { useFormDraft } from '@/lib/drafts';
 import { celebrate as cheer } from '@/lib/celebrate';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as Clipboard from 'expo-clipboard';
@@ -29,6 +30,8 @@ import { supabase } from '@/lib/supabase';
 import { restaurantSchema, type RestaurantForm } from '@/lib/validation';
 import { spacing } from '@/theme/tokens';
 
+const DRAFT_IGNORE = ['city_id', 'country_code'];
+
 export default function AddRestaurant() {
   const router = useRouter();
   const groupId = useActiveGroupId();
@@ -43,10 +46,11 @@ export default function AddRestaurant() {
   const [linkNote, setLinkNote] = useState<string | null>(null);
   const categories = useCategories(groupId);
   const create = useCreateRestaurant(groupId);
-  const { control, handleSubmit, setValue, getValues, watch, formState } = useForm<RestaurantForm>({
+  const { control, handleSubmit, setValue, getValues, watch, formState, reset } = useForm<RestaurantForm>({
     resolver: zodResolver(restaurantSchema),
     defaultValues: { name: '', city_id: prefCity?.cityId ?? '', country_code: prefCity?.countryCode ?? 'US', category_ids: [], price_level: null, visited_today: false },
   });
+  const clearDraft = useFormDraft('add-restaurant', { watch, reset, getValues }, DRAFT_IGNORE);
   const selectedCats = watch('category_ids') ?? [];
   const price = watch('price_level');
 
@@ -122,6 +126,7 @@ export default function AddRestaurant() {
         else if (status === 'favorite') await addToSystemList(groupId, userId!, 'favorites', id);
         else if (status === 'avoid') await addToSystemList(groupId, userId!, 'never_again', id);
       } catch { toast("Saved, but we couldn't add it to your list", 'error'); }
+      clearDraft();
       const go = () => router.replace({ pathname: '/restaurant/[id]', params: { id, added: '1' } });
       if (count === 0) {
         setCelebrate(true);

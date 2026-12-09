@@ -1,9 +1,10 @@
+import { Enter } from '../motion/Enter';
 import { Image } from 'expo-image';
 import { isGifMessage } from '@/lib/gif';
 import { useRouter } from 'expo-router';
 import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeInUp, ZoomIn } from 'react-native-reanimated';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { RatingBadge } from '../ui/RatingBadge';
@@ -107,7 +108,7 @@ export const MessageBubble = memo(function MessageBubble({ item, mine, member, s
   const time = new Date(item.createdAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   const a11y = `${mine ? 'You' : name}${member?.profile?.food_title ? `, ${member.profile.food_title}` : ''}: ${deleted ? 'message deleted' : item.body ?? item.kind}. ${time}${item.pending?.status === 'failed' ? '. Not sent' : ''}`;
   return (
-    <Animated.View entering={reduceMotion ? undefined : FadeInUp.duration(180)} style={[styles.row, mine && { justifyContent: 'flex-end' }]}>
+    <Enter from="down" duration={reduceMotion ? 0 : 180} style={[styles.row, mine && { justifyContent: 'flex-end' }]}>
       {!mine ? (showAuthor ? <Avatar name={name} path={member?.profile?.avatar_path} preset={member?.profile?.avatar_preset} accent={member?.profile?.accent_color} size={30} /> : <View style={{ width: 30 }} />) : null}
       <View style={{ maxWidth: '78%', gap: 2 }}>
         {showAuthor && !mine ? <Text variant="micro" color="muted">{name}{member?.profile?.food_title ? ` · ${member.profile.food_title}` : ''}</Text> : null}
@@ -154,7 +155,7 @@ export const MessageBubble = memo(function MessageBubble({ item, mine, member, s
           </View>
         ) : null}
       </View>
-    </Animated.View>
+    </Enter>
   );
 });
 

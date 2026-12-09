@@ -10,7 +10,7 @@ export function Grid({ children, gap = spacing.md, max = 3 }: { children: ReactN
   const items = Children.toArray(children);
   const itemWidth = cols === 1 ? '100%' : Math.floor((width - 2 - gap * (cols - 1)) / cols);
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
+    <View onLayout={(e) => { const v = e.nativeEvent.layout.width; if (v > 0) setWidth(v); }} style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
       {items.map((child, i) => <View key={isValidElement(child) && child.key != null ? child.key : i} style={{ width: itemWidth }}>{child}</View>)}
     </View>
   );
