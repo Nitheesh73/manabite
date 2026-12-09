@@ -27,6 +27,9 @@ import { ErrorState, LoadingState } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSendMessage } from '@/features/chat/hooks';
+import { ShareToChatSheet } from '@/components/chat/ShareToChatSheet';
+import { appLink } from '@/lib/appLink';
+
 import { useActiveGroup, useGroupMembers, useMemberLabel } from '@/features/groups/hooks';
 import { pickImage, uploadGroupImage } from '@/features/media/upload';
 import { useSignedUrl } from '@/features/media/useSignedUrl';
@@ -60,6 +63,7 @@ export default function RestaurantDetail() {
   const { send } = useSendMessage(gid);
   const cover = useSignedUrl('media', r.data?.cover_path);
   const [uploading, setUploading] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
 
   const memberMap = useMemo(() => new Map((members.data ?? []).map((m) => [m.user_id, m])), [members.data]);
   const guide = useMemo(() => buildOrderGuide(dishes.data ?? []), [dishes.data]);
@@ -84,10 +88,7 @@ export default function RestaurantDetail() {
     } else void Linking.openURL(google);
   };
 
-  const shareToChat = () => {
-    send({ kind: 'restaurant', body: '', refGroupRestaurantId: id });
-    Alert.alert('Shared', 'Sent to your group chat. 🛵');
-  };
+  const shareToChat = () => setChatOpen(true);
 
   const setCover = async () => {
     try {
@@ -235,6 +236,10 @@ export default function RestaurantDetail() {
           </Card>
         ) : null}
       </Animated.View>
+      <ShareToChatSheet visible={chatOpen} onClose={() => setChatOpen(false)}
+        onGroup={() => send({ kind: 'restaurant', body: '', refGroupRestaurantId: id })}
+        dmText={`📍 ${title}${d.city_name ? `, ${d.city_name}` : ''}
+${appLink(`/restaurant/${id}`)}`} />
     </Screen>
   );
 }

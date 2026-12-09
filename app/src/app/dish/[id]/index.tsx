@@ -20,6 +20,9 @@ import { ErrorState, LoadingState } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSendMessage } from '@/features/chat/hooks';
+import { ShareToChatSheet } from '@/components/chat/ShareToChatSheet';
+import { appLink } from '@/lib/appLink';
+
 import { useDeleteDish, useDish } from '@/features/dishes/hooks';
 import { useActiveGroup, useGroupMembers, useMemberLabel } from '@/features/groups/hooks';
 import { useSignedUrl } from '@/features/media/useSignedUrl';
@@ -47,6 +50,7 @@ export default function DishDetail() {
   const photo = useSignedUrl('media', dish.data?.photo_path);
   const { send } = useSendMessage(gid);
   const [shareOpen, setShareOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const memberMap = useMemo(() => new Map((members.data ?? []).map((m) => [m.user_id, m])), [members.data]);
   const mine = reviews.data?.find((r) => r.user_id === userId);
 
@@ -108,7 +112,7 @@ export default function DishDetail() {
         ) : null}
 
         <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
-          <Button label="Share to chat" icon="paper-plane" size="sm" variant="secondary" onPress={() => { send({ kind: 'dish', body: '', refDishId: id }); Alert.alert('Shared', 'Sent to your group chat. 🛵'); }} />
+          <Button label="Share to chat" icon="paper-plane" size="sm" variant="secondary" onPress={() => setChatOpen(true)} />
           {canEdit ? <Button label="Edit dish" icon="create-outline" size="sm" variant="secondary" onPress={() => router.push({ pathname: '/add/dish', params: { dishId: id } })} /> : null}
           {canDelete ? <Button label="Delete" icon="trash-outline" size="sm" variant="ghost" onPress={() => Alert.alert('Delete this dish?', 'Its ratings and comments will be removed too.', [
             { text: 'Cancel', style: 'cancel' },
@@ -127,6 +131,10 @@ export default function DishDetail() {
         ))}
       </View>
       <ShareCardSheet visible={shareOpen} onClose={() => setShareOpen(false)} dish={d} photoUrl={photo} />
+      <ShareToChatSheet visible={chatOpen} onClose={() => setChatOpen(false)}
+        onGroup={() => send({ kind: 'dish', body: '', refDishId: id })}
+        dmText={`🍽️ ${d.name}${d.restaurant_name ? ` at ${d.restaurant_name}` : ''}
+${appLink(`/dish/${id}`)}`} />
     </Screen>
   );
 }
