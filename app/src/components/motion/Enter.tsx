@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Animated as RNAnimated, Easing, Platform, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated';
 
 type From = 'down' | 'up' | 'fade';
@@ -7,7 +7,7 @@ type From = 'down' | 'up' | 'fade';
 /**
  * Entrance animation that plays once. On phones this is Reanimated's layout animation. On the web,
  * Reanimated uses CSS keyframes, and browsers restart those whenever a hidden screen is shown again,
- * so every list "re-entered" after pressing Back. There we drive the same motion once from JS instead.
+ * so every list "re-entered" after pressing Back. There we use a one-time CSS transition instead.
  */
 export function Enter({ from = 'down', delay = 0, duration = 350, spring = false, style, children }: {
   from?: From; delay?: number; duration?: number; spring?: boolean; style?: StyleProp<ViewStyle>; children: ReactNode;
@@ -22,16 +22,20 @@ export function Enter({ from = 'down', delay = 0, duration = 350, spring = false
 }
 
 function WebEnter({ from, delay, duration, style, children }: { from: From; delay: number; duration: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
-  const [v] = useState(() => new RNAnimated.Value(0));
+  // A CSS transition, not keyframes: it runs once on the compositor and does not restart when the screen is shown again.
+  const [shown, setShown] = useState(false);
   useEffect(() => {
-    const a = RNAnimated.timing(v, { toValue: 1, duration, delay, easing: Easing.out(Easing.cubic), useNativeDriver: false });
-    a.start();
-    return () => a.stop();
-  }, [v, delay, duration]);
+    const t = setTimeout(() => setShown(true), 16);
+    return () => clearTimeout(t);
+  }, []);
   const shift = from === 'down' ? 14 : from === 'up' ? -14 : 0;
-  return (
-    <RNAnimated.View style={[style, { opacity: v, transform: shift ? [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [shift, 0] }) }] : [] }]}>
-      {children}
-    </RNAnimated.View>
-  );
+  const motion = {
+    opacity: shown ? 1 : 0,
+    transform: [{ translateY: shown ? 0 : shift }],
+    transitionProperty: 'opacity, transform',
+    transitionDuration: `${duration}ms`,
+    transitionDelay: `${delay}ms`,
+    transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  } as unknown as ViewStyle;
+  return <View style={[style, motion]}>{children}</View>;
 }

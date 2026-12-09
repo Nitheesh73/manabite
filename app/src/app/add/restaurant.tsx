@@ -73,7 +73,10 @@ export default function AddRestaurant() {
     else setLinkNote(`Filled in from your link${parsed.lat != null ? ' (with location)' : ''}. Please check the name and city.`);
   };
 
-  const pasteLink = async () => applyLink(await Clipboard.getStringAsync(), true);
+  const pasteLink = async () => {
+    try { await applyLink(await Clipboard.getStringAsync(), true); }
+    catch { setLinkNote('Your browser blocked the clipboard. Long-press the name box and paste the link there.'); }
+  };
 
   // Deep link / share hand-off: manabite://add/restaurant?url=<maps link> prefills the form once.
   const { url: sharedUrl, name: pName, lat: pLat, lng: pLng, addr: pAddr, cuisine: pCuisine } = useLocalSearchParams<{ url?: string; name?: string; lat?: string; lng?: string; addr?: string; cuisine?: string }>();

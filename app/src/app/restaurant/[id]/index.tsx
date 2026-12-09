@@ -162,14 +162,14 @@ export default function RestaurantDetail() {
           </Card>
         ) : null}
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.actions}>
+        <View style={[styles.actions, { flexWrap: 'wrap' }]}>
           <Button label={t('common.directions')} icon="navigate" size="sm" variant="secondary" onPress={directions} />
           {d.phone ? <Button label={t('common.call')} icon="call" size="sm" variant="secondary" onPress={() => Linking.openURL(`tel:${d.phone}`)} /> : null}
           {d.website ? <Button label={t('common.website')} icon="globe-outline" size="sm" variant="secondary" onPress={() => Linking.openURL(d.website!)} /> : null}
           <Button label="I'm here today" icon="checkmark-done" size="sm" variant="secondary" loading={logVisit.isPending}
             onPress={() => logVisit.mutate(todayISO(), { onSuccess: () => Alert.alert('Visit saved', 'Malli veldama? 😄') })} />
           <Button label="Share to chat" icon="paper-plane" size="sm" variant="secondary" onPress={shareToChat} />
-        </ScrollView>
+        </View>
 
         <View style={{ gap: spacing.md }}>
           <SectionHeader title={`🍽️ ${t('restaurant.whatToOrder')}`} action={{ label: t('restaurant.addDish'), onPress: () => router.push({ pathname: '/add/dish', params: { restaurantId: id } }) }} />
