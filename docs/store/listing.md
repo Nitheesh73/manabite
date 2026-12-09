@@ -15,6 +15,6 @@ ManaBite is a private, invite-only app where your friend group remembers every g
 **Category:** Food & Drink. **Tags:** food diary, restaurants, friends.
 **Content rating:** answer the IARC questionnaire: user-generated content and chat between invited friends; no ads, no purchases, no gambling (Food Roulette picks a restaurant, no money).
 **Target audience:** 13+ (or 18+ if Alpha prefers). Not designed for children.
-**Contact:** support email manabite.app@gmail.com; account deletion URL https://manabite.manabite.workers.dev/delete-account/ (live); privacy policy URL https://manabite.manabite.workers.dev/privacy/.
+**Contact:** support email manabite.app@gmail.com; account deletion URL https://manabite.pages.dev/delete-account/ (live); privacy policy URL https://manabite.pages.dev/privacy/.
 **User-generated content policy:** in-app reporting (report any message, review, comment, profile), blocking, admin moderation, rules at Profile, Community guidelines.
 **Not claimed:** AI features, iOS availability, end-to-end encryption, offline posting for everything (only reviews and chat queue offline).
