@@ -250,11 +250,11 @@ test('search: multiword with city, transliteration, Telugu script, typos', async
 });
 
 test('duplicate detection flags same place but allows a different branch', async () => {
-  const { data: city } = await ravi.from('cities').select('id').eq('name', 'Irving').single();
+  const { data: city } = await ravi.from('cities').select('id, regions!inner(code)').eq('name', 'Irving').eq('regions.code', 'TX').single();
   const { data: near } = await ravi.rpc('find_restaurant_duplicates', {
     p_group_id: G, p_name: 'Spice Coast Kitchen', p_city_id: city.id, p_lat: 32.8691, p_lng: -96.9421 });
   assert.equal(near[0].match_reason, 'likely_duplicate');
-  const { data: plano } = await ravi.from('cities').select('id').eq('name', 'Plano').single();
+  const { data: plano } = await ravi.from('cities').select('id, regions!inner(code)').eq('name', 'Plano').eq('regions.code', 'TX').single();
   const { data: branch } = await ravi.rpc('find_restaurant_duplicates', {
     p_group_id: G, p_name: 'Spice Coast Kitchen', p_city_id: plano.id, p_lat: 33.02, p_lng: -96.7 });
   assert.ok(branch.every((b) => b.match_reason !== 'likely_duplicate'));
@@ -268,7 +268,9 @@ test('duplicate detection flags same place but allows a different branch', async
 
 test('cities with the same name in different states stay distinct', async () => {
   const { data } = await ravi.from('cities').select('name, regions(code)').eq('name', 'Springfield');
-  assert.deepEqual(data.map((c) => c.regions.code).sort(), ['IL', 'MO']);
+  const states = data.map((c) => c.regions.code);
+  assert.ok(states.includes('IL') && states.includes('MO'), 'Springfield IL and MO both exist');
+  assert.equal(new Set(states).size, states.length, 'one Springfield per state, each in its own state');
 });
 
 // ---------------------------------------------------------------- collections
@@ -479,7 +481,7 @@ test('hostile and unusual text is stored literally or refused, never executed', 
   assert.ok((await ravi.from('dishes').select('id').limit(1)).data.length === 1, 'tables intact');
   const long = await ravi.rpc('send_message', { p_group_id: G, p_client_id: randomUUID(), p_body: 'x'.repeat(20000) });
   assert.ok(long.error, 'oversized message refused');
-  const tooLongName = await ravi.rpc('create_group_restaurant', { p_group_id: G, p: { name: 'N'.repeat(400), city_id: (await ravi.from('cities').select('id').eq('name', 'Irving').single()).data.id } });
+  const tooLongName = await ravi.rpc('create_group_restaurant', { p_group_id: G, p: { name: 'N'.repeat(400), city_id: (await ravi.from('cities').select('id, regions!inner(code)').eq('name', 'Irving').eq('regions.code', 'TX').single()).data.id } });
   assert.ok(tooLongName.error, 'oversized restaurant name refused');
   const fun = `Gongura 🌶️ గోంగూర ${randomUUID().slice(0, 6)}`;
   const ok = await ravi.rpc('send_message', { p_group_id: G, p_client_id: randomUUID(), p_body: `<b>hi</b> ${fun}` });

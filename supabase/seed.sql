@@ -50,14 +50,14 @@ begin
   perform private.bootstrap_member(g, u_ravi); perform private.bootstrap_member(g, u_sravani);
   perform private.bootstrap_member(g, u_kiran); perform private.bootstrap_member(g_other, u_outsider);
 
-  select id into c_dallas from public.cities where name = 'Dallas';
-  select id into c_irving from public.cities where name = 'Irving';
-  select id into c_houston from public.cities where name = 'Houston';
-  select id into c_chicago from public.cities where name = 'Chicago';
-  select id into c_nyc from public.cities where name = 'New York City';
-  select id into c_hyd from public.cities where name = 'Hyderabad';
-  select id into c_vja from public.cities where name = 'Vijayawada';
-  select id into c_vizag from public.cities where name = 'Visakhapatnam';
+  select id into c_dallas from public.cities where name = 'Dallas' and region_id = (select id from public.regions where country_code = 'US' and code = 'TX');
+  select id into c_irving from public.cities where name = 'Irving' and region_id = (select id from public.regions where country_code = 'US' and code = 'TX');
+  select id into c_houston from public.cities where name = 'Houston' and region_id = (select id from public.regions where country_code = 'US' and code = 'TX');
+  select id into c_chicago from public.cities where name = 'Chicago' and region_id = (select id from public.regions where country_code = 'US' and code = 'IL');
+  select id into c_nyc from public.cities where name = 'New York City' and region_id = (select id from public.regions where country_code = 'US' and code = 'NY');
+  select id into c_hyd from public.cities where name = 'Hyderabad' and region_id = (select id from public.regions where country_code = 'IN' and code = 'TG');
+  select id into c_vja from public.cities where name = 'Vijayawada' and region_id = (select id from public.regions where country_code = 'IN' and code = 'AP');
+  select id into c_vizag from public.cities where name = 'Visakhapatnam' and region_id = (select id from public.regions where country_code = 'IN' and code = 'AP');
   select id into cat_biryani from public.categories where slug = 'biryani' and group_id is null;
   select id into cat_andhra from public.categories where slug = 'andhra' and group_id is null;
   select id into cat_hyd from public.categories where slug = 'hyderabadi' and group_id is null;
@@ -90,7 +90,7 @@ begin
   insert into public.visits (group_restaurant_id, group_id, user_id, visited_on) values (gr, g, u_ravi, current_date - 40), (gr, g, u_sravani, current_date - 12);
 
   insert into public.restaurants (name, branch_name, country_code, city_id, neighborhood, address_line, postal_code, lat, lng, provider, created_by)
-  values ('Spice Coast Kitchen', 'Frisco', 'US', (select id from public.cities where name = 'Frisco'), null, '200 Sample Pkwy', '75034', 33.1290, -96.8150, 'manual', u_sravani)
+  values ('Spice Coast Kitchen', 'Frisco', 'US', (select id from public.cities where name = 'Frisco' and region_id = (select id from public.regions where country_code = 'US' and code = 'TX')), null, '200 Sample Pkwy', '75034', 33.1290, -96.8150, 'manual', u_sravani)
   returning id into r;
   insert into public.group_restaurants (group_id, restaurant_id, added_by, price_level) values (g, r, u_sravani, 2) returning id into gr;
   insert into public.restaurant_categories values (gr, cat_andhra);
