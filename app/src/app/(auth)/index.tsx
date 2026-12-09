@@ -66,6 +66,7 @@ export default function Welcome() {
             error={formState.errors.email?.message} returnKeyType="send" onSubmitEditing={() => onEmail()} testID="email-input" />
         )} />
         <Button label={t('auth.emailMe')} icon="mail" onPress={() => onEmail()} loading={busy === 'email'} testID="email-submit" />
+        <Text variant="caption" color="muted" center>{t('auth.newHere')}</Text>
         {social.apple || social.google ? <View style={styles.divider}><View style={[styles.line, { backgroundColor: colors.border }]} /><Text variant="caption" color="muted">or</Text><View style={[styles.line, { backgroundColor: colors.border }]} /></View> : null}
         {!social.apple ? null : Platform.OS === 'ios' ? (
           <AppleAuthentication.AppleAuthenticationButton

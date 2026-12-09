@@ -92,7 +92,8 @@ export const en = {
   auth: {
     tagline: 'Good food. Great friends. Never forget a bite.',
     email: 'Email',
-    emailMe: 'Email me a sign-in code',
+    emailMe: 'Sign up or sign in',
+    newHere: 'New here? Enter your email and we will send a 6-digit code. That creates your account, no invite needed.',
     apple: 'Continue with Apple',
     google: 'Continue with Google',
     privacy: 'Privacy',
