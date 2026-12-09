@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { env } from '@/lib/env';
 
-/** Which social sign-ins are switched on in Supabase Auth. Buttons for providers that are off stay hidden,
+/** Which social and phone sign-ins are switched on in Supabase Auth. Buttons for providers that are off stay hidden,
  *  so nobody hits "provider is not enabled". Unknown (offline, error) counts as off. */
 export function useAuthProviders() {
   const q = useQuery({
@@ -13,8 +13,8 @@ export function useAuthProviders() {
       const res = await fetch(`${env.supabaseUrl}/auth/v1/settings`, { headers: { apikey: env.supabaseAnonKey } });
       if (!res.ok) throw new Error(`settings ${res.status}`);
       const body = (await res.json()) as { external?: Record<string, boolean> };
-      return { google: !!body.external?.google, apple: !!body.external?.apple };
+      return { google: !!body.external?.google, apple: !!body.external?.apple, phone: !!body.external?.phone };
     },
   });
-  return q.data ?? { google: false, apple: false };
+  return q.data ?? { google: false, apple: false, phone: false };
 }

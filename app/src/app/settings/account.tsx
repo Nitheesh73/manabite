@@ -4,6 +4,7 @@ import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
 import { Linking, Platform } from 'react-native';
 import { Alert } from '@/components/ui/Dialog';
+import { SignInMethods } from '@/components/auth/SignInMethods';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
@@ -21,7 +22,7 @@ import { useQuery } from '@tanstack/react-query';
 
 export default function Account() {
   const router = useRouter();
-  const { session, userId, signOut } = useAuth();
+  const { userId, signOut } = useAuth();
   const { groups } = useActiveGroup();
   const [exporting, setExporting] = useState(false);
   const [confirm, setConfirm] = useState('');
@@ -74,13 +75,10 @@ export default function Account() {
 
   return (
     <Screen edges={[]}>
-      <Card style={{ gap: spacing.xs }}>
-        <Text variant="subheading">Signed in as</Text>
-        <Text color="muted">{session?.user.email ?? 'Apple / Google account'}</Text>
-      </Card>
+      <SignInMethods />
       <Card style={{ gap: spacing.sm }}>
         <Text variant="subheading">What we collect</Text>
-        <Text variant="caption" color="muted">Your email, profile details you choose to add, and what you post to your groups. No contacts, no background location, no advertising ID, and no chat or review content is sent to analytics.</Text>
+        <Text variant="caption" color="muted">Your email or phone number, profile details you choose to add, and what you post to your groups. No contacts, no background location, no advertising ID, and no chat or review content is sent to analytics.</Text>
         <Button label="Read the privacy policy" variant="ghost" size="sm" onPress={() => router.push('/legal/privacy')} />
       </Card>
       <Card style={{ gap: spacing.sm }}>

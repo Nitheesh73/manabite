@@ -14,18 +14,34 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { Logo } from '@/components/brand/Logo';
 import { useAuthProviders } from '@/features/auth/providers';
-import { sendEmailCode, signInWithAppleNative, signInWithOAuthBrowser } from '@/features/auth/signIn';
+import { sendEmailCode, sendPhoneCode, signInWithAppleNative, signInWithOAuthBrowser } from '@/features/auth/signIn';
+import { Chip } from '@/components/ui/Chip';
 import { friendlyError } from '@/lib/errors';
+import { normalizePhone, phoneSchemaMessage } from '@/lib/phone';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
 
 const schema = z.object({ email: z.string().trim().email('Enter a valid email address') });
+const phoneSchema = z.object({ phone: z.string().refine((v) => normalizePhone(v) !== null, phoneSchemaMessage) });
 
 export default function Welcome() {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors, scheme } = useAppTheme();
-  const [busy, setBusy] = useState<null | 'email' | 'google' | 'apple'>(null);
+  const [busy, setBusy] = useState<null | 'email' | 'phone' | 'google' | 'apple'>(null);
+  const [mode, setMode] = useState<'email' | 'phone'>('email');
+  const phoneForm = useForm({ resolver: zodResolver(phoneSchema), defaultValues: { phone: '' } });
+  const onPhone = phoneForm.handleSubmit(async ({ phone }) => {
+    setBusy('phone');
+    try {
+      await sendPhoneCode(phone);
+      router.push({ pathname: '/(auth)/verify', params: { phone: normalizePhone(phone)! } });
+    } catch (e) {
+      Alert.alert("Couldn't send the code", friendlyError(e));
+    } finally {
+      setBusy(null);
+    }
+  });
   const social = useAuthProviders();
   const { control, handleSubmit, formState } = useForm({ resolver: zodResolver(schema), defaultValues: { email: '' } });
 
@@ -60,12 +76,31 @@ export default function Welcome() {
         <Text variant="subheading" color="muted" center>{t('auth.tagline')}</Text>
       </Animated.View>
       <View style={{ gap: spacing.md }}>
-        <Controller control={control} name="email" render={({ field }) => (
-          <TextField label={t('auth.email')} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email"
-            textContentType="emailAddress" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur}
-            error={formState.errors.email?.message} returnKeyType="send" onSubmitEditing={() => onEmail()} testID="email-input" />
-        )} />
-        <Button label={t('auth.emailMe')} icon="mail" onPress={() => onEmail()} loading={busy === 'email'} testID="email-submit" />
+        {social.phone ? (
+          <View style={styles.modes}>
+            <Chip label="Email" emoji="✉️" selected={mode === 'email'} onPress={() => setMode('email')} testID="mode-email" />
+            <Chip label="Phone" emoji="📱" selected={mode === 'phone'} onPress={() => setMode('phone')} testID="mode-phone" />
+          </View>
+        ) : null}
+        {mode === 'email' || !social.phone ? (
+          <>
+            <Controller control={control} name="email" render={({ field }) => (
+              <TextField label={t('auth.email')} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email"
+                textContentType="emailAddress" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur}
+                error={formState.errors.email?.message} returnKeyType="send" onSubmitEditing={() => onEmail()} testID="email-input" />
+            )} />
+            <Button label={t('auth.emailMe')} icon="mail" onPress={() => onEmail()} loading={busy === 'email'} testID="email-submit" />
+          </>
+        ) : (
+          <>
+            <Controller control={phoneForm.control} name="phone" render={({ field }) => (
+              <TextField label="Mobile number" placeholder="+1 214 555 0134" keyboardType="phone-pad" autoComplete="tel"
+                textContentType="telephoneNumber" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur}
+                error={phoneForm.formState.errors.phone?.message} returnKeyType="send" onSubmitEditing={() => onPhone()} testID="phone-input" />
+            )} />
+            <Button label="Text me a code" icon="chatbubble-ellipses-outline" onPress={() => onPhone()} loading={busy === 'phone'} testID="phone-submit" />
+          </>
+        )}
         <Text variant="caption" color="muted" center>{t('auth.newHere')}</Text>
         {social.apple || social.google ? <View style={styles.divider}><View style={[styles.line, { backgroundColor: colors.border }]} /><Text variant="caption" color="muted">or</Text><View style={[styles.line, { backgroundColor: colors.border }]} /></View> : null}
         {!social.apple ? null : Platform.OS === 'ios' ? (
@@ -93,4 +128,5 @@ const styles = StyleSheet.create({
   divider: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   line: { flex: 1, height: StyleSheet.hairlineWidth },
   links: { flexDirection: 'row', justifyContent: 'center' },
+  modes: { flexDirection: 'row', gap: spacing.sm, justifyContent: 'center' },
 });

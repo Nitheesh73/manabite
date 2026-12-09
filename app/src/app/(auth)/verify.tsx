@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
-import { sendEmailCode, verifyEmailCode } from '@/features/auth/signIn';
+import { sendEmailCode, sendPhoneCode, verifyEmailCode, verifyPhoneCode } from '@/features/auth/signIn';
+import { formatPhone } from '@/lib/phone';
 import { friendlyError } from '@/lib/errors';
 
 export default function Verify() {
   const { t } = useTranslation();
-  const { email = '' } = useLocalSearchParams<{ email: string }>();
+  const { email = '', phone = '' } = useLocalSearchParams<{ email?: string; phone?: string }>();
+  const byPhone = !!phone;
   const router = useRouter();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -26,9 +28,9 @@ export default function Verify() {
     if (!/^\d{6,8}$/.test(value)) return;
     setBusy(true);
     try {
-      await verifyEmailCode(email, value);
+      await (byPhone ? verifyPhoneCode(phone, value) : verifyEmailCode(email, value));
     } catch (e) {
-      Alert.alert('That code didn\'t work', `${friendlyError(e)} Codes expire after one hour.`);
+      Alert.alert('That code didn\'t work', `${friendlyError(e)} ${byPhone ? 'Text codes expire after a few minutes.' : 'Codes expire after one hour.'}`);
     } finally {
       setBusy(false);
     }
@@ -37,8 +39,8 @@ export default function Verify() {
   return (
     <Screen edges={['top', 'bottom']}>
       <Button label={t('auth.back')} icon="chevron-back" variant="ghost" size="sm" onPress={() => goBack(router)} style={{ alignSelf: 'flex-start' }} />
-      <Text variant="title">{t('auth.checkEmail')}</Text>
-      <Text color="muted">We sent a sign-in code (6 to 8 digits) to {email}.</Text>
+      <Text variant="title">{byPhone ? 'Check your texts' : t('auth.checkEmail')}</Text>
+      <Text color="muted">We sent a sign-in code (6 to 8 digits) to {byPhone ? formatPhone(phone) : email}.</Text>
       <TextField label={t('auth.code')} value={code} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode"
         maxLength={8} autoFocus testID="otp-input"
         onChangeText={(v) => {
@@ -50,7 +52,7 @@ export default function Verify() {
       <Button label={cooldown ? `Resend code in ${cooldown}s` : 'Resend code'} variant="ghost" disabled={cooldown > 0}
         onPress={async () => {
           try {
-            await sendEmailCode(email);
+            await (byPhone ? sendPhoneCode(phone) : sendEmailCode(email));
             setCooldown(60);
           } catch (e) {
             Alert.alert("Couldn't resend", friendlyError(e));

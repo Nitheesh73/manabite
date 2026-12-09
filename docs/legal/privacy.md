@@ -3,7 +3,7 @@
 ManaBite ("we") is a private, invite-only app for friends to remember restaurants and dishes together. This policy explains what we collect and why.
 
 ## What we collect
-- **Account:** your email address, or the identifier provided by Sign in with Apple / Google.
+- **Account:** your email address and/or mobile number (whichever you sign in with), or the identifier provided by Sign in with Apple / Google.
 - **Profile (optional):** display name, username, photo or avatar, bio, hometown, food preferences, and other details you choose to add. Birthday is optional and never shown to others.
 - **Content you post:** restaurants, dishes, ratings, reviews, comments, reactions, photos, visits, collections and group chat messages. This content is visible only to members of the group you post it in.
 - **Location (optional):** only while the app is open and only when you tap a feature that uses it (suggest your city, sort by distance). Approximate location is read on your phone and compared with a city list there. It is not sent to our servers or stored, and we never use background location. If you open "Eat near me", a position rounded to about 1 km is sent to the public OpenStreetMap Overpass service to find restaurants; we do not receive or store it.
@@ -16,6 +16,7 @@ If you choose "Invite from contacts", the app reads your phone contacts on your 
 ## Services that receive some data
 - **Supabase** stores your account and content (above).
 - **Google (Gmail)** delivers sign-in code emails.
+- **Text sign-in codes** are sent as ordinary SMS from the app owner's Android phone through the open-source SMS Gateway for Android relay (sms-gate.app). It sees only your number and the code.
 - **Expo** relays push notifications if you turn them on (your device token and the notification text).
 - **KLIPY** receives your search words and your IP address when you search for GIFs in chat.
 - **OpenStreetMap and unpkg.com** serve map tiles and map code when you open the map, so they see your IP address and which map area you view. The restaurant locations on the map are not sent to them.

@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
+import { normalizePhone, phoneSchemaMessage } from '@/lib/phone';
 import { supabase } from '@/lib/supabase';
 
 export const emailSchemaMessage = 'Enter a valid email address';
@@ -52,4 +53,33 @@ export async function signInWithAppleNative() {
     if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') return false;
     throw e;
   }
+}
+
+function requirePhone(phone: string) {
+  const p = normalizePhone(phone);
+  if (!p) throw new Error(phoneSchemaMessage);
+  return p;
+}
+
+export async function sendPhoneCode(phone: string) {
+  const { error } = await supabase.auth.signInWithOtp({ phone: requirePhone(phone), options: { shouldCreateUser: true, channel: 'sms' } });
+  if (error) throw error;
+}
+
+export async function verifyPhoneCode(phone: string, token: string) {
+  const { error } = await supabase.auth.verifyOtp({ phone: requirePhone(phone), token: token.trim(), type: 'sms' });
+  if (error) throw error;
+}
+
+/** Adds (or changes) the email or phone on the signed-in account. A code goes to the new address/number. */
+export async function startLink(kind: 'email' | 'phone', value: string) {
+  const { error } = await supabase.auth.updateUser(kind === 'email' ? { email: value.trim().toLowerCase() } : { phone: requirePhone(value) });
+  if (error) throw error;
+}
+
+export async function confirmLink(kind: 'email' | 'phone', value: string, token: string) {
+  const { error } = kind === 'email'
+    ? await supabase.auth.verifyOtp({ email: value.trim().toLowerCase(), token: token.trim(), type: 'email_change' })
+    : await supabase.auth.verifyOtp({ phone: requirePhone(value), token: token.trim(), type: 'phone_change' });
+  if (error) throw error;
 }

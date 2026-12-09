@@ -1,5 +1,8 @@
 # Progress (checkpoint 2026-12-08, evening)
 Release gates and evidence: RELEASE_READINESS.md. Not production-ready. Migration 10 is on the live DB. Migration 11 (direct messages) applied to the live DB 2026-12-08; group chat flow re-passed after. Migration 12 (32,109 US Census places in cities; generator supabase/scripts/us-places.mjs) applied 2026-12-08.
+## Phone sign-in (2026-12-09)
+- Email or phone sign-in, both linkable in Settings > Account (components/auth/SignInMethods.tsx, lib/phone.ts). SMS via Auth Send SMS hook -> edge function send-sms -> SMS Gateway for Android on Alpha's phone (free). Setup: supabase/functions/send-sms/README.md. Phone UI is hidden until the Phone provider is on.
+- Map uses MapLibre + OpenFreeMap (keyless); OSM tile servers block app use.
 ## Brand (2026-12-09)
 - New Bittu logo (glossy 3D-style biryani bowl, big shiny eyes). One source: app/src/components/brand/bittuArt.ts. Regenerate icons, PWA icons, splash and README art: `NODE_PATH=$(npm root -g) node scripts/brand/bittu.mjs`. Web has an HTML splash (public/index.html) while JS loads.
 ## Web (2026-12-08)
