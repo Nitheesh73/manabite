@@ -1,11 +1,11 @@
 <div align="center">
 
-<a href="https://manabite.manabite.workers.dev"><img src="docs/readme/hero.svg" alt="ManaBite: Good food. Great friends. Never forget a bite." width="100%"></a>
+<a href="https://manabite.pages.dev"><img src="docs/readme/hero.svg" alt="ManaBite: Good food. Great friends. Never forget a bite." width="100%"></a>
 
 ### The private food diary for your friends group. Rate the dish, not just the place. 🍛
 
 <p>
-  <a href="https://manabite.manabite.workers.dev"><img alt="Try the web app" src="https://img.shields.io/badge/%F0%9F%8D%9B%20Try%20it%20live-manabite.workers.dev-D63A22?style=for-the-badge&labelColor=8F2213"></a>
+  <a href="https://manabite.pages.dev"><img alt="Try the web app" src="https://img.shields.io/badge/%F0%9F%8D%9B%20Try%20it%20live-manabite.pages.dev-D63A22?style=for-the-badge&labelColor=8F2213"></a>
 </p>
 
 <p>
@@ -136,7 +136,7 @@ Can't decide? Spin it. A fair weighted pick from your saved places, with one-tap
 
 | Platform | How |
 |---|---|
-| 🌐 **Web / iPhone** | Open **[manabite.manabite.workers.dev](https://manabite.manabite.workers.dev)** in Safari → Share → *Add to Home Screen*. |
+| 🌐 **Web / iPhone** | Open **[manabite.pages.dev](https://manabite.pages.dev)** in Safari → Share → *Add to Home Screen*. |
 | 🤖 **Android** | Preview builds via EAS (ask the group owner for an invite). |
 
 ## 🧰 Tech stack
