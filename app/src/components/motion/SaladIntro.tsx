@@ -4,7 +4,9 @@ import Animated, {
   Easing, runOnJS, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { BittuDefs, BittuParts } from '../brand/Bittu';
+import { BITTU_EYES } from '../brand/bittuArt';
 import { Text } from '../ui/Text';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { palette } from '@/theme/tokens';
@@ -23,6 +25,10 @@ const H = 250;
 const RIM_Y = 120;
 const T = { bowl: 150, drop: 650, toss: 2000, steam: 2250, word: 2350, spark: 2950, tag: 3000, out: 3600 } as const;
 const WORD = 'ManaBite';
+// Bittu drawn so its rim (y 118 of 256) sits on RIM_Y.
+const B = 220;
+const B_TOP = RIM_Y - Math.round((118 * B) / 256);
+const EYE_ORIGIN = `50% ${(BITTU_EYES.cy / 256) * 100}%`;
 
 type Bit = { x: number; y: number; delay: number; from: number; to: number; hop: number; art: ReactNode };
 
@@ -173,8 +179,7 @@ export function SaladIntro({ ready, onDone }: { ready: boolean; onDone: () => vo
     transform: [{ translateY: (1 - bowl.get()) * 220 }, { rotate: `${tilt.get()}deg` }, { scaleY: squash.get() }, { scaleX: 2 - squash.get() }],
   }));
   const eyesStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -3 * look.get() }, { scaleY: blink.get() }] }));
-  const blushStyle = useAnimatedStyle(() => ({ opacity: 0.55 * blush.get() }));
-  const shadowStyle = useAnimatedStyle(() => ({ opacity: 0.1 * bowl.get() * bowl.get(), transform: [{ scaleX: 0.6 + 0.4 * bowl.get() - toss.get() * 0.1 }] }));
+  const blushStyle = useAnimatedStyle(() => ({ opacity: blush.get() }));
   const starStyle = useAnimatedStyle(() => ({ opacity: star.get() > 0.01 ? 1 : 0, transform: [{ scale: star.get() }, { rotate: `${star.get() * 180}deg` }] }));
   const tagStyle = useAnimatedStyle(() => ({ opacity: tag.get(), transform: [{ translateY: (1 - tag.get()) * 10 }] }));
 
@@ -195,38 +200,41 @@ export function SaladIntro({ ready, onDone }: { ready: boolean; onDone: () => vo
       </Animated.View>
       <Animated.View style={[styles.center, contentStyle]} pointerEvents="none">
         <View style={{ width: W, height: H }}>
-          <Animated.View style={[styles.shadow, shadowStyle]} />
           {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
             <View key={i} style={styles.sparkHome}>
               <Sparkle at={T.toss + 250} angle={(Math.PI * 2 * i) / 8 - Math.PI / 2} delay={i * 30} color={i % 2 ? palette.turmeric[300] : palette.curry[300]} />
             </View>
           ))}
           <Animated.View style={[StyleSheet.absoluteFill, stageStyle]}>
-            <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
-              <Ellipse cx={cx} cy={RIM_Y} rx={118} ry={24} fill={palette.chili[700]} />
-              <Ellipse cx={cx} cy={RIM_Y + 4} rx={106} ry={18} fill={palette.chili[900]} opacity={0.35} />
-            </Svg>
+            <View style={styles.bittu}>
+              <Svg width={B} height={B} viewBox="0 0 256 256" style={StyleSheet.absoluteFill}>
+                <BittuDefs prefix="introA" />
+                <BittuParts parts={['shadow', 'limbs', 'rice']} prefix="introA" />
+              </Svg>
+            </View>
             {BITS.map((b, i) => <Ingredient key={i} bit={b} toss={toss} />)}
-            <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
-              <G>
-                <Path d={`M${cx - 118} ${RIM_Y} C${cx - 114} ${RIM_Y + 70} ${cx - 64} ${RIM_Y + 100} ${cx} ${RIM_Y + 100} C${cx + 64} ${RIM_Y + 100} ${cx + 114} ${RIM_Y + 70} ${cx + 118} ${RIM_Y} A118 24 0 0 1 ${cx - 118} ${RIM_Y} Z`} fill={palette.chili[600]} />
-                <Path d={`M${cx - 118} ${RIM_Y} A118 24 0 0 0 ${cx + 118} ${RIM_Y}`} stroke={palette.chili[300]} strokeWidth={4} fill="none" />
-                <Ellipse cx={cx - 78} cy={RIM_Y + 40} rx={9} ry={17} fill={palette.ivory[50]} opacity={0.18} transform={`rotate(-25 ${cx - 78} ${RIM_Y + 40})`} />
-                {/* Bittu's smile */}
-                <Path d={`M${cx - 22} ${RIM_Y + 62} Q${cx} ${RIM_Y + 80} ${cx + 22} ${RIM_Y + 62}`} stroke={palette.ivory[50]} strokeWidth={5} strokeLinecap="round" fill="none" />
-              </G>
-            </Svg>
-            <Animated.View style={[styles.cheeks, blushStyle]}>
-              <View style={styles.cheek} /><View style={styles.cheek} />
-            </Animated.View>
-            <Animated.View style={[styles.eyes, eyesStyle]}>
-              <View style={styles.eye}><View style={styles.shine} /></View>
-              <View style={styles.eye}><View style={styles.shine} /></View>
-            </Animated.View>
+            <View style={styles.bittu}>
+              <Svg width={B} height={B} viewBox="0 0 256 256" style={StyleSheet.absoluteFill}>
+                <BittuDefs prefix="introB" />
+                <BittuParts parts={['bowl', 'mouth']} prefix="introB" />
+              </Svg>
+              <Animated.View style={[StyleSheet.absoluteFill, blushStyle]}>
+                <Svg width={B} height={B} viewBox="0 0 256 256">
+                  <BittuDefs prefix="introC" />
+                  <BittuParts parts={['cheeks']} prefix="introC" />
+                </Svg>
+              </Animated.View>
+              <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: EYE_ORIGIN }, eyesStyle]}>
+                <Svg width={B} height={B} viewBox="0 0 256 256">
+                  <BittuDefs prefix="introD" />
+                  <BittuParts parts={['eyes']} prefix="introD" />
+                </Svg>
+              </Animated.View>
+            </View>
           </Animated.View>
-          <Steam delay={0} d={`M${cx - 30} ${RIM_Y - 44} C${cx - 40} ${RIM_Y - 56} ${cx - 20} ${RIM_Y - 66} ${cx - 30} ${RIM_Y - 82}`} />
-          <Steam delay={120} d={`M${cx} ${RIM_Y - 48} C${cx - 10} ${RIM_Y - 62} ${cx + 10} ${RIM_Y - 72} ${cx} ${RIM_Y - 92}`} />
-          <Steam delay={240} d={`M${cx + 30} ${RIM_Y - 44} C${cx + 40} ${RIM_Y - 56} ${cx + 20} ${RIM_Y - 66} ${cx + 30} ${RIM_Y - 82}`} />
+          <Steam delay={0} d={`M${cx - 30} ${RIM_Y - 44 - 26} C${cx - 40} ${RIM_Y - 56 - 26} ${cx - 20} ${RIM_Y - 66 - 26} ${cx - 30} ${RIM_Y - 82 - 26}`} />
+          <Steam delay={120} d={`M${cx} ${RIM_Y - 48 - 26} C${cx - 10} ${RIM_Y - 62 - 26} ${cx + 10} ${RIM_Y - 72 - 26} ${cx} ${RIM_Y - 92 - 26}`} />
+          <Steam delay={240} d={`M${cx + 30} ${RIM_Y - 44 - 26} C${cx + 40} ${RIM_Y - 56 - 26} ${cx + 20} ${RIM_Y - 66 - 26} ${cx + 30} ${RIM_Y - 82 - 26}`} />
         </View>
         <View style={styles.word}>
           {WORD.split('').map((ch, i) => <Letter key={i} ch={ch} i={i} color={i < 4 ? colors.text : palette.chili[600]} />)}
@@ -247,14 +255,9 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center' },
   glow: { position: 'absolute', width: 420, height: 420 },
   bit: { position: 'absolute' },
-  shadow: { position: 'absolute', left: W / 2 - 80, top: RIM_Y + 96, width: 160, height: 10, borderRadius: 100, backgroundColor: '#000' },
   sparkHome: { position: 'absolute', left: W / 2 - 5, top: RIM_Y - 20 },
   spark: { width: 10, height: 10, borderRadius: 5 },
-  eyes: { position: 'absolute', top: RIM_Y + 34, left: W / 2 - 34, width: 68, flexDirection: 'row', justifyContent: 'space-between' },
-  eye: { width: 14, height: 18, borderRadius: 7, backgroundColor: '#2A1A14' },
-  shine: { position: 'absolute', top: 3, left: 3, width: 5, height: 5, borderRadius: 3, backgroundColor: '#FFFFFF' },
-  cheeks: { position: 'absolute', top: RIM_Y + 56, left: W / 2 - 62, width: 124, flexDirection: 'row', justifyContent: 'space-between' },
-  cheek: { width: 20, height: 10, borderRadius: 10, backgroundColor: palette.chili[300] },
+  bittu: { position: 'absolute', left: (W - B) / 2, top: B_TOP, width: B, height: B },
   word: { flexDirection: 'row', marginTop: 18, alignItems: 'flex-end' },
   star: { position: 'absolute', right: -18, top: -4 },
 });

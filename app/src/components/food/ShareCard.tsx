@@ -59,7 +59,7 @@ export function ShareCardSheet({ visible, onClose, dish, photoUrl }: { visible: 
             <Text variant="caption" style={{ color: palette.charcoal[500] }}>{[dish.city_name, dish.region_code].filter(Boolean).join(', ')}</Text>
             {dish.review_count ? <Text variant="heading" style={{ color: palette.chili[600] }}>★ {Number(dish.avg_taste).toFixed(1)} <Text variant="caption" style={{ color: palette.charcoal[500] }}>from {dish.review_count} friends</Text></Text> : null}
             {withNote && dish.recommended_mods ? <Text style={{ color: palette.charcoal[700] }}>💡 {dish.recommended_mods}</Text> : null}
-            <View style={styles.brand}><Logo size={22} /><Text variant="caption" style={{ color: palette.charcoal[700] }}>ManaBite · Never forget a bite</Text></View>
+            <View style={styles.brand}><Logo size={22} animated={false} /><Text variant="caption" style={{ color: palette.charcoal[700] }}>ManaBite · Never forget a bite</Text></View>
           </View>
         </View>
         <ToggleRow label="Include photo" value={withPhoto} onChange={setWithPhoto} />

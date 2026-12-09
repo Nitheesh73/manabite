@@ -1,42 +1,52 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect } from 'react';
-import { Pressable } from 'react-native';
+import { useEffect, useId } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Svg from 'react-native-svg';
+import { BittuDefs, BittuParts } from '@/components/brand/Bittu';
+import { BITTU_EYES, BITTU_PARTS } from '@/components/brand/bittuArt';
 import { toast } from '@/components/ui/Dialog';
 import { cinemaLine } from '@/lib/cinemaLines';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 import { useAppTheme } from '@/theme/ThemeProvider';
 
-/** Bittu, ManaBite's mascot. Original friendly biryani-bowl mascot (drawn here, no third-party art). Bobs gently unless reduced motion is on. */
-export function Mascot({ size = 56, tappable = false }: { size?: number; tappable?: boolean }) {
-  const { reduceMotion, accent } = useAppTheme();
+const BODY = BITTU_PARTS.filter((p) => p !== 'eyes' && p !== 'steam');
+const EYE_ORIGIN = `50% ${(BITTU_EYES.cy / 256) * 100}%`;
+
+/** Bittu, ManaBite's mascot: a glossy biryani bowl with big shiny eyes. Original artwork.
+ *  Bobs and blinks gently unless reduced motion is on; tap (when tappable) for a hop and a cinema line. */
+export function Mascot({ size = 56, tappable = false, steam = false }: { size?: number; tappable?: boolean; steam?: boolean }) {
+  const { reduceMotion } = useAppTheme();
+  const prefix = `m${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const y = useSharedValue(0);
+  const blink = useSharedValue(1);
+  const hop = useSharedValue(0);
   useEffect(() => {
     if (reduceMotion) return;
-    y.value = withRepeat(withSequence(withTiming(-4, { duration: 900, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 900, easing: Easing.inOut(Easing.quad) })), -1);
-  }, [reduceMotion, y]);
-  const hop = useSharedValue(0);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value + hop.value }, { scale: 1 + Math.abs(hop.value) / 80 }] }));
+    const ease = Easing.inOut(Easing.quad);
+    y.set(withRepeat(withSequence(withTiming(-size * 0.05, { duration: 1000, easing: ease }), withTiming(0, { duration: 1000, easing: ease })), -1));
+    blink.set(withRepeat(withSequence(withDelay(3200, withTiming(0.08, { duration: 90 })), withTiming(1, { duration: 130 })), -1));
+  }, [reduceMotion, y, blink, size]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() + hop.get() }, { scale: 1 + Math.abs(hop.get()) / 120 }] }));
+  const eyes = useAnimatedStyle(() => ({ transform: [{ scaleY: blink.get() }] }));
   const poke = () => {
     void Haptics.selectionAsync().catch(() => undefined);
-    if (!reduceMotion) hop.set(withSequence(withTiming(-18, { duration: 150 }), withTiming(0, { duration: 260, easing: Easing.bounce })));
+    if (!reduceMotion) hop.set(withSequence(withTiming(-size * 0.25, { duration: 150 }), withTiming(0, { duration: 260, easing: Easing.bounce })));
     toast(`Bittu: ${cinemaLine('greeting')}`, 'info');
   };
   return (
     <Pressable disabled={!tappable} onPress={poke} accessibilityRole={tappable ? 'button' : undefined} accessibilityLabel={tappable ? 'Bittu, the ManaBite mascot. Tap to say hi' : undefined} accessible={tappable}>
-    <Animated.View style={style} accessible={false} importantForAccessibility={tappable ? 'auto' : 'no-hide-descendants'}>
-      <Svg width={size} height={size} viewBox="0 0 64 64">
-        <Path d="M12 30h40c0 13-9 22-20 22S12 43 12 30z" fill={accent} />
-        <Ellipse cx="32" cy="30" rx="21" ry="7" fill="#F6C453" />
-        <Circle cx="24" cy="27" r="3" fill="#78B77B" />
-        <Circle cx="38" cy="26" r="2.5" fill="#E94F37" />
-        <Circle cx="31" cy="29" r="2" fill="#FFF8F0" />
-        <Circle cx="25" cy="40" r="2.2" fill="#202020" />
-        <Circle cx="39" cy="40" r="2.2" fill="#202020" />
-        <Path d="M28 45q4 3 8 0" stroke="#202020" strokeWidth="2" strokeLinecap="round" fill="none" />
-        <Path d="M24 16q-3-4 0-8M32 14q-3-4 0-8M40 16q-3-4 0-8" stroke="#B0ABA5" strokeWidth="2" strokeLinecap="round" fill="none" />
-      </Svg>
-    </Animated.View>
+      <Animated.View style={[{ width: size, height: size }, style]} accessible={false} importantForAccessibility={tappable ? 'auto' : 'no-hide-descendants'}>
+        <Svg width={size} height={size} viewBox="0 0 256 256">
+          <BittuDefs prefix={prefix} />
+          <BittuParts parts={steam ? ['steam', ...BODY] : BODY} prefix={prefix} />
+        </Svg>
+        <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: EYE_ORIGIN }, eyes]}>
+          <Svg width={size} height={size} viewBox="0 0 256 256">
+            <BittuDefs prefix={`${prefix}e`} />
+            <BittuParts parts={['eyes']} prefix={`${prefix}e`} />
+          </Svg>
+        </Animated.View>
+      </Animated.View>
     </Pressable>
   );
 }

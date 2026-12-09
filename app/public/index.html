@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#E94F37" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="ManaBite" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
       /* These styles make the body full-height */
@@ -29,6 +29,13 @@
       }
       /* Text boxes draw their own focus style; hide the browser's extra white outline. */
       input:focus, textarea:focus { outline: none; }
+      /* Web splash: Bittu bobs and blinks while the app loads, then fades out. */
+      #mb-splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 42%, #FFF6DC 0%, #FFF8F0 55%); transition: opacity .45s ease; font-family: Georgia, 'Iowan Old Style', serif; }
+      #mb-splash img { width: 168px; height: 168px; }
+      #mb-splash b { margin-top: 10px; font-size: 34px; color: #251F1B; letter-spacing: -0.5px; }
+      #mb-splash b span { color: #C93A25; }
+      #mb-splash.hide { opacity: 0; pointer-events: none; }
+      @media (prefers-color-scheme: dark) { #mb-splash { background: radial-gradient(circle at 50% 42%, #3A2A1C 0%, #17120F 60%); } #mb-splash b { color: #FBF5EA; } }
     </style>
   <link rel="icon" href="/favicon.ico"/>
   <script>
@@ -48,7 +55,17 @@
     <!-- Use static rendering with Expo Router to support running without JavaScript. -->
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
+    <div id="mb-splash" aria-label="ManaBite is loading" role="progressbar"><img src="/bittu.svg" alt="" /><b>Mana<span>Bite</span></b></div>
     <div id="root"></div>
+    <script>
+      (function () {
+        var s = document.getElementById("mb-splash"), r = document.getElementById("root");
+        function done() { if (!s) return; s.classList.add("hide"); setTimeout(function () { s && s.remove(); s = null; }, 500); }
+        if (r && r.childElementCount) return done();
+        new MutationObserver(function (m, o) { if (r.childElementCount) { o.disconnect(); setTimeout(done, 150); } }).observe(r, { childList: true });
+        setTimeout(done, 15000);
+      })();
+    </script>
   
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js")})}</script>
 </body>

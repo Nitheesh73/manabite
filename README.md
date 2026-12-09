@@ -67,7 +67,9 @@ Chat with the whole gang or slide into a private 1:1. Share a restaurant or dish
 <td valign="top">
 
 ### 🍲 Bittu the mascot
-Meet **Bittu**, a happy biryani bowl who bobs, blinks, blushes and greets you with a cinema-style line when you tap. Plus a squash-and-bounce launch intro.
+<img src="docs/readme/bittu.svg" width="96" align="right" alt="Bittu">
+
+Meet **Bittu**, a chubby, glossy biryani bowl with big shiny eyes. Bittu bobs, blinks, blushes and greets you with a cinema-style line when you tap. Plus a squash-and-bounce launch intro.
 
 </td>
 </tr>
@@ -118,7 +120,7 @@ Can't decide? Spin it. A fair weighted pick from your saved places, with one-tap
 <div align="center">
 <table>
 <tr>
-<td align="center"><img src="docs/readme/screens/bittu-splash.png" width="200" alt="Bittu splash"><br><sub><b>Hello, Bittu!</b></sub></td>
+<td align="center"><img src="docs/readme/bittu.svg" width="200" alt="Bittu"><br><sub><b>Hello, Bittu!</b></sub></td>
 <td align="center"><img src="docs/readme/screens/01-signin.png" width="200" alt="Sign in"><br><sub><b>Sign in with a code</b></sub></td>
 <td align="center"><img src="docs/readme/screens/02-home.png" width="200" alt="Home"><br><sub><b>What's cooking today?</b></sub></td>
 <td align="center"><img src="docs/readme/screens/04-restaurant.png" width="200" alt="Restaurant"><br><sub><b>Restaurant scorecard</b></sub></td>
