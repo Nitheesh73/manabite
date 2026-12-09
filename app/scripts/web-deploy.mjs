@@ -18,10 +18,13 @@ run('npx expo export -p web --clear');
 // Cloudflare Pages never serves folders named node_modules, and Expo puts fonts and the SQLite wasm under
 // dist/assets/node_modules. Move them to dist/assets/nm and point the bundles at the new path.
 const dist = join(app, 'dist');
-renameSync(join(dist, 'assets', 'node_modules'), join(dist, 'assets', 'nm'));
 const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
-for (const f of walk(dist).filter((f) => /.(js|html|json|css)$/.test(f))) {
+const dirs = (dir) => readdirSync(dir).filter((f) => statSync(join(dir, f)).isDirectory()).flatMap((f) => [...dirs(join(dir, f)), join(dir, f)]);
+// deepest first, so renaming a parent never breaks a child path
+for (const d of dirs(join(dist, 'assets')).filter((d) => d.endsWith('node_modules'))) renameSync(d, d.slice(0, -'node_modules'.length) + 'nm');
+for (const f of walk(dist).filter((f) => /\.(js|html|json|css)$/.test(f))) {
   const txt = readFileSync(f, 'utf8');
-  if (txt.includes('assets/node_modules/')) writeFileSync(f, txt.split('assets/node_modules/').join('assets/nm/'));
+  const out = txt.replace(/(\/assets\/[^"'\s]*?)node_modules\//g, '$1nm/');
+  if (out !== txt) writeFileSync(f, out);
 }
 if (!process.argv.includes('--build-only')) run('npx wrangler pages deploy dist --project-name manabite --branch main --commit-dirty=true');
