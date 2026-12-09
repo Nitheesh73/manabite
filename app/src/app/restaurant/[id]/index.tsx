@@ -10,6 +10,7 @@ import { Alert, toast } from '@/components/ui/Dialog';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import { DishTile } from '@/components/food/DishTile';
+import { siteHost } from '@/lib/monogram';
 import { FoodArt } from '@/components/food/FoodArt';
 import { SaveButton } from '@/components/food/HeartButton';
 import { ReactionBar } from '@/components/food/ReactionBar';
@@ -127,7 +128,7 @@ export default function RestaurantDetail() {
     <Screen edges={['top']} padded={false}>
       <View style={[styles.hero, { backgroundColor: colors.surfaceAlt }]}>
         {cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} accessibilityLabel={`Photo of ${title}`} />
-          : <View style={styles.heroPh}><FoodArt seed={title} kind="place" />
+          : <View style={styles.heroPh}><FoodArt seed={r.data?.name ?? title} kind="place" logoUrl={siteHost(r.data?.website) ? `https://www.google.com/s2/favicons?sz=128&domain=${siteHost(r.data?.website)}` : null} />
               <Button label={uploading ? 'Uploading…' : 'Add a cover photo'} size="sm" variant="secondary" icon="camera" onPress={setCover} loading={uploading} /></View>}
         <SafeAreaView edges={[]} style={styles.heroBar}>
           <IconButton icon="chevron-back" label="Back" onPress={() => goBack(router)} filled />

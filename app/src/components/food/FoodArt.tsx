@@ -1,6 +1,8 @@
 import { memo, useId, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { foodEmoji } from '@/lib/foodEmoji';
+import { monogram } from '@/lib/monogram';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 /** Placeholder artwork for places and dishes without a photo: a warm gradient picked from the name
@@ -50,15 +52,18 @@ function Place({ ink }: { ink: string }) {
   );
 }
 
-export const FoodArt = memo(function FoodArt({ seed, kind }: { seed: string | null | undefined; kind: 'dish' | 'place' }) {
+export const FoodArt = memo(function FoodArt({ seed, kind, logoUrl }: { seed: string | null | undefined; kind: 'dish' | 'place'; logoUrl?: string | null }) {
   const [from, to, ink] = themeFor(seed);
   // SVG gradient ids are page-global on the web: each picture needs its own, or they borrow each other's colours.
   const id = `fa${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   // A matching food emoji ("Mutton Biryani" gets a curry plate, "momos" get dumplings); the generic art otherwise.
   const emoji = foodEmoji(seed);
   const [h, setH] = useState(0);
+  const [logoFailed, setLogoFailed] = useState(false);
+  // Places get a round signboard logo: the restaurant's own site icon when known, else its initials, with a cuisine emoji pin.
+  const badge = kind === 'place';
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={emoji ? (e) => setH(e.nativeEvent.layout.height) : undefined}>
+    <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={emoji || badge ? (e) => setH(e.nativeEvent.layout.height) : undefined}>
     <Svg style={StyleSheet.absoluteFill} viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Defs>
         <LinearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
@@ -74,10 +79,29 @@ export const FoodArt = memo(function FoodArt({ seed, kind }: { seed: string | nu
         <Circle key={`${r}-${c}`} cx={10 + c * 20 + (r % 2) * 10} cy={10 + r * 20} r={1.6} fill="#FFFFFF" opacity={0.12} />
       )))}
       <Rect width={200} height={140} fill={`url(#${id}r)`} />
-      {emoji ? <Ellipse cx={100} cy={112} rx={34} ry={4} fill="#000" opacity={0.15} /> : null}
-      {emoji ? null : kind === 'dish' ? <Dish ink={ink} /> : <Place ink={ink} />}
+      {emoji && !badge ? <Ellipse cx={100} cy={112} rx={34} ry={4} fill="#000" opacity={0.15} /> : null}
+      {emoji || badge ? null : <Dish ink={ink} />}
     </Svg>
-    {emoji ? (
+    {badge && h ? (() => {
+      const d = Math.round(Math.min(h * 0.62, 110));
+      return (
+        <View style={styles.center}>
+          <View style={[styles.badge, { width: d, height: d, borderRadius: d / 2, backgroundColor: ink, borderWidth: Math.max(2, d * 0.04) }]}>
+            {logoUrl && !logoFailed ? (
+              <Image source={{ uri: logoUrl }} style={{ width: d * 0.6, height: d * 0.6, borderRadius: d * 0.12 }} contentFit="contain" onError={() => setLogoFailed(true)} />
+            ) : (
+              <Text style={{ color: to, fontSize: Math.round(d * 0.4), lineHeight: Math.round(d * 0.5), fontFamily: 'PlusJakartaSans_700Bold', letterSpacing: 1 }} allowFontScaling={false}>{monogram(seed)}</Text>
+            )}
+            {emoji ? (
+              <View style={[styles.pin, { width: d * 0.44, height: d * 0.44, borderRadius: d * 0.22, backgroundColor: ink, right: -d * 0.04, bottom: -d * 0.04 }]}>
+                <Text style={{ fontSize: Math.round(d * 0.26), lineHeight: Math.round(d * 0.34) }} allowFontScaling={false}>{emoji}</Text>
+              </View>
+            ) : null}
+          </View>
+        </View>
+      );
+    })() : null}
+    {emoji && !badge ? (
       <View style={styles.center}>
         <Text style={{ fontSize: Math.max(18, Math.round(h * 0.45)), lineHeight: Math.max(22, Math.round(h * 0.56)) }} allowFontScaling={false}>{emoji}</Text>
       </View>
@@ -87,5 +111,7 @@ export const FoodArt = memo(function FoodArt({ seed, kind }: { seed: string | nu
 });
 
 const styles = StyleSheet.create({
+  badge: { alignItems: 'center', justifyContent: 'center', borderColor: 'rgba(255,255,255,0.55)', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
+  pin: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(0,0,0,0.08)' },
   center: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
 });
