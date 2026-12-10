@@ -14,6 +14,7 @@ import { SpicePicker } from '@/components/food/SpicePicker';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { pickImage, uploadAvatar } from '@/features/media/upload';
 import { useMyProfile, useUpdateProfile, type Profile, type ProfilePatch } from '@/features/profile/hooks';
+import { chosenName } from '@/features/profile/name';
 import { friendlyError } from '@/lib/errors';
 import { usernameSchema } from '@/lib/validation';
 import { accents, spacing, type AccentKey } from '@/theme/tokens';
@@ -30,7 +31,7 @@ export default function EditProfile() {
 }
 
 function EditProfileForm({ p }: { p: Profile }) {
-  const { userId } = useAuth();
+  const { userId, session } = useAuth();
   const update = useUpdateProfile();
   const [name, setName] = useState(p.display_name);
   const [username, setUsername] = useState(p.username ?? '');
@@ -47,7 +48,7 @@ function EditProfileForm({ p }: { p: Profile }) {
       if (!res.success) return setUsernameError(res.error.issues[0]?.message);
     }
     setUsernameError(undefined);
-    patch({ display_name: name.trim() || p.display_name, username: u || null, bio: bio.trim() || null, hometown: hometown.trim() || null });
+    patch({ display_name: chosenName(name, session?.user.email) || p.display_name, username: u || null, bio: bio.trim() || null, hometown: hometown.trim() || null });
   };
 
   const upload = async (kind: 'avatar' | 'cover') => {

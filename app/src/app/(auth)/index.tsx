@@ -20,6 +20,7 @@ import { friendlyError } from '@/lib/errors';
 import { normalizePhone, phoneSchemaMessage } from '@/lib/phone';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
+import { peekPendingInvite } from '@/lib/pendingInvite';
 
 const schema = z.object({ email: z.string().trim().email('Enter a valid email address') });
 const phoneSchema = z.object({ phone: z.string().refine((v) => normalizePhone(v) !== null, phoneSchemaMessage) });
@@ -68,12 +69,14 @@ export default function Welcome() {
     }
   });
 
+  const invited = !!peekPendingInvite();
   return (
     <Screen edges={['top', 'bottom']}>
       <Animated.View entering={FadeInDown.duration(400)} style={styles.hero}>
         <Logo size={88} />
         <Text variant="hero" center>ManaBite</Text>
         <Text variant="subheading" color="muted" center>{t('auth.tagline')}</Text>
+        {invited ? <Text variant="bodyStrong" color="primary" center>🎉 You&apos;re invited! Sign in and we&apos;ll take you to your friends&apos; group.</Text> : null}
       </Animated.View>
       <View style={{ gap: spacing.md }}>
         {social.phone ? (

@@ -12,12 +12,14 @@ import { TextField } from '@/components/ui/TextField';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useCreateGroup, usePendingJoinRequests } from '@/features/groups/hooks';
 import { useMyProfile, useUpdateProfile } from '@/features/profile/hooks';
-import { isPlaceholderName } from '@/features/profile/name';
+import { chosenName, isPlaceholderName } from '@/features/profile/name';
 import { friendlyError } from '@/lib/errors';
 import { spacing } from '@/theme/tokens';
+import { useRouter } from 'expo-router';
 
 export default function Onboarding() {
   const { t } = useTranslation();
+  const router = useRouter();
   const { signOut } = useAuth();
   const profile = useMyProfile();
   const updateProfile = useUpdateProfile();
@@ -31,7 +33,8 @@ export default function Onboarding() {
   const nameOk = displayName.trim().length > 0;
 
   const saveName = async () => {
-    if (displayName.trim() && displayName.trim() !== profile.data?.display_name) await updateProfile.mutateAsync({ display_name: displayName.trim() });
+    const picked = chosenName(displayName, session?.user.email);
+    if (picked && picked !== profile.data?.display_name) await updateProfile.mutateAsync({ display_name: picked });
   };
 
   const createGroup = async () => {
@@ -66,6 +69,12 @@ export default function Onboarding() {
         <TextField label={t('onb.callMe')} value={displayName} onChangeText={setName} maxLength={50} autoComplete="name" placeholder="Your name" />
         <Button label="Start exploring" icon="arrow-forward" onPress={startSolo} loading={create.isPending} disabled={!nameOk} testID="start-solo" />
         <Text variant="caption" color="muted" center>No invite needed. Save your own spots now and join your friends&apos; group later from Profile → Group.</Text>
+      </Card>
+
+      <Card style={{ gap: spacing.sm }}>
+        <Text variant="heading">💌 Got an invite code?</Text>
+        <Text color="muted">A friend sent you a code or a link? Join their group straight away.</Text>
+        <Button label="Join my friends' group" variant="secondary" icon="people" onPress={() => router.push('/join')} testID="onb-join" />
       </Card>
 
       {pending.data?.length ? (

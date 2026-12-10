@@ -156,8 +156,6 @@ export default function RestaurantDetail() {
               <Button label="Rate it" size="sm" icon="star" onPress={() => router.push({ pathname: '/restaurant/[id]/review', params: { id } })} />
               <Button label="Add a dish" size="sm" variant="secondary" icon="fast-food" onPress={() => router.push({ pathname: '/add/dish', params: { restaurantId: id } })} />
               <Button label="Add a photo" size="sm" variant="secondary" icon="camera" onPress={setCover} />
-              <Button label="I'm here today" size="sm" variant="secondary" icon="checkmark-done" onPress={() => logVisit.mutate(todayISO(), { onSuccess: () => toast('Visit saved', 'success') })} />
-              <Button label="Share to chat" size="sm" variant="secondary" icon="paper-plane" onPress={shareToChat} />
             </View>
           </Card>
         ) : null}
@@ -167,7 +165,7 @@ export default function RestaurantDetail() {
           {d.phone ? <Button label={t('common.call')} icon="call" size="sm" variant="secondary" onPress={() => Linking.openURL(`tel:${d.phone}`)} /> : null}
           {d.website ? <Button label={t('common.website')} icon="globe-outline" size="sm" variant="secondary" onPress={() => Linking.openURL(d.website!)} /> : null}
           <Button label="I'm here today" icon="checkmark-done" size="sm" variant="secondary" loading={logVisit.isPending}
-            onPress={() => logVisit.mutate(todayISO(), { onSuccess: () => Alert.alert('Visit saved', 'Malli veldama? 😄') })} />
+            onPress={() => logVisit.mutate(todayISO(), { onSuccess: () => toast('Visit saved. Malli veldama? 😄', 'success') })} />
           <Button label="Share to chat" icon="paper-plane" size="sm" variant="secondary" onPress={shareToChat} />
         </View>
 
@@ -238,7 +236,7 @@ export default function RestaurantDetail() {
       </Enter>
       <ShareToChatSheet visible={chatOpen} onClose={() => setChatOpen(false)}
         onGroup={() => send({ kind: 'restaurant', body: '', refGroupRestaurantId: id })}
-        dmText={`📍 ${title}${d.city_name ? `, ${d.city_name}` : ''}
+        dmText={`📍 ${title}${d.city_name && d.city_name !== d.branch_name ? `, ${d.city_name}` : ''}
 ${appLink(`/restaurant/${id}`)}`} />
     </Screen>
   );

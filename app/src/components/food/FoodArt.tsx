@@ -93,8 +93,8 @@ export const FoodArt = memo(function FoodArt({ seed, kind, logoUrl }: { seed: st
               <Text style={{ color: to, fontSize: Math.round(d * 0.4), lineHeight: Math.round(d * 0.5), fontFamily: 'PlusJakartaSans_700Bold', letterSpacing: 1 }} allowFontScaling={false}>{monogram(seed)}</Text>
             )}
             {emoji ? (
-              <View style={[styles.pin, { width: d * 0.44, height: d * 0.44, borderRadius: d * 0.22, backgroundColor: ink, right: -d * 0.04, bottom: -d * 0.04 }]}>
-                <Text style={{ fontSize: Math.round(d * 0.26), lineHeight: Math.round(d * 0.34) }} allowFontScaling={false}>{emoji}</Text>
+              <View style={[styles.pin, { width: d * 0.38, height: d * 0.38, borderRadius: d * 0.19, backgroundColor: ink, right: -d * 0.14, bottom: -d * 0.1 }]}>
+                <Text style={{ fontSize: Math.round(d * 0.22), lineHeight: Math.round(d * 0.3) }} allowFontScaling={false}>{emoji}</Text>
               </View>
             ) : null}
           </View>

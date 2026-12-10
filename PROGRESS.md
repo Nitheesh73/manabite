@@ -1,5 +1,9 @@
 # Progress (checkpoint 2026-12-08, evening)
 Release gates and evidence: RELEASE_READINESS.md. Not production-ready. Migration 10 is on the live DB. Migration 11 (direct messages) applied to the live DB 2026-12-08; group chat flow re-passed after. Migration 12 (32,109 US Census places in cities; generator supabase/scripts/us-places.mjs) applied 2026-12-08.
+## Launch QA (2026-12-10)
+- Web export + local Supabase, Playwright at 390/820/1440 px, light and dark, 33 routes: no page errors. Flows clicked through: email sign-up (OTP via admin API), invite link while signed out, onboarding, group chat, 1:1 chat, share picker, polls, add place, dish rating, Back keeps Explore search.
+- Fixed: name prompt nagged members whose name matched their email prefix; new members landed on a bare invite-code form (now Welcome; invite links survive sign-in, lib/pendingInvite.ts); Join asks the name; onboarding has "Join my friends' group"; Enter sends chat on laptops (lib/enterToSend.ts) and a click opens the reply/react menu; polls with two branches of one chain failed (duplicate label); duplicate buttons after saving a place; FoodArt pin covered the monogram.
+- Not verifiable here: live site, maps (unpkg/OpenFreeMap blocked in sandbox), real OTP emails, iPhone Safari.
 ## Phone sign-in (2026-12-09)
 - Email or phone sign-in, both linkable in Settings > Account (components/auth/SignInMethods.tsx, lib/phone.ts). SMS via Auth Send SMS hook -> edge function send-sms -> SMS Gateway for Android on Alpha's phone (free). Setup: supabase/functions/send-sms/README.md. Phone UI is hidden until the Phone provider is on.
 - Map uses MapLibre + OpenFreeMap (keyless); OSM tile servers block app use.

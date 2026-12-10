@@ -17,6 +17,7 @@ import { Image } from 'expo-image';
 import { useQueryClient } from '@tanstack/react-query';
 import { fonts, radii, spacing } from '@/theme/tokens';
 import { useAppTheme } from '@/theme/ThemeProvider';
+import { enterToSend } from '@/lib/enterToSend';
 
 function newId() {
   const h = '0123456789abcdef';
@@ -76,7 +77,7 @@ export default function DirectChat() {
             );
           }} />
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, padding: spacing.sm, borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>
-          <TextInput value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={colors.textMuted} multiline maxLength={2000} accessibilityLabel="Message"
+          <TextInput value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={colors.textMuted} multiline maxLength={2000} {...enterToSend(submit)} accessibilityLabel="Message"
             style={{ flex: 1, maxHeight: 120, color: colors.text, backgroundColor: colors.background, borderRadius: radii.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, fontFamily: fonts.body }} testID="dm-input" />
           <Pressable onPress={submit} disabled={!text.trim()} accessibilityRole="button" accessibilityLabel="Send" testID="dm-send"
             style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: text.trim() ? accent : colors.surfaceAlt }}>

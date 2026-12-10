@@ -19,6 +19,9 @@ import { PollOptionBar } from '../food/PollOptionBar';
 import type { Message } from '@/features/chat/hooks';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
+import { hasPhysicalKeyboard } from '@/lib/enterToSend';
+
+const CLICK_OPENS_MENU = hasPhysicalKeyboard();
 
 export interface ChatItem {
   key: string;
@@ -113,7 +116,9 @@ export const MessageBubble = memo(function MessageBubble({ item, mine, member, s
       <View style={{ maxWidth: '78%', gap: 2 }}>
         {showAuthor && !mine ? <Text variant="micro" color="muted">{name}{member?.profile?.food_title ? ` · ${member.profile.food_title}` : ''}</Text> : null}
         <Pressable onLongPress={() => !deleted && onLongPress(item)} delayLongPress={250} accessibilityLabel={a11y}
-          accessibilityHint={deleted ? undefined : 'Long press for reply, reactions and more'}
+          // Laptops have no long press: a click opens the same reply/react menu.
+          onPress={CLICK_OPENS_MENU ? () => !deleted && onLongPress(item) : undefined}
+          accessibilityHint={deleted ? undefined : CLICK_OPENS_MENU ? 'Click for reply, reactions and more' : 'Long press for reply, reactions and more'}
           style={[styles.bubble, mine ? { backgroundColor: accent, borderBottomRightRadius: 4 } : { backgroundColor: colors.elevated, borderBottomLeftRadius: 4, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth },
             (item.kind === 'image' || isGifMessage(item.body)) && { padding: 4 },
             item.pending && { opacity: 0.75 }]}>

@@ -4,7 +4,9 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { useUpdateProfile } from '@/features/profile/hooks';
+import { chosenName } from '@/features/profile/name';
 import { friendlyError } from '@/lib/errors';
 import { spacing } from '@/theme/tokens';
 
@@ -12,8 +14,9 @@ import { spacing } from '@/theme/tokens';
 export function NamePrompt() {
   const [name, setName] = useState('');
   const update = useUpdateProfile();
+  const { session } = useAuth();
   const save = async () => {
-    try { await update.mutateAsync({ display_name: name.trim() }); } catch (e) { Alert.alert("Couldn't save your name", friendlyError(e)); }
+    try { await update.mutateAsync({ display_name: chosenName(name, session?.user.email) }); } catch (e) { Alert.alert("Couldn't save your name", friendlyError(e)); }
   };
   return (
     <Card style={{ gap: spacing.sm }}>

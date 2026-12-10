@@ -4,9 +4,9 @@ import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_
 import NetInfo from '@react-native-community/netinfo';
 import { focusManager, onlineManager, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { SplashScreen, Stack } from 'expo-router';
+import { SplashScreen, Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -23,6 +23,7 @@ import { useReviewQueue } from '@/features/reviews/queue';
 import { usePushLifecycle } from '@/features/notifications/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
 import { env } from '@/lib/env';
+import { captureInviteFromUrl, clearPendingInvite, peekPendingInvite } from '@/lib/pendingInvite';
 import { usePreferences } from '@/lib/preferences';
 import { queryClient } from '@/lib/query';
 import { DialogHost } from '@/components/ui/Dialog';
@@ -30,6 +31,8 @@ import { AppThemeProvider, useAppTheme } from '@/theme/ThemeProvider';
 import type { AccentKey } from '@/theme/tokens';
 
 void SplashScreen.preventAutoHideAsync();
+
+captureInviteFromUrl();
 
 onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((s) => setOnline(!!s.isConnected)));
 AppState.addEventListener('change', (s) => focusManager.setFocused(s === 'active'));
@@ -82,6 +85,27 @@ function Navigator() {
   }, [session]);
 
   const ready = !initializing && (!session || !groupsLoading);
+
+  // Right after signing in: open a remembered invite link, otherwise send a new member (no group yet) to the
+  // welcome screen. Without this the router drops them on the bare "Join a group" form.
+  const router = useRouter();
+  const pathname = usePathname();
+  const wasSignedIn = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    const signedIn = !!session;
+    const justSignedIn = wasSignedIn.current === false && signedIn;
+    const firstLoad = wasSignedIn.current === null;
+    wasSignedIn.current = signedIn;
+    if (!signedIn) return;
+    const invite = peekPendingInvite();
+    if (invite && (justSignedIn || firstLoad)) {
+      clearPendingInvite();
+      if (!(pathname === '/join' && firstLoad)) router.replace({ pathname: '/join', params: { code: invite } });
+      return;
+    }
+    if (justSignedIn && !group && pathname !== '/onboarding') router.replace('/onboarding');
+  }, [ready, session, group, pathname, router]);
   // The native splash hands over straight away to the animated salad intro, which stays up until
   // it has played and auth/groups are loaded.
   const [introDone, setIntroDone] = useState(false);

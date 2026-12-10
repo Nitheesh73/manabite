@@ -31,6 +31,7 @@ import { friendlyError } from '@/lib/errors';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { fonts, radii, spacing } from '@/theme/tokens';
 import { useQueryClient } from '@tanstack/react-query';
+import { enterToSend } from '@/lib/enterToSend';
 
 const QUICK_REACTIONS = ['❤️', '😋', '🔥', '🌶️', '💯', '😂', '👍', '🥹'];
 
@@ -205,7 +206,7 @@ export default function Chat() {
           <IconButton icon="image-outline" label="Send a photo" onPress={sendPhoto} />
           {GIF_KEY ? <IconButton icon="happy-outline" label="Send a GIF" onPress={() => setGifOpen(true)} /> : null}
           <IconButton icon="stats-chart-outline" label="Start an Em Tindam poll" onPress={() => router.push('/poll/new')} />
-          <TextInput value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={colors.textMuted} multiline maxLength={4000}
+          <TextInput value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={colors.textMuted} multiline maxLength={4000} {...enterToSend(submit)}
             accessibilityLabel="Message" style={[styles.input, { color: colors.text, backgroundColor: colors.background, fontFamily: fonts.body }]} testID="chat-input" />
           <Pressable onPress={submit} disabled={!text.trim()} accessibilityRole="button" accessibilityLabel={editing ? 'Save edit' : 'Send'}
             style={[styles.send, { backgroundColor: text.trim() ? accent : colors.surfaceAlt }]} testID="chat-send">

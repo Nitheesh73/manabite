@@ -63,7 +63,12 @@ export default function NewPoll() {
 
   const byId = useMemo(() => new Map((places.data ?? []).map((p) => [p.id!, p])), [places.data]);
   const options: Opt[] = [
-    ...picked.map((id) => ({ key: id, groupRestaurantId: id, display: byId.get(id)?.name ?? 'Saved place' })),
+    ...picked.map((id) => {
+      const p = byId.get(id);
+      // Branch in the label: two branches of one chain must stay tell-apart (and the server rejects duplicate labels).
+      const display = p ? `${p.name}${p.branch_name ? ` · ${p.branch_name}` : ''}`.slice(0, 120) : 'Saved place';
+      return { key: id, groupRestaurantId: id, label: p ? display : undefined, display };
+    }),
     ...custom.map((label) => ({ key: `c:${label}`, label, display: label })),
   ];
   const visible = useMemo(() => {
