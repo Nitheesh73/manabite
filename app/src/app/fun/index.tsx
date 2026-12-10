@@ -24,6 +24,15 @@ export default function FunHub() {
         <IconButton icon="chevron-back" label="Back" onPress={() => goBack(router)} />
         <Text variant="title" style={{ flex: 1 }} accessibilityRole="header">Fun corner</Text>
       </View>
+      <ScalePressable onPress={() => router.push('/games')} accessibilityLabel="Game night: Masala Match, Chili Bomb, Dosa Dash">
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: 2, borderColor: '#E9A919' }}>
+          <Text style={{ fontSize: 32 }}>🎲</Text>
+          <View style={{ flex: 1 }}>
+            <Text variant="subheading">Game night (live with friends)</Text>
+            <Text variant="caption" color="muted">Masala Match, Chili Bomb and Dosa Dash</Text>
+          </View>
+        </Card>
+      </ScalePressable>
       {FUN.map((f) => (
         <ScalePressable key={f.kind} onPress={() => router.push(`/fun/${f.kind}` as Href)} accessibilityLabel={f.title}>
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>

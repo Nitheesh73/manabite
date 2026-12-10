@@ -1,5 +1,9 @@
 # Progress (checkpoint 2026-12-08, evening)
 Release gates and evidence: RELEASE_READINESS.md. Not production-ready. Migration 10 is on the live DB. Migration 11 (direct messages) applied to the live DB 2026-12-08; group chat flow re-passed after. Migration 12 (32,109 US Census places in cities; generator supabase/scripts/us-places.mjs) applied 2026-12-08.
+## Game night (2026-12-10)
+- Live group games at /games (Home quick action + Fun corner): Masala Match (colour/number shedding, 2-6), Chili Bomb (draw-and-dodge, 2-5), Dosa Dash (dice race, 2-4). Original names/art.
+- Server is referee: migration 13 (`games` table + `private.game_secrets`, RPCs game_create/join/start/leave/cancel/hand/act). Hands, pot and dice never reach other clients. Idle turns can be hurried after 60 s.
+- Tests: supabase/tests/games.test.mjs (privacy + bots play full games), lib/__tests__/games.test.ts. Browser-checked with 3 local players. NOT on the live DB yet: needs `supabase db push` before the web deploy.
 ## Phone sign-in (2026-12-09)
 - Email or phone sign-in, both linkable in Settings > Account (components/auth/SignInMethods.tsx, lib/phone.ts). SMS via Auth Send SMS hook -> edge function send-sms -> SMS Gateway for Android on Alpha's phone (free). Setup: supabase/functions/send-sms/README.md. Phone UI is hidden until the Phone provider is on.
 - Map uses MapLibre + OpenFreeMap (keyless); OSM tile servers block app use.
