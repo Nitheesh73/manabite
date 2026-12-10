@@ -26,5 +26,6 @@ psql_ < supabase/migrations/20261207000009_explicit_grants.sql
 # the grants their own migration states, so restate those here (keep in sync when a migration restricts a new table).
 psql_ <<'SQL'
 revoke insert, update, delete on public.direct_messages from authenticated;
+revoke insert, update, delete, truncate on public.games from authenticated;
 SQL
-node --test --test-concurrency=1 supabase/tests/rls.test.mjs supabase/tests/privacy.test.mjs supabase/tests/dm.test.mjs
+node --test --test-concurrency=1 supabase/tests/rls.test.mjs supabase/tests/privacy.test.mjs supabase/tests/dm.test.mjs supabase/tests/games.test.mjs

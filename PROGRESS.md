@@ -4,6 +4,10 @@ Release gates and evidence: RELEASE_READINESS.md. Not production-ready. Migratio
 - Web export + local Supabase, Playwright at 390/820/1440 px, light and dark, 33 routes: no page errors. Flows clicked through: email sign-up (OTP via admin API), invite link while signed out, onboarding, group chat, 1:1 chat, share picker, polls, add place, dish rating, Back keeps Explore search.
 - Fixed: name prompt nagged members whose name matched their email prefix; new members landed on a bare invite-code form (now Welcome; invite links survive sign-in, lib/pendingInvite.ts); Join asks the name; onboarding has "Join my friends' group"; Enter sends chat on laptops (lib/enterToSend.ts) and a click opens the reply/react menu; polls with two branches of one chain failed (duplicate label); duplicate buttons after saving a place; FoodArt pin covered the monogram.
 - Not verifiable here: live site, maps (unpkg/OpenFreeMap blocked in sandbox), real OTP emails, iPhone Safari.
+## Game night (2026-12-10)
+- Live group games at /games (Home quick action + Fun corner): Masala Match (colour/number shedding, 2-6), Chili Bomb (draw-and-dodge, 2-5), Dosa Dash (dice race, 2-4). Original names/art.
+- Server is referee: migration 13 (`games` table + `private.game_secrets`, RPCs game_create/join/start/leave/cancel/hand/act). Hands, pot and dice never reach other clients. Idle turns can be hurried after 60 s.
+- Tests: supabase/tests/games.test.mjs (privacy + bots play full games), lib/__tests__/games.test.ts. Browser-checked with 3 local players. NOT on the live DB yet: needs `supabase db push` before the web deploy.
 ## Phone sign-in (2026-12-09)
 - Email or phone sign-in, both linkable in Settings > Account (components/auth/SignInMethods.tsx, lib/phone.ts). SMS via Auth Send SMS hook -> edge function send-sms -> SMS Gateway for Android on Alpha's phone (free). Setup: supabase/functions/send-sms/README.md. Phone UI is hidden until the Phone provider is on.
 - Map uses MapLibre + OpenFreeMap (keyless); OSM tile servers block app use.

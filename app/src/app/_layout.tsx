@@ -175,6 +175,8 @@ function AppStack({ signedIn, hasGroup }: { signedIn: boolean; hasGroup: boolean
           <Stack.Screen name="nearby" />
           <Stack.Screen name="fun/index" />
           <Stack.Screen name="fun/[kind]" />
+          <Stack.Screen name="games/index" />
+          <Stack.Screen name="games/[id]" />
           <Stack.Screen name="dm/index" />
           <Stack.Screen name="dm/[id]" />
           <Stack.Screen name="collections" options={{ headerShown: true, title: i18n.t('coll.title'), headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text, headerShadowVisible: false }} />
